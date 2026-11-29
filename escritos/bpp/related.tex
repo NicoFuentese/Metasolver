@@ -2,11 +2,10 @@
 \section{Related work}
 \label{sec:related}
 
-\pend{The descriptions of \citet{Lodi2002}, \citet{Faroe2003}, \citet{Crainic2008}, \citet{Crainic2009},
-\citet{Parreno2010} and \citet{Goncalves2013} were checked against the reviews of \citet{Zhao2016} and \citet{Mahvash2018},
-not against the original articles (not available). Still unchecked: the single container loading references
-(\citet{Fanslau2010}, \citet{Bortfeldt2013}) and the works of the last paragraph
-(\citet{Osaba2023}, \citet{Ananno2024}, \citet{Burke2011}), described from their abstracts.}
+\pend{The descriptions of \citet{Lodi2002}, \citet{Faroe2003} and \citet{Crainic2008} were checked against the reviews of
+\citet{Zhao2016} and \citet{Mahvash2018}, not against the original articles (not available). Still unchecked: the single
+container loading references (\citet{Fanslau2010}, \citet{Bortfeldt2013}) and the works of the last paragraph
+(\citet{Osaba2023}, \citet{Ananno2024}), described from their abstracts.}
 
 \paragraph{Exact methods and bounds.}
 \citet{Martello2000} introduced the 3D-BPP benchmark, the lower bounds $L_1$ and $L_2$ and a
@@ -17,7 +16,7 @@ literature are made between heuristics.
 
 \paragraph{Heuristics and metaheuristics.}
 \citet{Lodi2002} proposed a tabu search framework (TS3) that assigns the boxes to two-dimensional layers, \citet{Faroe2003} a guided local search, \citet{Crainic2008} extreme point-based
-constructive heuristics and \citet{Crainic2009} a two-level tabu search (TS2PACK), whose first level assigns boxes to bins and whose second level arranges the boxes of each bin.
+constructive heuristics and \citet{Crainic2009} a two-level tabu search (TS2PACK): the first level searches over assignments of boxes to bins, discarding the worst bin and redistributing its boxes with the bin heights relaxed, and the second level checks and optimises the packing of each bin with the interval graph representation of Fekete and Schepers.
 \citet{Parreno2010} combined GRASP with variable neighbourhood descent (GVND), and
 \citet{Goncalves2013} a biased random key genetic algorithm (BRKGA) with a placement procedure based
 on maximal spaces; BRKGA is the reference most often used for the totals of the benchmark.
@@ -71,7 +70,7 @@ container case the containers are filled one at a time by a layer-building heuri
 a load is the sum over its boxes of the volume times the priority factor of the type, and after each iteration the
 priority factor of every type is increased by one minus the average volume utilisation of the containers that hold
 its boxes, the unloaded boxes being counted in an assumed extra container. They evaluate on the 47 instances of
-Ivancic et al.\ and on 2800 instances generated with a framework similar to that of Bischoff and Ratcliff from their classes BR1--BR7, not on the benchmark of
+\citet{Ivancic1989} and on 2800 instances generated with a framework similar to that of \citet{Bischoff1995} from their classes BR1--BR7, not on the benchmark of
 \citet{Martello2000}. Our construction and squeaky wheel loop follow the same idea, a sequential loader whose
 objective is the volume weighted by a learned factor per type, with three differences: the profits start from
 $v^\kappa$ with $\kappa>1$ instead of the volume, which in our experiments is the largest single effect
@@ -79,21 +78,20 @@ $v^\kappa$ with $\kappa>1$ instead of the volume, which in our experiments is th
 and with noise; and the loader is BSG. Second, \citet{Eley2003} uses a
 single container algorithm, a greedy heuristic inside a tree search, to produce alternative loading patterns:
 every complete solution generated at a node of the tree is inserted as a column of a set partitioning model, which
-CPLEX solves in at most five seconds on the 64 instances of Ivancic et al.\ (47 to 180 boxes, three to five types, with
+CPLEX solves in at most five seconds on the 64 instances of \citet{Ivancic1989} (47 to 180 boxes, three to five types, with
 rotations); \citet{Che2011} extend that model to a set cover problem with unlimited containers of several types, generate
-the patterns with three strategies and augment them during the search, and evaluate on the 47 instances of Ivancic et al.\
+the patterns with three strategies and augment them during the search, and evaluate on the 47 instances of \citet{Ivancic1989}
 and on new instances with known optimal solutions. \citet{Zhu2012CG} use column generation, with the single container
 loading problem as the pricing problem and prototype columns that approximate its solutions, and \citet{Wei2015} extend
 that prototype column generation with a goal-driven search and evaluate it on 350 instances with known optimum
-and on new sets derived from industrial data and from the single container instances of Bischoff and Ratcliff. \citet{Monaci2006}
+and on new sets derived from industrial data and from the single container instances of \citet{Bischoff1995}. \citet{Monaci2006}
 had already generated the columns of a set covering heuristic by repeating greedy procedures with the items in
 different almost random orders, and solved the covering problem with a Lagrangian heuristic. Our harvest, which keeps the
 loads that the greedy completions of BSG build, follows the idea of \citet{Eley2003}, who keeps those of the tree
 search. What we add is the squeaky wheel loop that varies the profits, so that the patterns differ from one bin to the
 next, the LP of the pool as a stopping rule and for fixing columns, and the evaluation on the benchmark of
 \citet{Martello2000}: \citet{Eley2003}, \citet{Che2011} and \citet{Wei2015} report no results on it.
-\pend{\citet{Zhu2012CG} is still described from the review of \citet{Zhao2016} (get its full text). Add the references to
-Ivancic et al.\ (1989) and Bischoff and Ratcliff (1995). State the status of \citet{ArayaULD}.}
+\pend{\citet{Zhu2012CG} is still described from the review of \citet{Zhao2016} (get its full text). State the status of \citet{ArayaULD}.}
 
 \paragraph{Squeaky wheel optimisation.}
 Squeaky wheel optimisation \citep{Joslin1999} repeats a greedy construction and raises the priority of
