@@ -154,7 +154,7 @@ BRKGA, \citet{Goncalves2013} & 6837 (not reliable) & 2172 & 9009\\
 With rotations only the generation of blocks changes. On the eight classes (Table~\ref{tab:e-rot}) the three
 configurations are below the total of \citet{Mahvash2018} (9004.0, 8993.7 and 8982.3 against 9013). The margin is clear
 in classes 1 and 4--8 (13.3 to 26.3 bins) and small in classes 2 and 3, where \cfgfast{} is 4.3 bins above it. The BRKGA
-total with rotations is below the lower bound in three cells, so we do not use it. The times of \citet{Mahvash2018} grow
+total with rotations is below the lower bound with rotations that \citet{Mahvash2018} report in three cells (classes 6 to 8 with 200 boxes), so we do not use it. The times of \citet{Mahvash2018} grow
 from 8 s per instance with 50 boxes to 836 s with 200; \cfgqual{} is faster from about 150 boxes on, \cfgbal{} from 100
 and \cfgfast{} at every size. At every budget the recombination is below the squeaky wheel alone with the same time:
 by 12.3 to 15.3 bins in classes 1 and 4--8 and by 8.0 to 12.7 in classes 2 and 3 (all $p\le 0.004$).
@@ -184,9 +184,20 @@ ran on a Linux machine with CPU-time limits; six of its configurations repeated 
 bins, except the construction with $\kappa=1$ (10.3 bins). The parameters of BSG were not retuned: varying them changes the
 totals of the construction by at most $\pm 0.08\%$, and the parameters of the squeaky wheel loop and of the harvest
 give totals within two bins of the default in 17 of 19 variants (Table~\ref{tab:e-sens}).
-\pend{Compare with the update rule of \citet{Lim2012} (all the types, additive, by one minus the average volume
-utilisation of their containers; unloaded boxes in an assumed extra container) with $\kappa=1$ and $\kappa=2$, under the
-budget of \cfgbal{} on the 240 original instances, to separate the effect of $\kappa$ from that of our update rule.}
+\paragraph{Update rule of the squeaky wheel loop.}
+To separate the effect of $\kappa$ from that of our update rule, we replaced the rule of
+Section~\ref{sec:m-swo} by that of \citet{Lim2012}: the weight of every box type grows by one minus the average volume
+utilisation of the bins that hold its boxes, with no noise and no parameters, and the profit of a type is its
+$v^\kappa$ times that weight. We ran both rules with $\kappa=2$ and $\kappa=1$ under the budget of \cfgbal{} on the 240
+original instances (three seeds; the run with our rule and $\kappa=2$ is \cfgbal{} with the current version of the
+program and totals 2.3 bins less than in Table~\ref{tab:e-main}, within the variation between runs of the same
+configuration). With $\kappa=2$ the two rules are indistinguishable: 7253.7 bins with ours and 7254.0 with that of Lim
+et al.\ ($p=0.93$). Before the recombination the loop with their rule is 5.0 bins lower ($p=0.26$), and the recombination
+removes the difference. With $\kappa=1$ both rules are worse than with $\kappa=2$, by 6.3 bins with ours ($p=0.004$)
+and by 2.3 with theirs ($p=0.58$), and theirs is 3.7 bins below ours ($p=0.026$, without correction for the four
+comparisons). Hence the largest effect is the profit $v^\kappa$ and not the update rule: the rule of \citet{Lim2012}
+matches ours at $\kappa=2$ without the parameters $\rho$ and $\sigma$ and without the fraction of least loaded bins, and
+seems less sensitive to $\kappa$, although with three seeds that last difference is not significant.
 
 \subsection{Behaviour of the recombination}
 \label{sec:e-recomb}
@@ -288,7 +299,7 @@ Two choices explain most of the result for $n\ge 500$ (Table~\ref{tab:e-indkappa
 $\kappa=2$, going from $\tau=0.02$ s, the value that we use for MPV, to $\tau=2$ s removes 92.7 bins of 825.7 (11\%;
 better in 73 instances, worse in none). At equal time, $\kappa=1$ is still 11.0 bins (1.5\%) below $\kappa=2$ ($p=0.001$,
 better in 14 instances and worse in one; $-11$, $-12$ and $-10$ in the three seeds), so here the exponent that is best
-for MPV is not the best one. With about 120 boxes per bin, filling the bin matters more than loading the large boxes first.
+for MPV is not the best one.
 
 Requiring 70\% support costs 14.7 bins (2.1\%) with respect to no requirement ($p=10^{-4}$), whereas without any
 requirement only 77.3\% of the boxes have 70\% support, so the requirement has to be imposed. Lowering it to 50\% saves
