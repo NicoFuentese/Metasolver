@@ -2,10 +2,9 @@
 \section{Related work}
 \label{sec:related}
 
-\pend{The descriptions of \citet{Lodi2002}, \citet{Faroe2003} and \citet{Crainic2008} were checked against the reviews of
-\citet{Zhao2016} and \citet{Mahvash2018}, not against the original articles (not available). Still unchecked: the single
-container loading references (\citet{Fanslau2010}, \citet{Bortfeldt2013}) and the works of the last paragraph
-(\citet{Osaba2023}, \citet{Ananno2024}), described from their abstracts.}
+\pend{\citet{Lodi2002} and \citet{Faroe2003} are described from \citet{Parreno2010}, and \citet{Crainic2008} from \citet{Crainic2009},
+not from the original articles. Still unchecked: \citet{Bortfeldt2013} (that it covers vertical support) and \citet{Ananno2024}
+(no abstract could be obtained); \citet{Fanslau2010} and \citet{Osaba2023} were checked against their abstracts.}
 
 \paragraph{Exact methods and bounds.}
 \citet{Martello2000} introduced the 3D-BPP benchmark, the lower bounds $L_1$ and $L_2$ and a
@@ -15,7 +14,7 @@ Exact methods do not reach the sizes of the benchmark, which is why the comparis
 literature are made between heuristics.
 
 \paragraph{Heuristics and metaheuristics.}
-\citet{Lodi2002} proposed a tabu search framework (TS3) that assigns the boxes to two-dimensional layers, \citet{Faroe2003} a guided local search, \citet{Crainic2008} extreme point-based
+\citet{Lodi2002} proposed a tabu search (TS3) based on new constructive procedures, \citet{Faroe2003} a guided local search based on the iterative solution of constraint satisfaction problems, \citet{Crainic2008} extreme point-based
 constructive heuristics and \citet{Crainic2009} a two-level tabu search (TS2PACK): the first level searches over assignments of boxes to bins, discarding the worst bin and redistributing its boxes with the bin heights relaxed, and the second level checks and optimises the packing of each bin with the interval graph representation of Fekete and Schepers.
 \citet{Parreno2010} combined GRASP with variable neighbourhood descent (GVND), and
 \citet{Goncalves2013} a biased random key genetic algorithm (BRKGA) with a placement procedure based
@@ -81,8 +80,8 @@ every complete solution generated at a node of the tree is inserted as a column 
 CPLEX solves in at most five seconds on the 64 instances of \citet{Ivancic1989} (47 to 180 boxes, three to five types, with
 rotations); \citet{Che2011} extend that model to a set cover problem with unlimited containers of several types, generate
 the patterns with three strategies and augment them during the search, and evaluate on the 47 instances of \citet{Ivancic1989}
-and on new instances with known optimal solutions. \citet{Zhu2012CG} use column generation, with the single container
-loading problem as the pricing problem and prototype columns that approximate its solutions, and \citet{Wei2015} extend
+and on new instances with known optimal solutions. \citet{Zhu2012CG} use column generation over prototypes, solutions of a knapsack problem on the volumes
+that ignore the three-dimensional shape and that are later realised as packing patterns with a single container loading algorithm, and \citet{Wei2015} extend
 that prototype column generation with a goal-driven search and evaluate it on 350 instances with known optimum
 and on new sets derived from industrial data and from the single container instances of \citet{Bischoff1995}. \citet{Monaci2006}
 had already generated the columns of a set covering heuristic by repeating greedy procedures with the items in
@@ -91,7 +90,7 @@ loads that the greedy completions of BSG build, follows the idea of \citet{Eley2
 search. What we add is the squeaky wheel loop that varies the profits, so that the patterns differ from one bin to the
 next, the LP of the pool as a stopping rule and for fixing columns, and the evaluation on the benchmark of
 \citet{Martello2000}: \citet{Eley2003}, \citet{Che2011} and \citet{Wei2015} report no results on it.
-\pend{\citet{Zhu2012CG} is still described from the review of \citet{Zhao2016} (get its full text). State the status of \citet{ArayaULD}.}
+\pend{\citet{Zhu2012CG} is described from the account of \citet{Wei2015}, not from its full text. State the status of \citet{ArayaULD}.}
 
 \paragraph{Squeaky wheel optimisation.}
 Squeaky wheel optimisation \citep{Joslin1999} repeats a greedy construction and raises the priority of
@@ -103,7 +102,6 @@ box types in single and multiple container loading (see above).
 \paragraph{Recent work on practical instances.}
 \citet{Osaba2023} provide a benchmark dataset and an instance generator for real-world
 three-dimensional bin packing. \citet{Ananno2024} propose a multi-heuristic algorithm for the
-multi-container problem with real-world constraints, in which constructive heuristics build layers and
-blocks and a genetic algorithm packs the remaining items. \citet{Gzara2020} extend the layer-based
+multi-container problem with real-world constraints. \citet{Gzara2020} extend the layer-based
 column generation of \citet{Elhedhli2019} to vertical support, load bearing, planogram sequencing and weight
 limits.
