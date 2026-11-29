@@ -20,6 +20,7 @@ Random subset of boxes for each bin (a multiple $r$ of the volume of the bin) & 
 Random exponent $\kappa$ at each iteration of the loop & same, three to five seeds & spread 0.5: 2178.8 ($p=0.53$); spread 1: 2181.0 ($+3.0$, $p=0.042$)\\
 Keep the weights of the incumbent (undo the update when the solution is worse) & same, two seeds & 2184.5 against 2178.0 ($p=0.023$)\\
 Geometric prior on the profit of the boxes & same, three seeds, $T=10$ s & 2177.7 and 2178.7 against 2178.0 ($p=0.75$ and $0.35$)\\
+Retuning the parameters of BSG ($\alpha$, $\beta$, $\gamma$, $q$, $f_{\min}$, $N_{\max}$) & 120 generated instances, construction alone & one at a time, all totals within three bins of the default (3650, $\pm 0.08\%$); 24 random joint settings: mean 3649.9, range 3645 to 3656\\
 Improvement phase (Appendix~\ref{app:improve}) instead of squeaky wheel & 72 generated instances, about 20 s & construction 2172; with the improvement phase 2168; squeaky wheel loop 2139; half of the time for each 2142\\
 Column generation with dual prices as profits for BSG, then the MILP & 240 original instances, three seeds & 7263.7 with squeaky wheel 10 s, generation 20 s and MILP 60 s, against 7256.0 with squeaky wheel 33 s and MILP 60 s ($p=0.0011$)\\
 Squeaky wheel loop guided by the dual prices & 36 generated instances (classes 1, 5, 8), $T=20$ s & 987 bins against 986 ($p=0.79$)\\

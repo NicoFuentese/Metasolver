@@ -152,8 +152,8 @@ recombination, the loop alone gains only 1.7 bins, whereas the recombination sav
 is not significant with this budget ($-2.3$, $p=0.40$), but with the shorter budget of \cfgfast{} it lowers the total by
 9.3 bins ($p=0.0002$; Table~\ref{tab:e-harvest}), because it enlarges the pool that the recombination uses. The ablation
 ran on a Linux machine with CPU-time limits; six of its configurations repeated on the main machine agree within 2.3
-bins, except the construction with $\kappa=1$ (10.3 bins). The parameters of BSG were not retuned: varying them changes the
-totals of the construction by at most $\pm 0.08\%$, and the parameters of the squeaky wheel loop and of the harvest
+bins, except the construction with $\kappa=1$ (10.3 bins). The parameters of BSG were not retuned: varying them one at a time changes the
+totals of the construction by at most $\pm 0.08\%$ and varying them jointly by at most 0.2\% (Appendix~\ref{app:negative}), and the parameters of the squeaky wheel loop and of the harvest
 give totals within two bins of the default in 17 of 19 variants (Table~\ref{tab:e-sens}).
 \paragraph{Update rule of the squeaky wheel loop.}
 To separate the effect of $\kappa$ from that of our update rule, we replaced the rule of
@@ -267,8 +267,8 @@ these comparisons rely on totals from other machines and an unknown number of ru
 
 The method has three limits. The recombination does not scale with our budgets: on 36 generated instances with 500 and
 1000 boxes it ties the squeaky wheel alone with the time of \cfgbal{} and is worse with that of \cfgfast{} ($+11.0$
-bins), and its MILP ends without a proof in about 60\% of the runs. With vertical support the partitioning model is
+bins), and its MILP ends without a proof in 57 to 65\% of the runs. With vertical support the partitioning model is
 applicable but did not improve any solution, so the industrial results come from the construction, and mainly from
-the time spent in each bin. Finally, $\kappa$, the budgets and the parameters were chosen on the original instances;
-the effects that matter for the conclusions were also measured on the blind set and on classes 2 and 3, where they have
+the time spent in each bin. Finally, $\kappa$, the budgets and the parameters were chosen on the original instances and on the development set (a tuning
+with irace did not improve them); the effects that matter for the conclusions were also measured on the blind set and on classes 2 and 3, where they have
 the same sign and a similar size.

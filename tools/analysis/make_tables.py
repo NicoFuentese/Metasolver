@@ -22,7 +22,7 @@ SEEDS = (1, 2, 3)
 # Valores de la literatura que no estan en los CSV (fuente entre parentesis)
 ZHU_SD_TOTAL, ZHU_SD_TIME = 7269, "30 s"                        # Zhu et al. (2012), Tabla de resultados, 30 s de CPU por instancia
 LCGA_TOTAL, LCGA_TIME = 7284, 3.17                              # Elhedhli et al. (2019), Tabla 7, 3.17 s por instancia
-PASSMARK = {"ours": 3741, "brkga": 1215, "lcga": 1650}          # PassMark, rendimiento de un hilo (cpubenchmark.net, 2026-11-24)
+PASSMARK = {"ours": 3741, "brkga": 1215, "lcga": 1649}          # PassMark, rendimiento de un hilo (cpubenchmark.net, 2026-11-24)
 
 
 def tex_num(x, d=1):
