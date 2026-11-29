@@ -1,0 +1,15 @@
+% Generado por tools/analysis/make_tables.py; no editar a mano.
+\begin{tabular}{@{}lrlll@{}}
+\toprule
+Method & Bins & Time per instance & Scaled to our machine & Machine\\
+\midrule
+\cfgfast{} (ours) & $7256.7\pm 0.6$ & 6.7 s (34 s) & --- & i5-14400\\
+\cfgbal{} (ours) & $7256.0\pm 1.0$ & 25.9 s (80 s) & --- & i5-14400\\
+\cfgqual{} (ours) & $7249.3\pm 1.2$ & 100.3 s (201 s) & --- & i5-14400\\
+\midrule
+\citet{Mahvash2018} & 7252 & not reported & --- & Intel 2.2 GHz\\
+\citet{Goncalves2013}, BRKGA & 7258 & 42.0 s (best at 6.3 s) & 13.6 s (2.0 s)$^\ast$ & i7-2630QM 2 GHz\\
+\citet{Zhu2012SD} & 7269 & 30 s & --- & not recorded\\
+\citet{Elhedhli2019}, LCGA & 7284 & 3.17 s & 1.4 s & i7-5500U 2.4 GHz\\
+\bottomrule
+\end{tabular}

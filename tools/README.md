@@ -68,3 +68,6 @@ La ablación principal del paper es la de `results/bpp/ablation_2026-11/` (`prob
 - Los binarios anteriores al arreglo del greedy pueden terminar con `a box does not fit in the bin` con `-t 0.005`; `run_campaign.py` anota esas filas
   como `ERROR` y deja el mensaje en `<nombre>.errors.log`.
 - `paper_campaigns.ps1`: la campaña `sens` usa `--swo_sigma` y `--swo_bins`, ya incluidos en `BSG_BPP` (`-SensExe` permite indicar otro ejecutable).
+
+## Tablas del paper generadas por script
+`python tools/analysis/make_tables.py` escribe en `escritos/bpp/tables/` los entornos `tabular` de las tablas `e-main`, `e-rot`, `e-milp`, `e-ind`, `e-budget`, `e-time`, `e-within`, `e-recomb`, `e-indkappa`, `e-sens`, `e-indsw`, `e-harvest` y `e-cells` a partir de los CSV de `results/bpp/campaigns` (`--list` muestra las disponibles; pueden pedirse por nombre). El paper las incluye con `\input{tables/tab_<nombre>}`; el pie de tabla y la etiqueta siguen en el `.tex` del paper. Los valores de la literatura que no están en archivos (Zhu 2012, Elhedhli 2019 y los puntajes PassMark) están declarados al principio del script con su fuente. No se genera `e-support` (necesita las soluciones conservadas, que no están en el repo) ni `e-ablation` (la tabla de la nube, `tab_ablation.tex`).
