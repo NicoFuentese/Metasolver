@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Target runner de irace para BSG_BPP.
 
-irace lo llama como: target-runner.py <configID> <instanceID> <seed> <instance> <bound> <parametros...>
+irace lo llama como: target-runner.py <configID> <instanceID> <seed> <instance> [<bound>] <parametros...>
 Corre BSG_BPP con el presupuesto fijo de Fast (-T 4 -t 0.005 --milp 30; los limites de tiempo y tau no se ajustan,
 son decisiones de diseno), valida la solucion con el validador independiente y escribe el costo (numero de
 contenedores) en la salida estandar. Una solucion invalida o un error terminan con codigo distinto de cero para que
@@ -18,8 +18,10 @@ FIXED = ["-T", "4", "-t", "0.005", "--milp", "30"]
 
 
 def main():
-    _cfg, _iid, seed, instance, _bound = sys.argv[1:6]
-    params = sys.argv[6:]
+    _cfg, _iid, seed, instance = sys.argv[1:5]
+    params = sys.argv[5:]
+    if params and not params[0].startswith("--"):  # irace pasa la cota solo si se configura boundMax
+        params = params[1:]
     inst = instance if os.path.isabs(instance) else os.path.join(REPO, instance)
     with tempfile.TemporaryDirectory() as tmp:
         sol = os.path.join(tmp, "sol.csv")

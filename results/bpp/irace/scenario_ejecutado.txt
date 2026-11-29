@@ -1,0 +1,17 @@
+## Escenario de irace para BSG_BPP (ver README.md). Ejecutar desde la raiz del repositorio:
+##   irace --scenario tools/irace/scenario.txt --parallel 4
+parameterFile      = "C:/Users/usuario/Desktop/Proyectos/Metasolver/tools/irace/parameters.txt"
+configurationsFile = "C:/Users/usuario/Desktop/Proyectos/Metasolver/tools/irace/configurations.txt"
+trainInstancesDir  = ""
+trainInstancesFile = "C:/Users/usuario/Desktop/Proyectos/Metasolver/tools/irace/instances-train.txt"
+targetRunner       = "C:/Users/usuario/Desktop/Proyectos/Herramientas/bpp_experimentos/irace_run/runner.bat"
+execDir = "C:/Users/usuario/Desktop/Proyectos/Metasolver"
+## presupuesto: ~3000 corridas de ~7 s (presupuesto de Fast) = ~1.5 h con 4 procesos
+maxExperiments     = 3000
+## orden fijo: bloques de 24 instancias que cubren las 24 celdas (clase x tamano)
+sampleInstances    = 0
+blockSize          = 24
+firstTest          = 1
+eachTest           = 1
+deterministic      = 0
+logFile            = "C:/Users/usuario/Desktop/Proyectos/Herramientas/bpp_experimentos/irace_run/irace.Rdata"

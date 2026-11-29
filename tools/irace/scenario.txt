@@ -8,11 +8,10 @@ targetRunner       = "tools/irace/target-runner.py"
 execDir            = "."
 ## presupuesto: ~3000 corridas de ~7 s (presupuesto de Fast) = ~1.5 h con 4 procesos
 maxExperiments     = 3000
-## orden fijo: bloques de 24 instancias que cubren las 24 celdas (clase x tamano)
+## orden fijo: bloques de 24 instancias (una por clase y tamano); firstTest y eachTest se miden en bloques (irace >= 4)
 sampleInstances    = 0
 blockSize          = 24
-firstTest          = 24
-eachTest           = 24
-digits             = 3
+firstTest          = 1
+eachTest           = 1
 deterministic      = 0
 logFile            = "results/bpp/irace/irace.Rdata"
