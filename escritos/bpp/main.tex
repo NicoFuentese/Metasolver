@@ -7,6 +7,7 @@
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
 \usepackage{multirow}
+\usepackage{placeins}
 \usepackage{graphicx}
 \usepackage{xcolor}
 \usepackage{algorithm}
@@ -78,8 +79,11 @@ beam search; vertical support.
 \input{availability}
 \appendix
 \input{appendix_bpp}
+\FloatBarrier
 \input{appendix_tables}
+\FloatBarrier
 \input{appendix_extra}
+\FloatBarrier
 \bibliographystyle{plainnat}
 \bibliography{references}
 \end{document}
