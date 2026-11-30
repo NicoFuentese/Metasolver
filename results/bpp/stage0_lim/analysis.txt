@@ -1,0 +1,7 @@
+520 runs, 0 invalid or incomplete
+Fast     final                 n=52 seeds=[1, 2, 3] ours=[1423, 1426, 1423] lim=[1426, 1426, 1426] diff=+2.0 lim better/worse=10/8 p=0.498
+Fast     before recombination  n=52 seeds=[1, 2, 3] ours=[1440, 1443, 1442] lim=[1438, 1438, 1438] diff=-3.7 lim better/worse=17/7 p=0.159
+Fast     mean time: ours 15.3 s, lim 12.9 s
+Quality  final                 n=52 seeds=[1, 2] ours=[1418, 1417] lim=[1420, 1416] diff=+0.5 lim better/worse=7/7 p=0.846
+Quality  before recombination  n=52 seeds=[1, 2] ours=[1433, 1434] lim=[1425, 1423] diff=-9.5 lim better/worse=15/2 p=0.013
+Quality  mean time: ours 121.4 s, lim 111.4 s
