@@ -73,9 +73,10 @@ its boxes, the unloaded boxes being counted in an assumed extra container. They 
 \citet{Ivancic1989} and on 2800 instances generated with a framework similar to that of \citet{Bischoff1995} from their classes BR1--BR7, not on the benchmark of
 \citet{Martello2000}. Our construction and squeaky wheel loop follow the same idea, a sequential loader whose
 objective is the volume weighted by a learned factor per type, with three differences: the profits start from
-$v^\kappa$ with $\kappa>1$ instead of the volume, which in our experiments is the largest single effect
-(Section~\ref{sec:e-ablation}); the factors are raised only for the types of the least loaded bins, multiplicatively
-and with noise; and the loader is BSG. Second, \citet{Eley2003} uses a
+$v^\kappa$ with $\kappa>1$ instead of the volume, which matters for a single construction but little once the profits
+are learned; the factors are raised only for the types of the least loaded bins, multiplicatively and with noise;
+and the loader is BSG. With $\kappa=2$ their rule and ours give the same results (Section~\ref{sec:e-ablation}), so
+the difference that matters is the loader and the recombination. Second, \citet{Eley2003} uses a
 single container algorithm, a greedy heuristic inside a tree search, to produce alternative loading patterns:
 every complete solution generated at a node of the tree is inserted as a column of a set partitioning model, which
 CPLEX solves in at most five seconds on the 64 instances of \citet{Ivancic1989} (47 to 180 boxes, three to five types, with

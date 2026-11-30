@@ -47,9 +47,9 @@ Nicol\'as Fuentes\\[2pt]
 
 \begin{abstract}
 We show that a beam search for the single container loading problem is a strong basis for the
-three-dimensional bin packing problem when its objective is changed from the loaded volume to a profit per
-box type that favours large boxes. The bins are loaded one at a time, a squeaky wheel loop learns the profits,
-and the loading constraints, such as vertical support, are enforced inside the beam search. On top of this
+three-dimensional bin packing problem. The bins are loaded one at a time by the beam search, guided by a profit
+per box type instead of the loaded volume; a squeaky wheel loop learns these profits, and the loading
+constraints, such as vertical support, are enforced inside the beam search. On top of this
 generator, the bins built during the search, together with complete loads that the beam search explores and
 discards, are recombined with a set covering model, or with a set partitioning model when the boxes must have
 vertical support. The LP relaxation of the pool proves in most runs that the incumbent is the best

@@ -3,8 +3,10 @@
 \label{sec:conclusions}
 
 We showed that a beam search for the single container loading problem becomes a strong basis for the
-three-dimensional bin packing problem when it is guided by profits per box type instead of volumes: in a single
-construction this change alone saves 2.8\% of the bins, and the parameters of the beam search need no retuning.
+three-dimensional bin packing problem when it is guided by profits per box type that a squeaky wheel loop
+learns, and that the parameters of the beam search need no retuning. The initial profit matters for a single
+construction (a profit $v^2$ saves 2.8\% of the bins with respect to the volume), but little once the profits are
+learned.
 On this basis we presented a method that generates bin patterns with the
 single-bin loader inside a squeaky wheel loop over the profits of the box types, enlarges the pool with
 the loads that the loader explores and discards, and recombines the pool with a set covering model, or
