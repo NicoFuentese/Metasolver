@@ -1,0 +1,6 @@
+config,seed,instance,bins,lb,swo,time,valid
+Quality,1,c1_100_2,28,28,28,20.9486,28
+Quality,1,c1_100_9,25,23,25,100.096,25
+Quality,1,c1_150_1,33,32,33,100.234,33
+Quality,1,c1_150_2,39,38,40,112.032,39
+Quality,1,c1_150_4,35,33,35,100.211,35
