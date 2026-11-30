@@ -1,0 +1,19 @@
+% Declaracion de disponibilidad de datos y codigo del paper de bin packing 3D (BSG_BPP).
+\section*{Data and code availability}
+\label{sec:availability}
+
+The implementation is open source and is available at \url{https://github.com/NicoFuentese/Metasolver}
+(branch \texttt{nico/bpp-mejoras}), together with the instance generators, the experiment runners, the independent solution
+checker and the scripts that build every table and figure of this paper from the result files. The result files
+of all the experiments (one file per campaign and seed), the options of each configuration, and the checksum of the
+executable that produced each campaign are in the directory \texttt{results/bpp/campaigns} of the repository.
+
+The original instances of \citet{Martello2000} (classes 1 to 8) and the 240 instances that we generated for development
+are included in the repository. The blind set and the large instances were generated with a script of the repository
+from recorded seeds, so they can be regenerated exactly. The industrial instances of \citet{Elhedhli2019} are not redistributed
+with the code: the repository contains the program that converts them to the format of the solver, with the pallet
+dimensions given in that article, and the authors of the article state that their instance generator is available on request.
+The totals of the other methods in the tables are those published in the cited articles; the repository contains the
+files with the values that we transcribed and the scripts that extract them from the articles.
+
+\pend{Before submission: (1) archive the code and the result files with a persistent identifier (for instance a Zenodo record) and cite the commit or tag used for the experiments; (2) check whether the industrial instances may be redistributed, and say so here; (3) adapt this section to the template of the journal.}
