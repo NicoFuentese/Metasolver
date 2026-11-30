@@ -249,7 +249,7 @@ $K$ most loaded are added to the pool. To bound memory, when the candidates exce
 call only the $K$ most loaded are kept. We use $K=10$ and $\theta=0.95$. The harvested loads are produced under the same state as
 the load that BSG returns, with the same unplaced boxes, so they are valid columns for the covering
 model, although the construction does not use them. The harvest acts whenever BSG loads an empty bin; it is not applied when BSG reloads a bin with
-fixed boxes in the improvement phase of Appendix~\ref{app:improve}. The loads of the final solution are also added to the pool before the recombination.
+fixed boxes, which only the optional improvement phase of Appendix~\ref{app:improve} does. The loads of the final solution are also added to the pool before the recombination.
 
 The harvest does not alter any decision of BSG; it only records loads that BSG has already built,
 at the cost of some extra time per call. Its effect is on the pool, which fills much faster per
