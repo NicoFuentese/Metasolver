@@ -2,10 +2,6 @@
 \section{Related work}
 \label{sec:related}
 
-\pend{\citet{Crainic2008} is described from \citet{Crainic2009}, not from the original article.
-\citet{Bortfeldt2013} was checked against its open working paper version, not the journal text, and
-\citet{Ananno2024} against its abstract. \citet{Osaba2023} was read in its arXiv version.}
-
 \paragraph{Exact methods and bounds.}
 \citet{Martello2000} introduced the 3D-BPP benchmark, the lower bounds $L_1$ and $L_2$ and a
 branch-and-bound method for small instances. \citet{Paquay2016} give a
@@ -14,8 +10,8 @@ Exact methods do not reach the sizes of the benchmark, which is why the comparis
 literature are made between heuristics.
 
 \paragraph{Heuristics and metaheuristics.}
-\citet{Lodi2002} proposed a tabu search (TS3 below) in which each move tries to empty the least filled bin by repacking one of its items together with the contents of $k$ other bins, with a constructive heuristic that builds layers, \citet{Faroe2003} a guided local search that starts from the bin count of a greedy heuristic and lowers it step by step, each time searching for a feasible packing into one bin fewer by moving boxes, possibly overlapping, until the total overlap volume is zero, \citet{Crainic2008} extreme point-based
-constructive heuristics and \citet{Crainic2009} a two-level tabu search (TS2PACK): the first level searches over assignments of boxes to bins, discarding the worst bin and redistributing its boxes with the bin heights relaxed, and the second level checks and optimises the packing of each bin with the interval graph representation of Fekete and Schepers.
+\citet{Lodi2002} proposed a tabu search (TS3 below) in which each move tries to empty the least filled bin by repacking one of its items together with the contents of $k$ other bins, with a constructive heuristic that builds layers, \citet{Faroe2003} a guided local search that starts from the bin count of a greedy heuristic and lowers it step by step, each time searching for a feasible packing into one bin fewer by moving boxes, possibly overlapping, until the total overlap volume is zero, \citet{Crainic2008} constructive heuristics built on a rule of extreme points for placing the items
+(with fixed orientation), and \citet{Crainic2009} a two-level tabu search (TS2PACK): the first level searches over assignments of boxes to bins, discarding the worst bin and redistributing its boxes with the bin heights relaxed, and the second level checks and optimises the packing of each bin with the interval graph representation of Fekete and Schepers.
 \citet{Parreno2010} combined GRASP with variable neighbourhood descent (GVND), and
 \citet{Goncalves2013} a biased random key genetic algorithm (BRKGA) with a placement procedure based
 on maximal spaces; BRKGA reports the lowest totals of these methods on the benchmark, except for the
@@ -56,7 +52,8 @@ also loaded one at a time with BSG; there the objective is the volume, the devic
 total volume of the devices is minimised. \citet{Zhao2016} review and compare
 container loading algorithms, and \citet{Bortfeldt2013} review the practical constraints, among them
 vertical stability, which is usually handled by requiring that the base of a box rest, entirely or above a
-minimum fraction, on the floor or on the top surfaces of other boxes.
+minimum fraction, on the floor or on the top surfaces of other boxes; they report that full support is required in
+almost half of the articles that consider stability.
 
 \paragraph{Sequential and pattern-based methods for multiple containers.}
 Loading the containers one at a time with an algorithm for one container is the usual approach to the multiple
@@ -109,6 +106,7 @@ three-dimensional bin packing with weight limits, affinities among package categ
 balancing, sized for the current quantum solvers. \citet{Ananno2024} propose a two-stage algorithm for the
 multi-container problem with real-world constraints (full shipment, customer positioning requirements and geometric
 interlocking): constructive heuristics build homogeneous layers that are stacked into blocks and placed in the
-containers or pallets, and a genetic algorithm packs the remaining items. \citet{Gzara2020} extend the layer-based
+containers or pallets, and a genetic algorithm packs the remaining items. They evaluate it on industrial orders and,
+with a single container, on the instances BR1--BR7, where they compare it with BSG and other methods. \citet{Gzara2020} extend the layer-based
 column generation of \citet{Elhedhli2019} to vertical support, load bearing, planogram sequencing and weight
 limits.

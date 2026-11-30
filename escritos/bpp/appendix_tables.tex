@@ -4,7 +4,7 @@
 
 This appendix collects tables that support statements of Section~\ref{sec:experiments-bpp} but are not needed to follow it.
 
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
 \small
 \caption{Options of \texttt{BSG\_BPP} for each configuration.}
@@ -23,7 +23,7 @@ Industrial, $n<500$, improvement phase & \texttt{-T 30 --swo\_frac 0.3 --scratch
 \end{tabular}
 \end{table}
 
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
 \small\setlength{\tabcolsep}{3pt}
 \caption{Budgets on the 240 original instances (classes 1 and 4--8), mean of three seeds. $T$, $T_{\mathrm{milp}}$: time limits of the search and
@@ -33,7 +33,7 @@ loop alone with a time limit equal to the mean time of the row.}
 \input{tables/tab_budget}
 \end{table}
 
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
 \small\setlength{\tabcolsep}{4pt}
 \caption{Time per instance in seconds (wall-clock) over the 720 runs of each configuration on the 240 original instances. Limit: runs in which the MILP reached its time limit without a proof, over 720.}
@@ -41,7 +41,7 @@ loop alone with a time limit equal to the mean time of the row.}
 \input{tables/tab_time}
 \end{table}
 
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
 \small\setlength{\tabcolsep}{4pt}
 \caption{Contribution of the recombination inside the runs (240 original instances, three seeds). Before: total bins of the squeaky wheel loop (the incumbent that the
@@ -51,7 +51,7 @@ $p$: Wilcoxon signed-rank test per seed on the differences per instance; $t_{\ma
 \input{tables/tab_within}
 \end{table}
 
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
 \footnotesize\setlength{\tabcolsep}{3pt}
 \caption{Blind set (128 instances, three seeds). Bins: mean and standard deviation of the total over the seeds. Pool: mean number of columns. MILP improves, Proven and Unproven: number of runs (of 384, three seeds)
@@ -61,7 +61,7 @@ MILP time: mean per run. ``plain MILP'': warm start only, without the LP proof a
 \input{tables/tab_recomb}
 \end{table}
 
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
 \begin{tikzpicture}
 \begin{axis}[width=0.8\textwidth,height=5.2cm,ybar,bar width=11pt,xmin=0.4,xmax=8.6,ymin=0,ymax=5,xtick={1,2,3,4,5,6,7,8},
@@ -75,7 +75,7 @@ MILP time: mean per run. ``plain MILP'': warm start only, without the LP proof a
 \label{fig:e-class}
 \end{figure}
 
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
 \small\setlength{\tabcolsep}{4pt}
 \caption{Time per bin $\tau$ and profit exponent $\kappa$ on the industrial instances ($n\ge 500$, 80 instances, construction alone, support 70\%): total bins (mean and standard deviation over three seeds) and mean time per instance. The lower bound sums to 651.}
@@ -83,7 +83,7 @@ MILP time: mean per run. ``plain MILP'': warm start only, without the LP proof a
 \input{tables/tab_indkappa}
 \end{table}
 
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
 \small\setlength{\tabcolsep}{4pt}
 \caption{Sensitivity to the parameters of the squeaky wheel loop and of the harvest: 72 original instances (classes 1 and 4--8, sizes 50 to 200, instances 1 to 3), configuration \cfgfast{} with one parameter changed, three seeds, four runs in parallel.
@@ -92,7 +92,7 @@ Total: mean and standard deviation over the seeds; Diff.: difference with the de
 \input{tables/tab_sens}
 \end{table}
 
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
 \small\setlength{\tabcolsep}{4pt}
 \caption{Industrial instances with 70\% support on every box: total bins over 80 instances ($n\ge 500$ and $n<500$), mean and standard deviation over three seeds (current version of the code, four runs in parallel); time per instance in brackets.
@@ -101,7 +101,7 @@ $T$: time limit of the squeaky wheel loop; $\tau$: time per bin; ``recomb.'': ha
 \input{tables/tab_indsw}
 \end{table}
 
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
 \small\setlength{\tabcolsep}{4pt}
 \caption{Effect of the harvest at the budget of \cfgfast{} ($T=4$ s, $\tau=0.005$ s, $T_{\mathrm{milp}}=30$ s; 240 original instances).}
@@ -109,7 +109,7 @@ $T$: time limit of the squeaky wheel loop; $\tau$: time per bin; ``recomb.'': ha
 \input{tables/tab_harvest}
 \end{table}
 
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
 \small\setlength{\tabcolsep}{4pt}
 \caption{Criteria of support (industrial instances, $n\ge 500$, 80 instances, construction alone, $\kappa=1$, $\tau=2$ s): total bins (mean and standard deviation over three seeds), mean time per instance, and support of the solutions (means over the seeds). Support: percentage of the base area resting on boxes.}
