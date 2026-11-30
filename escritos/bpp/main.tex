@@ -46,12 +46,12 @@ Nicol\'as Fuentes\\[2pt]
 \maketitle
 
 \begin{abstract}
-We show that a beam search for the single container loading problem is a strong basis for the
-three-dimensional bin packing problem. The beam search loads the bins one at a time, guided by a profit per box
-type instead of the loaded volume; a squeaky wheel loop learns these profits, and vertical support, when it is
-required, is enforced inside the beam search. The bins built during the search, together with complete loads
-that the beam search explores and discards, form a pool of patterns. A set covering model recombines them, or a
-set partitioning model when the boxes need vertical support. On a blind set, the LP relaxation of the pool proves
+We present a simple method for the three-dimensional bin packing problem whose parameters need no tuning. A
+beam search for the single container loading problem loads the bins one at a time, guided by priorities per box
+type that a squeaky wheel loop learns from one construction to the next; vertical support, when it is required,
+is enforced inside the beam search. The bins built during the search, together with complete loads that the beam
+search explores and discards, form a pool of patterns. A set covering model recombines them, or a set
+partitioning model when the boxes need vertical support. On a blind set, the LP relaxation of the pool proves
 in about four runs out of five that the incumbent is the best combination in the pool, so that no integer
 program is solved. On the benchmark of Martello, Pisinger and Vigo, the method obtains totals at the level of
 the best published ones with fixed orientation and, with rotations, fewer bins than the best published method, a
