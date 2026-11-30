@@ -79,7 +79,7 @@ and the loader is BSG. With $\kappa=2$ their rule and ours give the same results
 the difference that matters is the loader and the recombination. Second, \citet{Eley2003} uses a
 single container algorithm, a greedy heuristic inside a tree search, to produce alternative loading patterns:
 every complete solution generated at a node of the tree is inserted as a column of a set partitioning model, which
-CPLEX solves in at most five seconds on the 64 instances of \citet{Ivancic1989} (47 to 180 boxes, three to five types, with
+CPLEX solves in at most five seconds on the 64 instances of \citet{Ivancic1989}\pend{Check this number: the set of \citet{Ivancic1989} has 47 instances, as stated below for \citet{Che2011}; perhaps \citet{Eley2003} used 47 instances plus others.} (47 to 180 boxes, three to five types, with
 rotations); \citet{Che2011} extend that model to a set cover problem with unlimited containers of several types, generate
 the patterns with three strategies and augment them during the search, and evaluate on the 47 instances of \citet{Ivancic1989}
 and on new instances with known optimal solutions. \citet{Zhu2012CG} use column generation over prototypes, solutions of a knapsack problem on the volumes

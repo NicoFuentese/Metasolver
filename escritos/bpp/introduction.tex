@@ -6,7 +6,7 @@ The three-dimensional bin packing problem (3D-BPP) asks for the minimum number o
 hold a set of rectangular boxes \citep{Martello2000}. It appears whenever goods are loaded into
 containers, trucks or pallets, and in practice it comes with constraints such as the vertical support
 of the boxes \citep{Bortfeldt2013}. The problem is strongly NP-hard, exact methods solve only small
-instances, and the benchmark of \citet{Martello2000} has been the test bed of two decades of
+instances, and the benchmark of \citet{Martello2000} has been the test bed of more than two decades of
 heuristics.
 
 Two families of heuristics dominate the benchmark. Metaheuristics such as guided local search
@@ -16,22 +16,22 @@ over complete solutions. Column generation methods \citep{Mahvash2018,Elhedhli20
 patterns with a pricing problem guided by dual prices and choose the best combination of patterns with
 a set covering or partitioning model. The first family produces many good bins during the search but
 keeps only the solution in which they appear; the second recombines bins but generates each one with
-a costly pricing problem. A third line, for container loading, fills the pool with the patterns that a
-constructive single container algorithm produces and selects among them with a set covering or partitioning model
-\citep{Eley2003,Che2011}, as \citet{Monaci2006} did for two-dimensional bin packing, but it has not been evaluated on the
-benchmark of \citet{Martello2000}.
+a costly pricing problem. A third line of work, from container loading, fills a pool with the loads produced by
+a constructive single container algorithm and selects among them with a set covering or partitioning model
+\citep{Eley2003,Che2011}, as \citet{Monaci2006} did for two-dimensional bin packing; this approach has not been
+evaluated on the benchmark of \citet{Martello2000}.
 
 This paper starts from a different observation: a strong algorithm for the single container loading
 problem, which maximises the volume loaded into one container, is a good basis for bin packing if it is
-guided by the right priorities. Loading the bins one at a time with such an algorithm and the volume as
-objective fills the first bins well but leaves the large boxes, which are the hardest to combine, for the last
-bins.
+guided by the right priorities. When such an algorithm loads the bins one at a time and maximises the loaded
+volume, it fills the first bins well but leaves the large boxes, which are the hardest to combine, for the last
+ones.
 We load each bin with BSG, a beam search for the single container loading problem
 \citep{Araya2014,Araya2017}, but guide it by a profit per box type that grows faster than the volume
 ($v^\kappa$ with $\kappa>1$), so that large boxes are loaded first. A squeaky wheel loop
-\citep{Joslin1999} repeats the construction and raises the profits of the box types that ended in the least
-loaded bins. The loading constraints, such as vertical support, are enforced inside BSG, and the rest of
-the method does not depend on them.
+\citep{Joslin1999} repeats the construction and raises the profits of the box types that end up in the least
+loaded bins. Vertical support, when it is required, is enforced inside BSG; the rest of the method only has
+to replace the covering model by a partitioning model (see below).
 
 On top of this generator, the method recombines bins. Every bin that the search builds is stored in a pool
 of patterns, together with the best complete loads that BSG explores and discards (the \emph{harvest}).
@@ -39,8 +39,8 @@ After the search, a set covering model over the pool chooses the combination of 
 boxes with the fewest bins; when removing a box can make a bin infeasible, as with vertical support, a set
 partitioning model is used instead. The LP relaxation of the model bounds what the pool can offer: in most
 runs it proves that the incumbent is the best combination in the pool and no integer program is solved.
-The method thus combines the cheap generation of bins of the metaheuristics with the recombination of the
-column generation methods.
+The method thus combines the cheap bin generation of metaheuristics with the recombination used by column
+generation methods.
 
 \paragraph{Contributions.}
 \begin{itemize}
@@ -48,16 +48,16 @@ column generation methods.
   type instead of volumes, and a squeaky wheel loop learns these profits
   (Sections~\ref{sec:m-construct}--\ref{sec:m-swo}). The learning follows the dynamic prioritisation of
   \citet{Lim2012}, who weight the volume by a factor per box type; we start from profits $v^\kappa$ with $\kappa>1$.
-  The initial profit matters for a single construction, but once the profits are learned its effect is small, so
-  the gain comes from combining a strong single container algorithm with the learning of priorities. The
+  The initial profit matters for a single construction, but once the profits are learned its effect is small; we
+  attribute the gain to combining a strong single container algorithm with the learning of priorities. The
   parameters of BSG tuned for one container need no retuning, and the loading constraints are handled inside BSG.
-\item A recombination of the bins generated by the search, enlarged at almost no cost by the harvest, by set
-  covering, or by set partitioning when removing a box can make a bin infeasible, with a stopping rule and a
-  reduced-cost fixing derived from the LP relaxation of the pool (Sections~\ref{sec:m-pool}--\ref{sec:m-cover}).
+\item A recombination, by set covering (or set partitioning when removing a box can make a bin infeasible), of the
+  bins generated by the search, in a pool that the harvest enlarges at little cost; the LP relaxation of the pool
+  gives a stopping rule and a reduced-cost fixing (Sections~\ref{sec:m-pool}--\ref{sec:m-cover}).
   Selecting patterns produced by a single container algorithm with a set partitioning or covering model goes back to
-  \citet{Eley2003}, who also keeps the solutions generated inside the search of its single container algorithm, to
+  \citet{Eley2003}, who also keeps the solutions generated inside the search of his single container algorithm, to
   \citet{Monaci2006} and to \citet{Che2011}. We extend that idea with a squeaky wheel loop that makes the patterns
-  differ from one bin to the next, and with a stopping rule and a column fixing derived from the LP of the pool.
+  differ from one construction to the next.
 \item An experimental study on the benchmark of \citet{Martello2000}, with fixed orientation and with
   rotations, and on industrial instances with vertical support \citep{Elhedhli2019}, with an ablation
   of the components, matched-time controls and instances held out from the design
@@ -71,13 +71,13 @@ from the volumes costs only 2 to 6 bins. Without rotations, a configuration that
 runs 6.7~s per instance obtains totals at the level of BRKGA \citep{Goncalves2013}, and a configuration of
 100~s per instance obtains 7249.3 bins, against 7252 for the column generation of \citet{Mahvash2018}. With
 rotations, the longer configuration obtains 8982.3 bins on the eight classes, against 9013 for
-\citet{Mahvash2018}. Where removing a box keeps a bin feasible, the recombination saves 9 to 17 bins with
-respect to the squeaky wheel loop with the same time, 9 to 11 on a blind set that was not used to design the method,
-and about 95\% of the runs end with a proof that the pool holds no better solution, in most of them by the
-LP alone. On industrial instances with 70\% support on every box, the sequential construction alone uses
-6.0\% fewer bins than the column generation over layers of \citet{Elhedhli2019} when $n\ge 500$, in about
-one fifteenth of its time after normalising by processor; there the partitioning recombination is
-applicable but did not improve any solution.
+\citet{Mahvash2018}. Where removing a box keeps a bin feasible, the recombination saves 9 to 17 bins with fixed
+orientation (8 to 15 with rotations) over the squeaky wheel loop run for the same time, and 9 to 11 on a blind set
+not used in the design. On the blind set, about 95\% of the runs end with a proof that the pool holds no better
+solution, most of them by the LP alone. On industrial instances with 70\% support on every box, the sequential construction alone uses
+6.0\% fewer bins than the column generation over layers of \citet{Elhedhli2019} when $n\ge 500$, about 15
+times faster after scaling by processor speed; there the partitioning recombination is applicable but did
+not improve any solution. The industrial configuration was chosen on a few instances of that benchmark.
 
 \paragraph{Outline.}
 Section~\ref{sec:related} reviews the related work and Section~\ref{sec:problem} defines the problem.

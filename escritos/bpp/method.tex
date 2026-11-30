@@ -20,9 +20,9 @@ feasible, partitioning when it does not (for example, under vertical support). F
 
 The two phases are linked by a pool of patterns that is much larger than any solution that
 contributes to it. One run of the construction yields as many patterns as bins, and the search
-over priorities yields a new set of them at every iteration. Besides, each call to the bin
+over priorities yields a new set of them at every iteration. Moreover, each call to the bin
 loader executes hundreds of complete greedy loads, and all of them are normally discarded except
-the best; we keep the best few as additional patterns at almost no cost (Section~\ref{sec:m-pool}).
+the best; we keep the best few as additional patterns at little cost (Section~\ref{sec:m-pool}).
 The set covering model can mix patterns that come from different iterations, which no single
 iteration of the search can do, and the LP relaxation of the model indicates when the pool
 contains nothing better than the incumbent solution.
@@ -132,7 +132,7 @@ proportion of the surface of $b$ in contact with placed blocks or walls, where a
 a proportion $q$ of the block dimension still counts as contact; and $|b|=\sum_t\nu_t(b)$ is the number of boxes
 of $b$. We keep the values $\alpha=2.4407$, $\beta=2.2652$, $\gamma=0.3896$ and $q=0.0164$ that
 were tuned for the container loading problem; we do not retune them for bin packing
-(the sensitivity analysis is in Section~\ref{sec:e-ablation}).
+(the sensitivity analysis is in Appendix~\ref{app:negative}).
 
 \paragraph{Greedy and beam search.}
 The greedy algorithm repeatedly selects the next free space and places in it the best ranked
@@ -166,7 +166,8 @@ p_t \;=\; V\left(\frac{v_t}{V}\right)^{\kappa},\qquad \kappa\ge 1 .
 With $\kappa=1$ the profit is the volume, and BSG maximises the filling of each bin. With
 $\kappa>1$ a large box is worth more than its volume, so a bin that holds one more large box is
 preferred to a bin with the same volume made of small boxes. Large boxes are thus loaded first
-and the small ones, which fill the gaps best, remain for the bins that follow. We use $\kappa=2$ in all the experiments.
+and the small ones, which fill the gaps best, remain for the bins that follow. We use $\kappa=2$ in all the experiments on the benchmark of
+\citet{Martello2000}; the industrial instances use $\kappa=1$ (Section~\ref{sec:e-ind}).
 
 \begin{algorithm}[t]
 \caption{$\textsc{Construct}(p)$}
@@ -239,14 +240,14 @@ in the pool is therefore always feasible, and a load is available for it.
 
 \paragraph{Harvest.}
 Each call to BSG executes many greedy completions, and each of them is a complete load of a bin,
-but only the best one is returned. The harvest keeps some of the others. BSG notifies a callback
+but only the best one is returned. The harvest keeps some of the others (Figure~\ref{fig:harvest-fixing}a). BSG notifies a callback
 after every greedy completion. The callback computes the occupied volume $\upsilon$ of the
 completed load and updates $\upsilon^*$, the largest volume seen in the current call. A load is
 retained as a candidate if $\upsilon\ge\theta\,\upsilon^*$ and its pattern is neither in the pool
 nor among the candidates. When the call ends, the candidates that still satisfy
 $\upsilon\ge\theta\,\upsilon^*$ for the final value of $\upsilon^*$ are sorted by volume, and the
 $K$ most loaded are added to the pool. To bound memory, when the candidates exceed $8K$ during the
-call only the $K$ most loaded are kept. We use $K=10$ and $\theta=0.95$. The harvested loads are produced under the same state as
+call only the $K$ most loaded are kept. We use $K=10$ and $\theta=0.95$ in the configurations that harvest (Table~\ref{tab:configs}). The harvested loads are produced under the same state as
 the load that BSG returns, with the same unplaced boxes, so they are valid columns for the covering
 model, although the construction does not use them. The harvest acts whenever BSG loads an empty bin; it is not applied when BSG reloads a bin with
 fixed boxes, which only the optional improvement phase of Appendix~\ref{app:improve} does. The loads of the final solution are also added to the pool before the recombination.
@@ -270,7 +271,7 @@ pattern $j$. The recombination solves
 where $x_j$ is the number of bins loaded with pattern $j$. The constraints are covering rather than
 partitioning constraints: a combination of patterns may contain a box type more often than
 demanded, and the surplus boxes are removed afterwards (see the repair step below), as in the set covering
-heuristic of \citet{Monaci2006} and in the set cover formulations for container loading
+heuristic of \citet{Monaci2006} and in the set covering formulations for container loading
 \citep{Che2011,Wei2015}. Variables are
 general integers because the same pattern can be used in several bins. When removing a box can make
 a load infeasible, as with vertical support (Section~\ref{sec:m-ext}), \eqref{eq:cover} is
@@ -359,7 +360,7 @@ partitioning model is used instead (Section~\ref{sec:m-ext}).
 \node[font=\small\bfseries, anchor=west] at (0,4.2) {(a) Harvest in one BSG call};
 \foreach \k/\vv/\col/\lbl in {0/100/blue!75!black/{returned},1/98/blue!35/{harvested},2/97/blue!35/{harvested},3/94/black!25/{discarded},4/88/black!25/{discarded}}{
   \pgfmathsetmacro{\yy}{3.3-0.68*\k}
-  \node[anchor=east] at (1.0,\yy) {rollout \the\numexpr\k+1\relax};
+  \node[anchor=east] at (1.0,\yy) {greedy \the\numexpr\k+1\relax};
   \draw[black!60] (1.1,\yy-0.22) rectangle (6.1,\yy+0.22);
   \pgfmathsetmacro{\bw}{1.1+5*\vv/100}
   \fill[\col] (1.1,\yy-0.22) rectangle (\bw,\yy+0.22);
@@ -480,11 +481,11 @@ configurations used in the experiments. They differ in the time limits of the se
 recombination, in the time per bin, and in whether the harvest is active. For a short search the
 harvest compensates for the small number of squeaky wheel iterations; for a long search the
 pool already holds many patterns without it.
-With three seeds, \cfgqual{} with the harvest gives $7250.0\pm 1.0$ against $7249.3\pm 1.2$ without it ($p=0.72$), which supports leaving it out (Section~\ref{sec:e-mpv}).
-The parameters $\kappa$, $\rho$, $\sigma$, the fraction of least loaded bins, $K$ and $\theta$ were tuned with irace \citep{LopezIbanez2016} on the 240 generated development instances, with the budget of \cfgfast{} and the number of bins as cost. The ranges include $\sigma=0$ and $K=0$, so that the tuning could remove the noise and the harvest. The two best configurations returned by irace, $(\kappa,\rho,\sigma,\text{fraction},K,\theta)=(2.34,0.12,0.003,0.15,10,0.84)$ and $(2.72,0.15,0.016,0.20,10,0.83)$, were compared with the values of Table~\ref{tab:params} using the budget of \cfgfast{} and three seeds. On the 240 original instances the totals were $7256.0\pm 2.0$ and $7257.7\pm 1.2$ against $7256.3\pm 3.1$, and on the blind set $3884.0\pm 1.7$ for both against $3884.7\pm 1.5$. No difference is significant (paired Wilcoxon tests, $p\ge 0.41$) and its sign changes between seeds, so we keep the values of Table~\ref{tab:params}. Together with the sensitivity analysis of Section~\ref{sec:e-ablation}, this shows that the method is insensitive to these parameters within the ranges explored; the choice that matters is $\kappa>1$.
+With three seeds, \cfgqual{} with the harvest gives $7250.0\pm 1.0$ against $7249.3\pm 1.2$ without it ($p=0.72$), which supports leaving it out (Figure~\ref{fig:e-curve} and Table~\ref{tab:e-budget}).
+The parameters $\kappa$, $\rho$, $\sigma$, the fraction of least loaded bins, $K$ and $\theta$ were tuned with irace \citep{LopezIbanez2016} on the 240 generated development instances, with the budget of \cfgfast{} and the number of bins as cost. The ranges include $\sigma=0$ and $K=0$, so that the tuning could remove the noise and the harvest. The two best configurations returned by irace, $(\kappa,\rho,\sigma,\text{fraction},K,\theta)=(2.34,0.12,0.003,0.15,10,0.84)$ and $(2.72,0.15,0.016,0.20,10,0.83)$, were compared with the values of Table~\ref{tab:params} using the budget of \cfgfast{} and three seeds. On the 240 original instances the totals were $7256.0\pm 2.0$ and $7257.7\pm 1.2$ against $7256.3\pm 3.1$, and on the blind set $3884.0\pm 1.7$ for both against $3884.7\pm 1.5$ (these are separate runs of the current values, so they differ slightly from Tables~\ref{tab:e-main} and~\ref{tab:e-milp}). No difference is significant (paired Wilcoxon tests, $p\ge 0.41$) and its sign changes between seeds, so we keep the values of Table~\ref{tab:params}. Together with the sensitivity analysis of Section~\ref{sec:e-ablation}, this shows that the method is insensitive to these parameters within the ranges explored.
 The method is implemented in C++ on top of the
 Metasolver framework, with HiGHS 1.15.1 as the LP and MILP solver; the recombination is
-compiled only when HiGHS is available. The implementation is available at \url{https://github.com/NicoFuentese/Metasolver} (branch \texttt{nico/bpp-mejoras}).
+compiled only when HiGHS is available. The implementation is available in the repository of the project (Section~\ref{sec:availability}).
 
 \begin{table}[t]
 \centering

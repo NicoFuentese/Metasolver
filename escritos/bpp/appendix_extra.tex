@@ -2,8 +2,8 @@
 \label{app:negative}
 \label{sec:e-negative}
 
-We evaluated other modifications of the method while developing it. None of them is part of the final method, and we list them because they delimit what can be expected from this approach. The tests were run
-with earlier versions of the code, with fewer seeds and on the sets used for development (the 72 original instances of classes 1 and 4--8 with sizes 50 to 200 and the first three instances of each cell,
+We evaluated other modifications of the method while developing it (Table~\ref{tab:e-negative}). None of them is part of the final method, and we list them because they delimit what can be expected from this approach. The tests were run
+with an earlier implementation of the method, with fewer seeds and on the sets used for development (the 72 original instances of classes 1 and 4--8 with sizes 50 to 200 and the first three instances of each cell,
 unless the table says otherwise). The numbers are those obtained in those tests.
 
 \begin{table}[t]
@@ -27,7 +27,7 @@ Squeaky wheel loop guided by the dual prices & 36 generated instances (classes 1
 Recombination with a subproblem (large neighbourhood search) & 24 generated instances, 500 and 1000 boxes & 4071 and 4070 against 4072, with 68\% and 87\% more time ($p=0.56$ and $0.32$)\\
 Window of the 1000 columns of lowest reduced cost in the MILP & same & 4072 against 4070 with the complete model, 36\% less time\\
 Filter of dominated columns & 240 original instances, two seeds & 7254 and 7258 against 7254 and 7257; it removes 16\% of the columns and the MILP time goes from 7.98 to 7.76 s\\
-Partition model instead of covering (compatible with support) & 80 small industrial instances & 112 bins with both; they differ in four instances, two for each\\
+Partitioning model instead of covering (compatible with support) & 80 small industrial instances & 112 bins with both; they differ in four instances, two for each\\
 Repacking of the least loaded bins as a subproblem & bins of the final solutions of the 240 original instances & five bins: 2 of 224 instances improved; eight bins: 0 of 208\\
 Union of the pools of the three seeds & 240 original instances, MILP limit 30 s & 7254 bins, against 7253 for the best of the three seeds on each instance\\
 \bottomrule
