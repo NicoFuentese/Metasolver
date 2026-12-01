@@ -27,7 +27,7 @@ The set covering model can mix patterns that come from different iterations, whi
 iteration of the search can do, and the LP relaxation of the model indicates when the pool
 contains nothing better than the incumbent solution.
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
 \centering
 \begin{tikzpicture}[
   font=\footnotesize,
@@ -87,10 +87,12 @@ better solution and solves the remaining MILP, warm started with the best soluti
 
 The bins are identical, with dimensions $L\times W\times H$ and volume $V=LWH$. The $n$ boxes are
 grouped into $m$ types of identical dimensions; type $t$ has volume $v_t$ and $d_t$ boxes, so
-that $n=\sum_t d_t$. A \emph{load} is a set of boxes placed in a bin without overlaps, and its
-\emph{pattern} is the vector $a\in\mathbb{Z}_{\ge 0}^{m}$ whose component $a_t$ is the number of
-boxes of type $t$ in the load. A vector $a\le d$ is \emph{feasible} if there is a load with
-pattern $a$. A solution $S$ is a list of loads whose patterns add up to $d$, and $|S|$ is the
+that $n=\sum_t d_t$. Since boxes of the same type are interchangeable, a set of boxes is described by
+the number of boxes of each type, a vector in $\mathbb{Z}_{\ge 0}^{m}$; the whole instance is $d$, and
+$b\le c$ (componentwise) means that the set described by $b$ is a subset of the set described by $c$. A
+\emph{load} is a subset of the boxes placed in a bin without overlaps, and its \emph{pattern} is the vector
+$a\in\mathbb{Z}_{\ge 0}^{m}$ whose component $a_t$ is the number of boxes of type $t$ in the load. A vector
+$a\le d$ is \emph{feasible} if there is a load with pattern $a$. A solution $S$ is a list of loads whose patterns add up to $d$, and $|S|$ is the
 number of bins. The search stops early when $|S|$ reaches the lower bound $\mathrm{LB}$ of
 Section~\ref{sec:problem}.
 
@@ -133,6 +135,13 @@ a proportion $q$ of the block dimension still counts as contact; and $|b|=\sum_t
 of $b$. We keep the values $\alpha=2.4407$, $\beta=2.2652$, $\gamma=0.3896$ and $q=0.0164$ that
 were tuned for the container loading problem; we do not retune them for bin packing
 (the sensitivity analysis is in Appendix~\ref{app:negative}).
+\pend{Decide whether to tune the VCS parameters ($\alpha$, $\beta$, $\gamma$, $q$) for bin packing, for instance with
+irace together with $\kappa$. Note on $\kappa$: it does not only rank the blocks inside VCS, it also defines the
+objective that BSG maximises (the total profit of a load), so no choice of $\alpha,\beta,\gamma,q$ with $\kappa=1$
+reproduces $\kappa=2$ exactly; for a block of one type, VCS with $\kappa=2$ is proportional to
+$\mathrm{vol}^{1-\gamma}v_t^{1+\gamma}$ and with $\kappa=1$ to $\mathrm{vol}^{1-\gamma}v_t^{\gamma}$. A simpler option is to
+fix $\kappa=1$ (the method then has one parameter less): once the profits are learned it costs only 2 to 6 bins
+(Section~\ref{sec:e-ablation}), and tuning VCS might recover them.}
 
 \paragraph{Greedy and beam search.}
 The greedy algorithm repeatedly selects the next free space and places in it the best ranked
@@ -145,9 +154,9 @@ $B=4$ and at most $C=16$ children per level, and after every run $B$ and $C/B$ a
 $\sqrt{2}$. The implementation applies the optimisations of \citet{Guesser2026}, which do not
 change the result of the search.
 
-In what follows, $\textsc{LoadBin}(R,p,\tau)$ denotes one such search of $\tau$ seconds over the multiset
-of boxes $R$ with box profits $p$. It returns a load, its pattern $a\le R$, and the positions of
-its boxes. The time $\tau$ covers the search and not the generation of the blocks, which costs a
+In what follows, $\textsc{LoadBin}(R,p,\tau)$ denotes one such search of $\tau$ seconds over the set
+of boxes $R\le d$ that are still unplaced, with box profits $p$. It returns a load, which is a subset of these
+boxes, so that its pattern satisfies $a\le R$, and the positions of its boxes. The time $\tau$ covers the search and not the generation of the blocks, which costs a
 fixed overhead of the order of two milliseconds per call. With very short limits BSG may end before completing
 any greedy run; in that case one greedy run is completed without time limit, so that \textsc{LoadBin} always returns
 a non-empty load when some box fits.
@@ -169,7 +178,7 @@ preferred to a bin with the same volume made of small boxes. Large boxes are thu
 and the small ones, which fill the gaps best, remain for the bins that follow. We use $\kappa=2$ in all the experiments on the benchmark of
 \citet{Martello2000}; the industrial instances use $\kappa=1$ (Section~\ref{sec:e-ind}).
 
-\begin{algorithm}[t]
+\begin{algorithm}[!htbp]
 \caption{$\textsc{Construct}(p)$}
 \label{alg:construct}
 \begin{algorithmic}[1]
@@ -184,6 +193,13 @@ and the small ones, which fill the gaps best, remain for the bins that follow. W
 \State \Return $S$
 \end{algorithmic}
 \end{algorithm}
+
+Algorithm~\ref{alg:construct} starts with all the boxes unplaced ($R=d$). In each iteration,
+\textsc{LoadBin} loads one bin with boxes of $R$; the pattern $a$ of the load is stored in the pool (with the
+positions of its boxes, Section~\ref{sec:m-pool}), its boxes are removed from $R$, and the load becomes the next bin
+of the solution. The construction ends when every box is placed, so the number of bins of $S$ is the number of
+calls to \textsc{LoadBin}. Since \textsc{LoadBin} returns a non-empty load whenever some box fits in an empty bin,
+which holds in every valid instance, the construction ends after at most $n$ iterations.
 
 \subsection{Squeaky wheel optimisation of the box profits}
 \label{sec:m-swo}
@@ -210,8 +226,8 @@ solutions that are closer to losing a bin. The loop ends when $|S^*|=\mathrm{LB}
 time limit $T$ is reached. The iteration in progress is completed, so the limit can be exceeded
 by the duration of one construction.
 
-\begin{algorithm}[t]
-\caption{Squeaky wheel optimisation}
+\begin{algorithm}[!htbp]
+\caption{$\textsc{SqueakyWheel}(T)$: learning of the box profits}
 \label{alg:swo}
 \begin{algorithmic}[1]
 \Require instance, $\kappa$, $\rho$, $\sigma$, time limit $T$
@@ -333,7 +349,7 @@ valid solution with at most $\sum_j x_j$ bins. This holds only when no box needs
 with a vertical support requirement the removal could leave a box without support, and the
 partitioning model is used instead (Section~\ref{sec:m-ext}).
 
-\begin{algorithm}[t]
+\begin{algorithm}[!htbp]
 \caption{$\textsc{Recombine}(S^*,\mathcal{P},T_{\mathrm{milp}})$}
 \label{alg:recombine}
 \begin{algorithmic}[1]
@@ -353,7 +369,7 @@ partitioning model is used instead (Section~\ref{sec:m-ext}).
 \end{algorithmic}
 \end{algorithm}
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
 \centering
 \begin{tikzpicture}[font=\footnotesize]
 % (a) harvest in one BSG call
@@ -407,13 +423,13 @@ is about $T+T_{\mathrm{milp}}$, less when the lower bound is reached in Phase 1 
 stops Phase 2. The result is checked box by box before it is reported.
 The reduced costs used for the fixing are those that the LP solver returns at the optimum.
 
-\begin{algorithm}[t]
-\caption{Overall method}
+\begin{algorithm}[!htbp]
+\caption{$\textsc{BSG-BPP}$: overall method}
 \label{alg:overall}
 \begin{algorithmic}[1]
 \Require instance, $\kappa$, $\tau$, $K$, $T$, $T_{\mathrm{milp}}$
 \Ensure a solution $S$
-\State $(S^*,\mathcal{P})\gets$ squeaky wheel optimisation with time limit $T$ \Comment{Algorithm~\ref{alg:swo}, harvest with $K$}
+\State $(S^*,\mathcal{P})\gets\textsc{SqueakyWheel}(T)$ \Comment{Algorithm~\ref{alg:swo}, harvest with $K$}
 \If{$T_{\mathrm{milp}}>0$ \textbf{and} $|S^*|>\mathrm{LB}$}
   \State $S\gets\textsc{Recombine}(S^*,\mathcal{P},T_{\mathrm{milp}})$ \Comment{Algorithm~\ref{alg:recombine}}
 \Else
@@ -427,11 +443,21 @@ The reduced costs used for the fixing are those that the LP solver returns at th
 \subsection{Properties}
 \label{sec:m-prop}
 
-\paragraph{Validity and monotonicity.}
-Every load that the method returns is a load that BSG built, possibly with some boxes removed
-by the repair step, and the final check verifies box by box that the loads lie inside the bin, do
-not intersect, and contain every box exactly once. The recombination starts from $S^*$, so it
-never returns more bins than the search found.
+\begin{proposition}
+\label{prop:valid}
+Algorithm~\ref{alg:overall} returns a valid packing of all the boxes with at most $|S^*|$ bins, where $S^*$ is the
+best solution found by Algorithm~\ref{alg:swo}.
+\end{proposition}
+\begin{proof}
+Every load returned by \textsc{LoadBin} is a valid packing of a subset of the unplaced boxes, so every solution
+built by Algorithm~\ref{alg:construct}, and $S^*$ in particular, is valid. Algorithm~\ref{alg:recombine} replaces the
+incumbent only by the output of the repair step, which is made of copies of loads of the pool with some boxes
+removed; removing boxes keeps a load inside the bin and free of overlaps (with the covering model, which is used only
+without vertical support) or removes none (with the partitioning model), and the repair leaves exactly $d_t$ boxes
+of each type. The incumbent is replaced only by a solution with fewer bins, so the number of bins never exceeds
+$|S^*|$.
+\end{proof}
+The implementation also checks the final solution box by box before reporting it.
 
 \paragraph{What is guaranteed.}
 When the LP bound stops the procedure, the incumbent is optimal \emph{for the pool}. The method
@@ -445,13 +471,6 @@ $\delta$ is the fixed overhead per call, and the squeaky wheel loop repeats it u
 limit. The recombination adds the time of one LP and, when the LP bound does not stop it, of the
 MILP, both bounded by $T_{\mathrm{milp}}$; HiGHS \citep{Huangfu2018} runs on a single thread.
 The harvest adds the cost of one comparison of patterns per greedy completion.
-
-\paragraph{Early stop by the pool bound.}
-The implementation has an option that solves the LP of the pool every two seconds during the
-squeaky wheel loop, once the first six seconds have passed. When $\lceil z\rceil\ge|S^*|$ it stops
-the loop after $z$ has not decreased by more than $0.01$ in six seconds, so that $T$ becomes a
-maximum, and when $\lceil z\rceil<|S^*|$ it tries the recombination at that point. We do not use the option in
-the experiments of this paper, because the comparisons keep the time limits fixed.
 
 \subsection{Rotations and vertical support}
 \label{sec:m-ext}
@@ -476,6 +495,11 @@ is the better configuration for the large instances, and the loop alone for the 
 \subsection{Parameters and configurations}
 \label{sec:m-params}
 
+\pend{Replace the three configurations by a single one (for instance $\tau=0.005$ s, $K=10$, and $T_{\mathrm{milp}}$
+proportional to $T$) whose only knob is the time limit $T$, and report it at time limits that match the scaled
+times of the other methods (about 2 and 14 s for BRKGA) and at longer ones. With three seeds, $T=100$ with $\tau=0.005$ s
+and the harvest already gives 7250.0 against 7249.3 for \cfgqual{} ($p=0.72$), so one configuration can cover the whole
+range. Run it together with the campaigns of stage 1.}
 Table~\ref{tab:params} lists the parameters of the method, and Table~\ref{tab:configs} the three
 configurations used in the experiments. They differ in the time limits of the search and of the
 recombination, in the time per bin, and in whether the harvest is active. For a short search the
@@ -487,7 +511,7 @@ The method is implemented in C++ on top of the
 Metasolver framework, with HiGHS 1.15.1 as the LP and MILP solver; the recombination is
 compiled only when HiGHS is available. The implementation is available in the repository of the project (Section~\ref{sec:availability}).
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering
 \caption{Parameters introduced by the method and the values used in all the experiments (irace explored $\kappa\in[1,3]$, $\rho\in[0.05,1]$, $\sigma\in[0,0.2]$, fraction $\in[0.05,0.3]$ and $\theta\in[0.8,1]$); the harvest size $K$ and the
 time limits are part of the configurations (Table~\ref{tab:configs}). The parameters of BSG keep the values tuned for the
@@ -507,7 +531,7 @@ Harvest threshold & $\theta$ & $0.95$\\
 \end{tabular}
 \end{table}
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering
 \caption{Configurations. $T$: time limit of the squeaky wheel loop; $\tau$: BSG time per bin;
 $K$: bins harvested per BSG call; $T_{\mathrm{milp}}$: time limit of the recombination, which adds to $T$.}

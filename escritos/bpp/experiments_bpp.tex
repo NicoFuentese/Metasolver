@@ -56,7 +56,7 @@ recorded.
 \subsection{Comparison with the literature, fixed orientation}
 \label{sec:e-mpv}
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering
 \small\setlength{\tabcolsep}{4pt}
 \caption{Total number of bins on the 240 original instances (classes 1 and 4--8, fixed orientation; Intel i5-14400, four runs in parallel). Ours: mean and
@@ -79,7 +79,7 @@ the configurations with recombination. On the held-out classes 2 and 3, \cfgfast
 2519.7, 2514.3 and 2514.0 bins, against 2519 for BRKGA and 2514 for \citet{Mahvash2018}; the results by cell are in
 Appendix~\ref{app:cells}.
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
 \centering
 \begin{tikzpicture}
 \begin{axis}[width=0.92\textwidth,height=7.2cm,xmode=log,xmin=4,xmax=300,ymin=7242,ymax=7278,
@@ -112,7 +112,7 @@ the time of \citet{Mahvash2018} is not reported.}
 \subsection{Comparison with the literature, rotations}
 \label{sec:e-rot}
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering
 \small\setlength{\tabcolsep}{4pt}
 \caption{Total bins with rotations (six orientations; Intel i5-14400, four runs in parallel). Ours: mean and standard deviation over three seeds; time per instance in brackets. Squeaky wheel alone:
@@ -133,10 +133,10 @@ by 12.3 to 15.3 bins in classes 1 and 4--8 and by 8.0 to 12.7 in classes 2 and 3
 \subsection{Contribution of the components}
 \label{sec:e-ablation}
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering
 \small\setlength{\tabcolsep}{3pt}
-\caption{Ablation on the 240 original instances (fixed orientation, $T=20$ s, $\tau=0.005$ s, three seeds). Each row
+\caption{Contribution of the components on the 240 original instances (fixed orientation, $T=20$ s, $\tau=0.005$ s, three seeds). Each row
 marked with + adds a component; rows marked with $\ast$ are controls. Diff., better/worse and $p$ (Wilcoxon signed-rank
 test on the means per instance) compare each row with its reference: $\kappa=1$ and the squeaky wheel loop with the
 construction, $\rho=0$ and $T=26$ with the squeaky wheel loop of $T=20$, the recombination with the squeaky wheel loop of
@@ -174,7 +174,7 @@ seems less sensitive to $\kappa$, although with three seeds that last difference
 \label{sec:e-recomb}
 \label{sec:e-heldout}
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering
 \small\setlength{\tabcolsep}{4pt}
 \caption{Total bins of the squeaky wheel alone (``Alone'') and of the squeaky wheel followed by the recombination (``With recomb.''), the first with a time limit close to the mean time of the second, except where noted. Mean over three seeds; $p$: Wilcoxon signed-rank test on the means per instance.
@@ -189,7 +189,7 @@ removing the harvest from \cfgfast{} on the blind set brings it back to the tota
 $p=0.0004$). The recombination never worsens a solution, but it improves only a minority of the runs (9.4\% with
 \cfgbal{} and 14.1\% with \cfgfast{} on the blind set).
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
 \centering
 \begin{tikzpicture}
 \begin{axis}[xbar stacked,width=0.8\textwidth,height=4.2cm,xmin=0,xmax=384,ytick={0,1,2},y dir=reverse,
@@ -220,7 +220,7 @@ pool, not a better recombination, is the way to improve.
 \subsection{Vertical support: industrial instances}
 \label{sec:e-ind}
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering
 \small\setlength{\tabcolsep}{4pt}
 \caption{Industrial instances, $n\ge 500$: mean number of bins per cell (five instances), ours as the mean of three seeds (construction alone, $\kappa=1$,
