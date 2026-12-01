@@ -87,11 +87,10 @@ better solution and solves the remaining MILP, warm started with the best soluti
 
 The bins are identical, with dimensions $L\times W\times H$ and volume $V=LWH$. The $n$ boxes are
 grouped into $m$ types of identical dimensions; type $t$ has volume $v_t$ and $d_t$ boxes, so
-that $n=\sum_t d_t$. Since boxes of the same type are interchangeable, a set of boxes is described by
-the number of boxes of each type, a vector in $\mathbb{Z}_{\ge 0}^{m}$; the whole instance is $d$, and
-$b\le c$ (componentwise) means that the set described by $b$ is a subset of the set described by $c$. A
-\emph{load} is a subset of the boxes placed in a bin without overlaps, and its \emph{pattern} is the vector
-$a\in\mathbb{Z}_{\ge 0}^{m}$ whose component $a_t$ is the number of boxes of type $t$ in the load. A vector
+that $n=\sum_t d_t$; $B$ denotes the set of the $n$ boxes. A \emph{load} $\ell\subseteq B$ is a set of boxes placed
+in a bin without overlaps, and its \emph{pattern} is the vector $a\in\mathbb{Z}_{\ge 0}^{m}$ whose component $a_t$
+is the number of boxes of type $t$ in $\ell$. Since boxes of the same type are interchangeable, the recombination
+works with patterns; if $\ell\subseteq R$, the pattern of $\ell$ is componentwise at most that of $R$. A vector
 $a\le d$ is \emph{feasible} if there is a load with pattern $a$. A solution $S$ is a list of loads whose patterns add up to $d$, and $|S|$ is the
 number of bins. The search stops early when $|S|$ reaches the lower bound $\mathrm{LB}$ of
 Section~\ref{sec:problem}.
@@ -155,8 +154,8 @@ $\sqrt{2}$. The implementation applies the optimisations of \citet{Guesser2026},
 change the result of the search.
 
 In what follows, $\textsc{LoadBin}(R,p,\tau)$ denotes one such search of $\tau$ seconds over the set
-of boxes $R\le d$ that are still unplaced, with box profits $p$. It returns a load, which is a subset of these
-boxes, so that its pattern satisfies $a\le R$, and the positions of its boxes. The time $\tau$ covers the search and not the generation of the blocks, which costs a
+$R\subseteq B$ of boxes that are still unplaced, with box profits $p$. It returns a load $\ell\subseteq R$, its pattern
+$a$, and the positions of its boxes. The time $\tau$ covers the search and not the generation of the blocks, which costs a
 fixed overhead of the order of two milliseconds per call. With very short limits BSG may end before completing
 any greedy run; in that case one greedy run is completed without time limit, so that \textsc{LoadBin} always returns
 a non-empty load when some box fits.
@@ -184,17 +183,17 @@ and the small ones, which fill the gaps best, remain for the bins that follow. W
 \begin{algorithmic}[1]
 \Require box profits $p$, demands $d$, time per bin $\tau$
 \Ensure a solution $S$
-\State $R\gets d$;\quad $S\gets\emptyset$
-\While{$R\neq 0$}
+\State $R\gets B$;\quad $S\gets\emptyset$
+\While{$R\neq\emptyset$}
   \State $(\ell,a)\gets \textsc{LoadBin}(R,p,\tau)$ \Comment{BSG, profit-guided}
   \State store $a$ in the pool $\mathcal{P}$ \Comment{with the positions of $\ell$}
-  \State $R\gets R-a$;\quad append $\ell$ to $S$
+  \State $R\gets R\setminus\ell$;\quad append $\ell$ to $S$
 \EndWhile
 \State \Return $S$
 \end{algorithmic}
 \end{algorithm}
 
-Algorithm~\ref{alg:construct} starts with all the boxes unplaced ($R=d$). In each iteration,
+Algorithm~\ref{alg:construct} starts with all the boxes unplaced ($R=B$). In each iteration,
 \textsc{LoadBin} loads one bin with boxes of $R$; the pattern $a$ of the load is stored in the pool (with the
 positions of its boxes, Section~\ref{sec:m-pool}), its boxes are removed from $R$, and the load becomes the next bin
 of the solution. The construction ends when every box is placed, so the number of bins of $S$ is the number of
