@@ -206,37 +206,42 @@ which holds in every valid instance, the construction ends after at most $n$ ite
 A single construction leaves a few bins with little load, usually the last ones, and which box
 types end up there depends on the profits. Squeaky wheel optimisation \citep{Joslin1999} repeats
 a construction, analyses the result, and raises the priority of the elements that were
-troublesome. Here the elements are the box types, and the troublesome ones are those found in
-the least loaded bins: they were hard to combine into well filled bins. Algorithm~\ref{alg:swo}
-describes the loop.
+troublesome. Here the elements are the box types, and the troublesome ones are those whose boxes end up in poorly
+loaded bins: they were hard to combine into well filled bins. We use the update rule of the dynamic prioritisation of
+\citet{Lim2012}, which has no parameters. Algorithm~\ref{alg:swo} describes the loop.
 
 Let $\omega_t$ be a weight of type $t$, initially one, so that the profit used in a construction is
-$\omega_t\,p_t$ with $p_t$ from \eqref{eq:profit}. After each construction, the types that appear in
-the $\max\{1,\mathrm{round}(0.1\,|S|)\}$ least loaded bins of that solution have their weight multiplied by
-$1+\rho$, with $\rho=0.3$. Then every weight is multiplied by $e^{\varepsilon_t}$, where
-$\varepsilon_t$ is drawn from a normal distribution with mean zero and standard deviation
-$\sigma=0.05$. The weights accumulate along the iterations; they are neither reset nor decayed.
-The noise breaks ties between types that are always treated alike and makes consecutive
-constructions differ even when the set of troublesome types does not change.
+$\omega_t\,p_t$ with $p_t$ from \eqref{eq:profit}. After a construction $S$, let $u_k$ be the utilisation of bin
+$k$ (its loaded volume divided by $V$), and let
+\begin{equation}
+\label{eq:lim}
+\bar u_t \;=\; \frac{1}{d_t}\sum_{k\in S} a_{tk}\,u_k
+\end{equation}
+be the average utilisation of the bins that hold the boxes of type $t$, where $a_{tk}$ is the number of boxes of type
+$t$ in bin $k$. Every weight is then increased by $1-\bar u_t$: the types whose boxes ended in poorly loaded bins gain
+the most. The weights accumulate along the iterations; they are neither reset nor decayed. The rule has no parameter and
+no random component, so the loop is deterministic except for the effect of the clock on BSG.
 
 The incumbent $S^*$ is replaced by a new solution when the latter has fewer bins or the same
 number of bins and a smaller volume in its least loaded bin; the second criterion prefers
 solutions that are closer to losing a bin. The loop ends when $|S^*|=\mathrm{LB}$ or when the
 time limit $T$ is reached. The iteration in progress is completed, so the limit can be exceeded
 by the duration of one construction.
+\pend{The experiments of Section~\ref{sec:experiments-bpp} were run with an earlier rule (the weights of the types
+found in the 10\% least loaded bins multiplied by $1+\rho$, plus log-normal noise of standard deviation $\sigma$), which
+gives the same results with $\kappa=2$ (Section~\ref{sec:e-ablation}). Replace them with the campaigns of
+\texttt{tools/irace/PLAN\_v2.md}, run with this rule.}
 
 \begin{algorithm}[!htbp]
 \caption{$\textsc{SqueakyWheel}(T)$: learning of the box profits}
 \label{alg:swo}
 \begin{algorithmic}[1]
-\Require instance, $\kappa$, $\rho$, $\sigma$, time limit $T$
+\Require instance, $\kappa$, time limit $T$
 \Ensure incumbent $S^*$ and pool $\mathcal{P}$
 \State $\omega_t\gets 1$ for all $t$;\quad $S\gets \textsc{Construct}(p)$;\quad $S^*\gets S$
 \While{$|S^*|>\mathrm{LB}$ \textbf{and} time $<T$}
-  \State $M\gets$ the $\max\{1,\mathrm{round}(0.1\,|S|)\}$ least loaded bins of $S$
   \ForAll{types $t$}
-    \If{some bin of $M$ contains a box of type $t$} $\omega_t\gets(1+\rho)\,\omega_t$ \EndIf
-    \State $\omega_t\gets \omega_t\,e^{\varepsilon_t}$,\quad $\varepsilon_t\sim\mathcal{N}(0,\sigma^2)$
+    \State $\omega_t\gets \omega_t+1-\bar u_t$ \Comment{$\bar u_t$ from \eqref{eq:lim} on $S$}
   \EndFor
   \State $S\gets \textsc{Construct}(\omega\cdot p)$
   \If{$S$ is better than $S^*$} $S^*\gets S$ \EndIf
@@ -505,27 +510,33 @@ recombination, in the time per bin, and in whether the harvest is active. For a 
 harvest compensates for the small number of squeaky wheel iterations; for a long search the
 pool already holds many patterns without it.
 With three seeds, \cfgqual{} with the harvest gives $7250.0\pm 1.0$ against $7249.3\pm 1.2$ without it ($p=0.72$), which supports leaving it out (Figure~\ref{fig:e-curve} and Table~\ref{tab:e-budget}).
-The parameters $\kappa$, $\rho$, $\sigma$, the fraction of least loaded bins, $K$ and $\theta$ were tuned with irace \citep{LopezIbanez2016} on the 240 generated development instances, with the budget of \cfgfast{} and the number of bins as cost. The ranges include $\sigma=0$ and $K=0$, so that the tuning could remove the noise and the harvest. The two best configurations returned by irace, $(\kappa,\rho,\sigma,\text{fraction},K,\theta)=(2.34,0.12,0.003,0.15,10,0.84)$ and $(2.72,0.15,0.016,0.20,10,0.83)$, were compared with the values of Table~\ref{tab:params} using the budget of \cfgfast{} and three seeds. On the 240 original instances the totals were $7256.0\pm 2.0$ and $7257.7\pm 1.2$ against $7256.3\pm 3.1$, and on the blind set $3884.0\pm 1.7$ for both against $3884.7\pm 1.5$ (these are separate runs of the current values, so they differ slightly from Tables~\ref{tab:e-main} and~\ref{tab:e-milp}). No difference is significant (paired Wilcoxon tests, $p\ge 0.41$) and its sign changes between seeds, so we keep the values of Table~\ref{tab:params}. Together with the sensitivity analysis of Section~\ref{sec:e-ablation}, this shows that the method is insensitive to these parameters within the ranges explored.
+The parameters of Table~\ref{tab:params}, those of VCS and those of the generation of blocks are tuned with irace
+\citep{LopezIbanez2016}, once for each kind of benchmark, on training instances that are not used to report results.
+\pend{Fill in the values tuned by irace (scenarios A and B of \texttt{tools/irace/PLAN\_v2.md}), the ranges explored and the
+training sets. An earlier tuning of the previous rule ($\kappa$, $\rho$, $\sigma$, the fraction of least loaded bins, $K$ and
+$\theta$, on the development set with the budget of \cfgfast{}) found no configuration better than the values used in
+Section~\ref{sec:experiments-bpp} ($p\ge 0.41$ on the original instances and on the blind set).}
 The method is implemented in C++ on top of the
 Metasolver framework, with HiGHS 1.15.1 as the LP and MILP solver; the recombination is
 compiled only when HiGHS is available. The implementation is available in the repository of the project (Section~\ref{sec:availability}).
 
 \begin{table}[!htbp]
 \centering
-\caption{Parameters introduced by the method and the values used in all the experiments (irace explored $\kappa\in[1,3]$, $\rho\in[0.05,1]$, $\sigma\in[0,0.2]$, fraction $\in[0.05,0.3]$ and $\theta\in[0.8,1]$); the harvest size $K$ and the
-time limits are part of the configurations (Table~\ref{tab:configs}). The parameters of BSG keep the values tuned for the
-container loading problem \citep{Araya2017} and are given in Section~\ref{sec:m-bsg}; the minimum support of 70\% is part
-of the problem (Section~\ref{sec:problem}).}
+\caption{Parameters of the method and the values used in the experiments of Section~\ref{sec:experiments-bpp}, which will be
+replaced by the values tuned with irace for each kind of benchmark. The time limit is the only setting that changes between
+experiments.}
 \label{tab:params}
-\begin{tabular}{@{}llr@{}}
+\begin{tabular}{@{}llrr@{}}
 \toprule
-Parameter & Symbol & Value\\
+Parameter & Symbol & Martello et al. & Industrial\\
 \midrule
-Profit exponent & $\kappa$ & $2$\\
-Weight increase of the types in the least loaded bins & $\rho$ & $0.3$\\
-Standard deviation of the log-normal noise & $\sigma$ & $0.05$\\
-Fraction of least loaded bins analysed & & $0.1$\\
-Harvest threshold & $\theta$ & $0.95$\\
+Profit exponent & $\kappa$ & $2$ & $1$\\
+Time of BSG per bin & $\tau$ & 0.005--0.02 s & 2 s\\
+Loads harvested per call & $K$ & $10$ & $0$\\
+Harvest threshold & $\theta$ & $0.95$ & ---\\
+Minimum filling of a block & $f_{\min}$ & $0.98$ & $0.98$\\
+Maximum number of blocks & $N_{\max}$ & $500$ & $500$\\
+VCS parameters & $\alpha,\beta,\gamma,q$ & \multicolumn{2}{r}{$2.4407,\ 2.2652,\ 0.3896,\ 0.0164$}\\
 \bottomrule
 \end{tabular}
 \end{table}

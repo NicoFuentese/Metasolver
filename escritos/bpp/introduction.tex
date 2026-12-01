@@ -26,8 +26,8 @@ competitive with the best published ones. A strong algorithm for the single cont
 maximises the volume loaded into one container; when it loads the bins one at a time, it fills the first bins
 well but leaves the large boxes, which are the hardest to combine, for the last ones. We load each bin with BSG, a
 beam search for the single container loading problem \citep{Araya2014,Araya2017}, and guide it by a profit per box
-type that a squeaky wheel loop \citep{Joslin1999} learns, in the spirit of the dynamic prioritisation of
-\citet{Lim2012}: after each construction, the profits of the box types that end up in the least loaded bins are
+type that a squeaky wheel loop \citep{Joslin1999} learns with the rule of the dynamic prioritisation of
+\citet{Lim2012}: after each construction, the profits of the box types whose boxes end up in poorly loaded bins are
 raised. The profits start from $v^\kappa$ with $\kappa>1$, so that large boxes are loaded first. Vertical support,
 when it is required, is enforced inside BSG.
 

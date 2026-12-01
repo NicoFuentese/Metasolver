@@ -5,6 +5,11 @@
 \section{Computational experiments}
 \label{sec:experiments-bpp}
 
+\pend{The results of this section were obtained with the earlier update rule and three configurations (\cfgfast{},
+\cfgbal{} and \cfgqual{}). They will be replaced by the campaigns of \texttt{tools/irace/PLAN\_v2.md}: the rule of
+\citet{Lim2012}, one configuration per kind of benchmark tuned with irace, and a total time budget as the only setting,
+reported as a quality--time curve and at the scaled times of BRKGA.}
+
 We compare the method with the literature on the benchmark of \citet{Martello2000}, with fixed orientation
 (Section~\ref{sec:e-mpv}) and with rotations (Section~\ref{sec:e-rot}), measure the contribution of each component
 (Section~\ref{sec:e-ablation}) and the behaviour of the recombination (Section~\ref{sec:e-recomb}), and apply the method
@@ -153,22 +158,24 @@ is not significant with this budget ($-2.3$, $p=0.40$), but with the shorter bud
 9.3 bins ($p=0.0002$ on the means of the instances; Table~\ref{tab:e-harvest} gives the tests per seed), because it enlarges the pool that the recombination uses. The ablation
 ran on a Linux machine with CPU-time limits; five of the six configurations repeated on the main machine agree within 2.3
 bins, and the construction with $\kappa=1$ differs by 10.3. The parameters of BSG were not retuned: varying them one at a time changes the
-totals of the construction by at most $\pm 0.08\%$ and varying them jointly by at most 0.2\% (Appendix~\ref{app:negative}), and the parameters of the squeaky wheel loop and of the harvest
+totals of the construction by at most $\pm 0.08\%$ and varying them jointly by at most 0.2\% (Appendix~\ref{app:negative}), and the parameters of the earlier squeaky wheel rule ($\rho$, $\sigma$, the fraction of least loaded bins) and of the harvest
 give totals within two bins of the default in 17 of 19 variants (Table~\ref{tab:e-sens}).
-\paragraph{Update rule of the squeaky wheel loop.}
-To separate the effect of $\kappa$ from that of our update rule, we replaced the rule of
-Section~\ref{sec:m-swo} by that of \citet{Lim2012}: the weight of every box type grows by one minus the average volume
-utilisation of the bins that hold its boxes, with no noise and no parameters, and the profit of a type is its
-$v^\kappa$ times that weight. We ran both rules with $\kappa=2$ and $\kappa=1$ under the budget of \cfgbal{} on the 240
+\paragraph{Choice of the update rule.}
+The experiments of this section were run with an earlier update rule: the weights of the types found in the 10\% least
+loaded bins were multiplied by $1+\rho$, with $\rho=0.3$, and every weight by a log-normal noise of standard deviation
+$\sigma=0.05$. To decide between that rule and the parameter-free rule of \citet{Lim2012} (Section~\ref{sec:m-swo}), and to
+separate the effect of the update rule from that of $\kappa$, we compared them. We ran both rules with $\kappa=2$ and $\kappa=1$ under the budget of \cfgbal{} on the 240
 original instances (three seeds; the run with our rule and $\kappa=2$ is a separate run of \cfgbal{}, which totals 2.3 bins less than in
 Table~\ref{tab:e-main}, within the variation between runs of the same configuration). With $\kappa=2$ the two rules are indistinguishable: 7253.7 bins with ours and 7254.0 with that of Lim
 et al.\ ($p=0.93$). Before the recombination the loop with their rule is 5.0 bins lower ($p=0.26$), and the recombination
 removes the difference. With $\kappa=1$ both rules are worse than with $\kappa=2$, by 6.3 bins with ours ($p=0.004$)
 and by 2.3 with theirs ($p=0.58$), and theirs is 3.7 bins below ours ($p=0.026$, without correction for the four
 comparisons). Hence, once the profits are learned, neither the update rule nor the initial exponent changes
-the result by more than a few bins, in contrast with the 210.7 bins of $\kappa$ in a single construction: the rule of
-\citet{Lim2012} matches ours at $\kappa=2$ without the parameters $\rho$ and $\sigma$ and without the fraction of least loaded bins, and
-seems less sensitive to $\kappa$, although with three seeds that last difference is not significant.
+the result by more than a few bins, in contrast with the 210.7 bins of $\kappa$ in a single construction. On 52 instances
+whose results vary between configurations, the two rules also tie with the budgets of \cfgfast{} ($+2.0$ bins for the rule of
+\citet{Lim2012}, $p=0.50$) and \cfgqual{} ($+0.5$, $p=0.85$), and before the recombination their rule is better ($-9.5$ bins
+with the budget of \cfgqual{}, $p=0.013$). Since it matches the earlier rule without the parameters $\rho$ and $\sigma$ and
+without the fraction of least loaded bins, we adopt it.
 
 \subsection{Behaviour of the recombination}
 \label{sec:e-recomb}
