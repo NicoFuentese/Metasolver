@@ -20,7 +20,9 @@ Reemplaza las tres configuraciones (Fast, Balanced, Quality) y la etapa 1. El m�
 ## Paso 1. irace, escenario A (Martello)
 
 Parámetros (`tools/irace/v2_mpv/parameters.txt`): kappa [1, 3], tau [0.002, 0.05] (log), K [0, 30], theta [0.8, 1]
-(si K > 0) y los de VCS: alpha [0, 4], beta [0.5, 4.75], gamma [0, 1], q [0, 0.088]. Fijos: `--budget 10 --swo_lim`.
+(si K > 0), los de VCS: alpha [0, 4], beta [0.5, 4.75], gamma [0, 1], q [0, 0.088], y los de la generación de bloques:
+f_min en {0.98, 1.0} y N_max [500, 20000] (escala logarítmica). Con B fijo, un N_max mayor cuesta tiempo de generación en cada
+llamada a BSG, así que irace ve ese compromiso. Fijos: `--budget 10 --swo_lim`.
 La configuración inicial son los valores actuales. Presupuesto: 4000 corridas, ~3 h con 4 procesos.
 
     irace --scenario tools/irace/v2_mpv/scenario.txt --parallel 4
@@ -39,7 +41,7 @@ VCS ajustado, el método pierde un parámetro.
    distribución pero no es independiente del material original.
 2. Copiar a `FIXED` de `tools/irace/v2_ind/target-runner.py` los valores de VCS que eligió el escenario A
    (`--alpha ... --beta ... --gamma ... -p ...`).
-3. Parámetros: kappa [1, 3], tau [0.05, 2] (log), K [0, 30], theta [0.8, 1]. Fijos: `--budget 30 --swo_lim --support area
+3. Parámetros: kappa [1, 3], tau [0.05, 2] (log), K [0, 30], theta [0.8, 1], f_min en {0.98, 1.0} y N_max [500, 20000] (log). Fijos: `--budget 30 --swo_lim --support area
    --partition`; el validador revisa el apoyo. Presupuesto: 1000 corridas, ~2.2 h.
 
        irace --scenario tools/irace/v2_ind/scenario.txt --parallel 4
@@ -68,7 +70,7 @@ Tres semillas en todo. Guardar el SHA-256 del ejecutable y, si se puede, las sol
 
 ## Qué cambia en el paper
 
-- Sección 4.4 y Algoritmo 2: la regla de Lim et al.; la Tabla 1 queda con kappa, tau, K, theta y los de VCS, con los
+- Sección 4.4 y Algoritmo 2: la regla de Lim et al.; la Tabla 1 queda con kappa, tau, K, theta, f_min, N_max y los de VCS, con los
   valores de A y de B, los rangos y el procedimiento de irace.
 - Desaparece la tabla de configuraciones; la Tabla 3 y la Figura 3 pasan a ser la curva calidad–tiempo, con BRKGA en sus
   tiempos escalados.

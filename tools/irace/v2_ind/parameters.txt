@@ -6,3 +6,5 @@ kappa         "--kappa "        r     (1.0, 3.0)
 t             "-t "             r,log (0.05, 2.0)
 harvest       "--harvest "      i     (0, 30)
 harvest_thr   "--harvest_thr "  r     (0.8, 1.0)   | harvest > 0
+min_fr        "--min_fr "       c     (0.98, 1.0)
+max_bl        "--max_bl "       i,log (500, 20000)
