@@ -23,7 +23,7 @@ Parámetros (`tools/irace/v2_mpv/parameters.txt`): kappa [1, 3], tau [0.002, 0.0
 (si K > 0), los de VCS: alpha [0, 4], beta [0.5, 4.75], gamma [0, 1], q [0, 0.088], y los de la generación de bloques:
 f_min en {0.98, 1.0} y N_max [500, 20000] (escala logarítmica). Con B fijo, un N_max mayor cuesta tiempo de generación en cada
 llamada a BSG, así que irace ve ese compromiso. Fijos: `--budget 10 --swo_lim`.
-La configuración inicial son los valores actuales. Presupuesto: 4000 corridas, ~3 h con 4 procesos.
+La configuración inicial son los valores actuales. Presupuesto: 5000 corridas (10 parámetros), ~3.6 h con 4 procesos.
 
     irace --scenario tools/irace/v2_mpv/scenario.txt --parallel 4
 
