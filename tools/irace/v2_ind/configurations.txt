@@ -1,0 +1,2 @@
+kappa t   harvest harvest_thr
+1.0   2.0 0       NA

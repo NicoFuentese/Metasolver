@@ -1,0 +1,17 @@
+## Escenario B de irace (industriales con apoyo). Ejecutar desde la raiz del repositorio:
+##   irace --scenario tools/irace/v2_ind/scenario.txt --parallel 4
+parameterFile      = "tools/irace/v2_ind/parameters.txt"
+configurationsFile = "tools/irace/v2_ind/configurations.txt"
+trainInstancesDir  = ""
+trainInstancesFile = "tools/irace/v2_ind/instances-train.txt"
+targetRunner       = "tools/irace/v2_ind/target-runner.py"
+execDir            = "."
+## presupuesto: ~1000 corridas de ~31 s (--budget 30) = ~2.2 h con 4 procesos
+maxExperiments     = 1000
+## bloques de 32 instancias (una por clase y tamano); firstTest y eachTest en bloques (irace >= 4)
+sampleInstances    = 0
+blockSize          = 32
+firstTest          = 1
+eachTest           = 1
+deterministic      = 0
+logFile            = "results/bpp/irace_v2/ind/irace.Rdata"

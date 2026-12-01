@@ -690,6 +690,8 @@ int main(int argc, char** argv){
 	args::ValueFlag<int> _max_bl(parser, "int", "Maximum number of blocks. Default: 500", {"max_bl"});
 	args::ValueFlag<double> _maxtime(parser, "double", "Timelimit of the search in each bin in the construction (seconds, without the block generation). Default: 0.02", {'t', "timelimit"});
 	args::ValueFlag<double> _improve_time(parser, "double", "Timelimit of BSG in the improvement phase, relative to -t. Default: 1", {"improve_time"});
+	args::ValueFlag<double> _budget(parser, "double", "Total time budget in seconds, recombination included: the search uses --budget_frac of it and the recombination (needs HiGHS) the rest, at least 0.5 s. Replaces -T and --milp", {"budget"});
+	args::ValueFlag<double> _budget_frac(parser, "double", "With --budget: fraction of the budget for the search. Default: 0.8", {"budget_frac"});
 	args::ValueFlag<double> _total_time(parser, "double", "Total timelimit (seconds). Default: 60", {'T', "total_time"});
 	args::ValueFlag<double> _alpha(parser, "double", "Alpha parameter. Default: 2.4407", {"alpha"});
 	args::ValueFlag<double> _beta(parser, "double", "Beta parameter. Default: 2.2652", {"beta"});
@@ -754,9 +756,18 @@ int main(int argc, char** argv){
 	P.max_bl=(_max_bl)? _max_bl.Get() : 500;
 	P.fix_knapsack=true;
 	double total_time=(_total_time)? _total_time.Get() : 60.0;
+	//--budget: tiempo total (busqueda + recombinacion); la recombinacion recibe lo que queda al terminar la busqueda
+	const double budget=(_budget)? _budget.Get() : 0.0;
+	if(budget>0){
+		if(_total_time || _milp){ cerr << "ERROR: --budget replaces -T and --milp" << endl; return 1; }
+		total_time=budget*((_budget_frac)? _budget_frac.Get() : 0.8);
+	}
 	Params Pi=P; Pi.time=P.time*((_improve_time)? _improve_time.Get() : 1.0);
 	rng.seed((_seed)? _seed.Get() : 1);
 	double milp_time=(_milp)? _milp.Get() : 0.0;
+#ifdef BSG_HIGHS
+	if(budget>0) milp_time=budget;	//provisorio: se recalcula con el tiempo que queda al terminar la busqueda
+#endif
 #ifndef BSG_HIGHS
 	if(milp_time>0){ cerr << "ERROR: --milp needs the build with HiGHS (cmake finds the package highs)" << endl; return 1; }
 #endif
@@ -969,6 +980,7 @@ int main(int argc, char** argv){
 	if(milp_time>0 && !_no_improve && (int)loads.size()<=lb)
 		milp_info="milp cols 0 bins "+to_string(loads.size())+" improved 0 t_milp 0 lp -1 kept 0 lp_proof 0 proven 1 (at the lower bound)";
 	else if(milp_time>0 && !_no_improve){
+		if(budget>0) milp_time=max(0.5, budget-elapsed());
 		size_t n_cols=0; double t_milp=0.0;
 		ostringstream os;
 		size_t n_kept=0; double z_lp=-1; int proofs=0; bool proven_final=false;

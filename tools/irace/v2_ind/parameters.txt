@@ -1,0 +1,8 @@
+# Escenario B (industriales con 70% de apoyo): regla de Lim et al. fija, presupuesto total --budget 30, recombinacion por
+# particion. VCS queda en los valores que elija el escenario A (agregarlos a FIXED en target-runner.py antes de correr).
+# tau hasta 2 s para que la construccion de las instancias de 2000 cajas quepa aproximadamente en el presupuesto.
+# name        switch            type  range
+kappa         "--kappa "        r     (1.0, 3.0)
+t             "-t "             r,log (0.05, 2.0)
+harvest       "--harvest "      i     (0, 30)
+harvest_thr   "--harvest_thr "  r     (0.8, 1.0)   | harvest > 0

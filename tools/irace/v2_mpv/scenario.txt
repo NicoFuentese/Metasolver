@@ -1,0 +1,17 @@
+## Escenario A de irace (Martello et al., configuracion unica). Ejecutar desde la raiz del repositorio:
+##   irace --scenario tools/irace/v2_mpv/scenario.txt --parallel 4
+parameterFile      = "tools/irace/v2_mpv/parameters.txt"
+configurationsFile = "tools/irace/v2_mpv/configurations.txt"
+trainInstancesDir  = ""
+trainInstancesFile = "tools/irace/v2_mpv/instances-train.txt"
+targetRunner       = "tools/irace/v2_mpv/target-runner.py"
+execDir            = "."
+## presupuesto: ~4000 corridas de ~10.5 s (--budget 10) = ~3 h con 4 procesos
+maxExperiments     = 4000
+## bloques de 24 instancias (una por clase y tamano); firstTest y eachTest en bloques (irace >= 4)
+sampleInstances    = 0
+blockSize          = 24
+firstTest          = 1
+eachTest           = 1
+deterministic      = 0
+logFile            = "results/bpp/irace_v2/mpv/irace.Rdata"

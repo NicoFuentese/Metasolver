@@ -1,0 +1,2 @@
+kappa t     harvest harvest_thr alpha  beta   gamma  p
+2.0   0.005 10      0.95        2.4407 2.2652 0.3896 0.0164

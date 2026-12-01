@@ -1,0 +1,11 @@
+# Escenario A (Martello, Pisinger y Vigo): configuracion unica con la regla de Lim et al. (2012) fija (--swo_lim, sin
+# parametros) y presupuesto total fijo (--budget 10, en target-runner.py). Se ajustan los parametros del metodo y los de VCS.
+# name        switch            type  range
+kappa         "--kappa "        r     (1.0, 3.0)
+t             "-t "             r,log (0.002, 0.05)
+harvest       "--harvest "      i     (0, 30)
+harvest_thr   "--harvest_thr "  r     (0.8, 1.0)   | harvest > 0
+alpha         "--alpha "        r     (0.0, 4.0)
+beta          "--beta "         r     (0.5, 4.75)
+gamma         "--gamma "        r     (0.0, 1.0)
+p             "-p "             r     (0.0, 0.088)
