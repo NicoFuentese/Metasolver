@@ -1,0 +1,21 @@
+﻿240/240 instancias completas, 3 semillas
+config   bins media    sd        por semilla       swo  t medio MILP mejora
+ConsK1       7567.3   2.9 [7569, 7569, 7564]    7567.3     0.09           0
+ConsKA       7378.3   3.1 [7375, 7379, 7381]    7378.3     0.10           0
+Swo          7257.7   2.1 [7257, 7256, 7260]    7257.7    10.59           0
+Recomb       7254.7   0.6 [7254, 7255, 7255]    7258.3    10.75          11
+Harvest      7256.0   1.0 [7256, 7255, 7257]    7259.7    11.25          11
+
+ConsKA - ConsK1:   -189.0 (mejor 147, peor 8, p=8.8e-25)  [kappa de A en vez de 1 (construccion sola)]
+    por semilla: [-194, -190, -183]
+Swo - ConsKA:   -120.7 (mejor 124, peor 0, p=7.8e-25)  [squeaky wheel sobre la construccion]
+    por semilla: [-118, -123, -121]
+Recomb - Swo:     -3.0 (mejor 7, peor 4, p=0.22)  [recombinacion (la comparacion no es a igual tiempo: 14 vs 11.3 s)]
+    por semilla: [-3, -1, -5]
+Harvest - Recomb:     +1.3 (mejor 4, peor 5, p=0.42)  [harvest]
+    por semilla: [2, 0, 2]
+
+swo antes de recombinar, Harvest - Recomb: +1.3 (p=0.58)  (el harvest cuesta tiempo de busqueda)
+swo antes de recombinar, Recomb - Swo: +0.7 (p=0.65)  (Swo corre -T 11.34; Recomb --budget 14 usa 0.8*14 = 11.2 s de busqueda)
+
+replica: Harvest de comp 7256.0 vs A14 de curve_orig 7254.3 (misma configuracion, otra campana, mismas semillas)

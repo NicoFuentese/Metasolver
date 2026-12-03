@@ -1,0 +1,6 @@
+﻿None     soluciones 160  cajas   110000  apoyo medio 78.5%  cajas con >=70% 73.7%  cajas con apoyo completo 27.7%
+A50      soluciones 160  cajas   110000  apoyo medio 86.8%  cajas con >=70% 83.1%  cajas con apoyo completo 30.2%
+A70      soluciones 160  cajas   110000  apoyo medio 90.0%  cajas con >=70% 100.0%  cajas con apoyo completo 30.0%
+A85      soluciones 160  cajas   110000  apoyo medio 94.5%  cajas con >=70% 100.0%  cajas con apoyo completo 33.3%
+Full     soluciones 160  cajas   110000  apoyo medio 100.0%  cajas con >=70% 100.0%  cajas con apoyo completo 100.0%
+B        soluciones 160  cajas   110000  apoyo medio 90.0%  cajas con >=70% 100.0%  cajas con apoyo completo 30.2%

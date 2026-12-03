@@ -1,0 +1,11 @@
+instance,class,n,lb,A_bins,A_swo,A_time,A_valid,A_milp
+c7_50_1,7,50,8,10,10,1.56,True,milp cols 767 bins 10 improved 0 t_milp 0.00565 lp 9.25 kept 0 lp_proof 1 proven 1
+c7_50_2,7,50,5,6,6,1.55,True,milp cols 1843 bins 6 improved 0 t_milp 0.0153502 lp 5.33333 kept 0 lp_proof 1 proven 1
+c7_50_3,7,50,5,6,6,1.56,True,milp cols 2557 bins 6 improved 0 t_milp 0.0190118 lp 5.52683 kept 0 lp_proof 1 proven 1
+c7_50_4,7,50,5,6,6,1.57,True,milp cols 2313 bins 6 improved 0 t_milp 0.0233647 lp 5.5 kept 0 lp_proof 1 proven 1
+c7_50_5,7,50,7,8,8,1.55,True,milp cols 1787 bins 8 improved 0 t_milp 0.0100859 lp 8 kept 0 lp_proof 1 proven 1
+c7_50_6,7,50,6,7,7,1.56,True,milp cols 1695 bins 7 improved 0 t_milp 0.0057875 lp 6.75 kept 0 lp_proof 1 proven 1
+c7_50_7,7,50,8,9,9,1.57,True,milp cols 2220 bins 9 improved 0 t_milp 0.017911 lp 9 kept 0 lp_proof 1 proven 1
+c7_50_8,7,50,5,6,6,1.56,True,milp cols 2329 bins 6 improved 0 t_milp 0.0175856 lp 6 kept 0 lp_proof 1 proven 1
+c7_50_9,7,50,5,6,6,1.56,True,milp cols 1866 bins 6 improved 0 t_milp 0.0164927 lp 5.66667 kept 0 lp_proof 1 proven 1
+c7_50_10,7,50,9,10,10,1.58,True,milp cols 1992 bins 10 improved 0 t_milp 0.0188784 lp 9.5 kept 0 lp_proof 1 proven 1

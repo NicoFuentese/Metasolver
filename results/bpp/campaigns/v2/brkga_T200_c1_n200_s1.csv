@@ -1,0 +1,11 @@
+instance,class,n,lb,A_bins,A_swo,A_time,A_valid,A_milp
+c1_200_1,1,200,45,46,46,26.57,True,milp cols 42788 bins 46 improved 0 t_milp 5.19719 lp -1 kept 0 lp_proof 0 proven 0
+c1_200_2,1,200,47,48,48,22.41,True,milp cols 25757 bins 48 improved 0 t_milp 1.13183 lp 47.21 kept 0 lp_proof 1 proven 1
+c1_200_3,1,200,51,53,53,26.56,True,milp cols 25982 bins 53 improved 0 t_milp 5.28743 lp 51.99 kept 22680 lp_proof 0 proven 0
+c1_200_4,1,200,47,49,49,22.62,True,milp cols 36647 bins 49 improved 0 t_milp 1.24115 lp 48.3139 kept 0 lp_proof 1 proven 1
+c1_200_5,1,200,49,52,52,22.63,True,milp cols 22972 bins 52 improved 0 t_milp 1.35163 lp 51.515 kept 0 lp_proof 1 proven 1
+c1_200_6,1,200,48,51,51,26.55,True,milp cols 18870 bins 51 improved 0 t_milp 5.22108 lp 49.955 kept 18024 lp_proof 0 proven 0
+c1_200_7,1,200,50,53,53,22.69,True,milp cols 39650 bins 53 improved 0 t_milp 1.31883 lp 52.72 kept 0 lp_proof 1 proven 1
+c1_200_8,1,200,50,52,52,22.75,True,milp cols 39401 bins 52 improved 0 t_milp 1.45434 lp 51.11 kept 0 lp_proof 1 proven 1
+c1_200_9,1,200,47,49,49,26.61,True,milp cols 38679 bins 49 improved 0 t_milp 5.21309 lp 47.965 kept 37243 lp_proof 0 proven 0
+c1_200_10,1,200,50,54,54,22.02,True,milp cols 33465 bins 54 improved 0 t_milp 0.642291 lp 53.02 kept 0 lp_proof 1 proven 1
