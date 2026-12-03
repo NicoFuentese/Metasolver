@@ -103,6 +103,16 @@ for prefix, label in (("curve_orig", "Classes 1 and 4--8 (240 instances)"), ("cu
         dd, bt, wr, p = diff(a, s)
         rows.append(f"{b} & {fnum(a.t)} & {pm(a.total, a.sd)} & {fnum(s.t)} & {pm(s.total, s.sd)} & {fdiff(dd)} & {bt}/{wr} & {fp(p)}\\\\")
     rows.append("\\addlinespace")
+# tercer bloque: las ocho clases (320 instancias), sumando los totales por semilla de los dos grupos
+rows.append("\\multicolumn{8}{@{}l}{\\textit{Eight classes (320 instances)}}\\\\")
+for b in BUD5:
+    ao, so = curves["curve_orig"][2][f"A{b}"], curves["curve_orig"][2][f"S{b}"]
+    ac, sc = curves["curve_cls23"][2][f"A{b}"], curves["curve_cls23"][2][f"S{b}"]
+    seeds_a = [x + y for x, y in zip(ao.seed, ac.seed)]; seeds_s = [x + y for x, y in zip(so.seed, sc.seed)]
+    dl = [p - q for p, q in zip(ao.bins + ac.bins, so.bins + sc.bins)]
+    ta = (ao.t * 240 + ac.t * 80) / 320; ts_ = (so.t * 240 + sc.t * 80) / 320
+    rows.append(f"{b} & {fnum(ta)} & {pm(sum(ao.bins) + sum(ac.bins), st.stdev(seeds_a))} & {fnum(ts_)} & {pm(sum(so.bins) + sum(sc.bins), st.stdev(seeds_s))} & {fdiff(sum(dl))} & {sum(x < 0 for x in dl)}/{sum(x > 0 for x in dl)} & {fp(wil(dl))}\\\\")
+rows.append("\\addlinespace")
 write("v2_curve.tex", "\\begin{tabular}{@{}rrrrrrrr@{}}\n\\toprule\n$T$ (s) & Time (s) & Bins, A & Time (s) & Bins, S & A$-$S & Better/worse & $p$\\\\\n"
       "\\midrule\n" + "\n".join(rows[:-1]) + "\n\\bottomrule\n\\end{tabular}\n")
 summary["curve"] = {p: {b: (curves[p][2][f"A{b}"].total, curves[p][2][f"S{b}"].total) for b in BUD5} for p in curves}
@@ -173,21 +183,76 @@ for c in CLASSES:
     if c != 8: rows.append("\\addlinespace[2pt]")
 write("v2_cells.tex", "\\begin{tabular}{@{}rrrrrrrrr@{}}\n\\toprule\nClass & $n$ & $T$ (s) & Time (s) & A & Mahvash & BRKGA & TS3 & GVND\\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 
-# tabla de comparacion con la literatura (totales)
+# tiempos de la literatura escalados a nuestra maquina con la clasificacion de un hilo de PassMark (regla de tres):
+# t_nuestra = t_ajena * R_ajena / R_nuestra.
+PM = {"ours": 3741.0, "BRKGA": 1215.0, "SD": 1214.0, "GVND": 323.0, "LCGA": 1649.0}
+def scaled(t, who): return t * PM[who] / PM["ours"]
+BRKGA_CORES = 4  # i7-2630QM: cuatro nucleos; BRKGA paraleliza la evaluacion con OpenMP "con un speed-up casi lineal" (Goncalves y Resende 2013, sec. 2.4)
+t_brkga = brk["Classes 1 and 4--8"]["tbr"]
+assert abs(scaled(t_brkga, "BRKGA") - brk["Classes 1 and 4--8"]["bt"]) < 0.06, (scaled(t_brkga, "BRKGA"), brk["Classes 1 and 4--8"]["bt"])
+t_brkga_core = BRKGA_CORES * scaled(t_brkga, "BRKGA")
+rng_b = f"{fnum(scaled(t_brkga, 'BRKGA'))}--{fnum(t_brkga_core)}"
+mach = [("Ours", "Intel Core i5-14400", "ours", None, "---", "---"),
+        ("BRKGA \\citep{Goncalves2013}", "Intel Core i7-2630QM, 2.0 GHz", "BRKGA", t_brkga, f"{fnum(t_brkga)} s, mean of 200 generations, wall-clock$^\\ast$", rng_b + " s$^\\ast$"),
+        ("GVND \\citep{Parreno2010}", "Pentium M, 1.5 GHz", "GVND", 150.0, "150 s, time limit", fnum(scaled(150.0, "GVND")) + " s"),
+        ("Space defragmentation \\citep{Zhu2012SD}", "Intel Core i7-920, 2.66 GHz", "SD", 30.0, "30 s, CPU time limit", fnum(scaled(30.0, "SD")) + " s"),
+        ("LCGA \\citep{Elhedhli2019}", "Intel Core i7-5500U, 2.4 GHz", "LCGA", 3.17, "3.17 s, mean", fnum(scaled(3.17, "LCGA")) + " s"),
+        ("Mahvash et al. \\citep{Mahvash2018}", "Intel, 2.2 GHz (model not given)", None, None, "not reported with fixed orientation", "---")]
+rows = []
+for name, cpu, key, _, rep, sc in mach:
+    rows.append(f"{name} & {cpu} & {'%d' % PM[key] if key else '---'} & {rep} & {sc}\\\\")
+write("v2_machines.tex", "\\begin{tabular}{@{}llrll@{}}\n\\toprule\nMethod & Processor & PassMark & Reported time per instance & Scaled to our machine\\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+summary["scaled_times"] = {k: scaled(t, k) for k, t in (("BRKGA", t_brkga), ("GVND", 150.0), ("SD", 30.0), ("LCGA", 3.17))}
+summary["brkga_core_time"] = t_brkga_core
+
+# tabla compacta: totales de las clases 1 y 4-8 y tiempo por instancia escalado a nuestra maquina
+rows = [f"Mahvash et al. \\citep{{Mahvash2018}} & 7252 & not reported\\\\",
+        f"BRKGA \\citep{{Goncalves2013}} & 7258 & {rng_b}$^\\ast$\\\\",
+        f"Space defragmentation \\citep{{Zhu2012SD}} & 7269 & {fnum(scaled(30.0, 'SD'))}\\\\",
+        f"LCGA \\citep{{Elhedhli2019}} & 7284 & {fnum(scaled(3.17, 'LCGA'))}\\\\",
+        f"GVND \\citep{{Parreno2010}} & 7286 & {fnum(scaled(150.0, 'GVND'))}\\\\",
+        "\\midrule"]
+for b in (14, 100):
+    a_ = curves["curve_orig"][2][f"A{b}"]
+    rows.append(f"A, $T={b}$ s (ours) & {pm(a_.total, a_.sd)} & {fnum(a_.t)}\\\\")
+write("v2_scaled.tex", "\\begin{tabular}{@{}lrr@{}}\n\\toprule\nMethod & Bins & Time per instance (s)\\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+
+# tabla por clase frente a la literatura (suma de los cuatro tamanos de cada clase)
+with open(os.path.join(HERE, "literature", "zhu2012_table3.csv"), newline="") as fh:
+    sd_cls = {int(r["class"]): 10 * float(r["BS_EPSD_30s"]) for r in csv.DictReader(l for l in fh if not l.startswith("#"))}
+def cls_of(name): return int(name[1:].split("_")[0])
+def per_class_cfg(cfg):
+    out = collections.defaultdict(float)
+    for nm, b in zip(cfg.inst, cfg.bins): out[cls_of(nm)] += b
+    return out
+a100, a40 = {}, {}
+for key in ("curve_orig", "curve_cls23"):
+    for c, v in per_class_cfg(curves[key][2]["A100"]).items(): a100[c] = v
+    for c, v in per_class_cfg(curves[key][2]["A40"]).items(): a40[c] = v
+aeq = {c: sum(eq["T200"][(c, n)][0] for n in NS) for c in CLASSES}
+lit = {c: dict(GVND=sum(10 * float(gon[(c, n)]["GVND"]) for n in NS), SD=sd_cls[c], BRKGA=sum(10 * float(gon[(c, n)]["BRKGA_aNB"]) for n in NS),
+               Mahvash=sum(10 * float(mah2[(c, n)]["CG"]) for n in NS), Aeq=aeq[c], A40=a40[c], A100=a100[c]) for c in CLASSES}
+COLS = ("GVND", "SD", "BRKGA", "Mahvash", "Aeq", "A40", "A100")
+def lrow(label, cls):
+    vals = [sum(lit[c][k] for c in cls) for k in COLS]
+    best = min(vals)
+    def f(v): return fnum(v, 0 if abs(v - round(v)) < 1e-9 else 1)
+    return label + " & " + " & ".join(("\\textbf{%s}" % f(v) if abs(v - best) < 0.05 else f(v)) for v in vals) + "\\\\"
+rows = [lrow(str(c), (c,)) for c in CLASSES]
+rows.append("\\midrule")
+rows += [lrow("Classes 1, 4--8", G145), lrow("Classes 2, 3", (2, 3)), lrow("Eight classes", CLASSES)]
+rows.append("\\midrule")
+ta_eq = brk["Eight classes"]["ta"]
+t100 = (curves["curve_orig"][2]["A100"].t * 240 + curves["curve_cls23"][2]["A100"].t * 80) / 320
+t40 = (curves["curve_orig"][2]["A40"].t * 240 + curves["curve_cls23"][2]["A40"].t * 80) / 320
+rows.append("Time per instance (s)$^\\dagger$ & %s & %s & %s$^\\ast$ & --- & %s & %s & %s\\\\" % (fnum(scaled(150.0, "GVND")), fnum(scaled(30.0, "SD")), rng_b, fnum(ta_eq), fnum(t40), fnum(t100)))
+write("v2_lit.tex", "\\begin{tabular}{@{}lrrrrrrr@{}}\n\\toprule\n & GVND & SD & BRKGA & Mahvash & \\multicolumn{3}{c}{A (ours)}\\\\\n\\cmidrule(lr){6-8}\nClass & & & & & equal time & $T=40$ s & $T=100$ s\\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+summary["lit_class"] = lit
+
+
 def lit_row(name, v145, v23, v8, time):
     f = lambda v: "---" if v is None else fnum(v, 0)
     return f"{name} & {f(v145)} & {f(v23)} & {f(v8)} & {time}\\\\"
-rows = []
-for b in (4, 14, 40, 100):
-    a = curves["curve_orig"][2][f"A{b}"]; a2 = curves["curve_cls23"][2][f"A{b}"]
-    rows.append(f"A, $T={b}$ s (ours) & {pm(a.total, a.sd)} & {pm(a2.total, a2.sd)} & {fnum(a.total + a2.total)} & {fnum(st.mean(a.time + a2.time) if False else (a.t * 240 + a2.t * 80) / 320)} s\\\\")
-rows.append("\\midrule")
-rows.append(lit_row("Mahvash et al.", 7252, 2514, 9766, "not reported"))
-rows.append(lit_row("BRKGA", 7258, 2519, 9777, f"{fnum(brk['Classes 1 and 4--8']['tbr'])} s ({fnum(brk['Classes 1 and 4--8']['bt'])} s scaled)$^\\ast$"))
-rows.append(lit_row("GVND", 7286, 2527, 9813, "150 s"))
-rows.append(lit_row("Space defragmentation", 7269, 2526, 9795, "30 s"))
-rows.append(lit_row("LCGA", 7284, None, None, "3.17 s (1.4 s scaled)"))
-write("v2_lit.tex", "\\begin{tabular}{@{}lrrrl@{}}\n\\toprule\nMethod & Classes 1, 4--8 & Classes 2, 3 & Eight classes & Time per instance\\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 
 # ------------------------------------------------------------------ 3. rotaciones
 rot = {}
@@ -206,7 +271,7 @@ for b in BUD3:
         rows.append(f"{'A' if kind == 'A' else 'Squeaky wheel alone'}, $T={b}$ s & {pm(o.total, o.sd)} & {pm(q.total, q.sd)} & {fnum(o.total + q.total)} & {fnum(t)} s\\\\")
     rows.append("\\addlinespace[2pt]")
 rows[-1] = "\\midrule"
-rows.append(lit_row("Mahvash et al. (CG)", litsum(mah1, "CG", G145), litsum(mah1, "CG", (2, 3)), litsum(mah1, "CG", CLASSES), "8 to 836 s per size"))
+rows.append(lit_row("Mahvash et al. (CG)", litsum(mah1, "CG", G145), litsum(mah1, "CG", (2, 3)), litsum(mah1, "CG", CLASSES), "8 to 877 s per size"))
 rows.append(lit_row("BRKGA$^\\dagger$", litsum(mah1, "BRKGA", G145), litsum(mah1, "BRKGA", (2, 3)), litsum(mah1, "BRKGA", CLASSES), "---"))
 write("v2_rot.tex", "\\begin{tabular}{@{}lrrrl@{}}\n\\toprule\nConfiguration & Classes 1, 4--8 & Classes 2, 3 & Eight classes & Time per instance\\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 summary["rot"] = {p: {c: (rot[p][2][c].total, rot[p][2][c].sd, rot[p][2][c].t) for c in rot[p][2]} for p in rot}
@@ -234,6 +299,37 @@ for n in NS:
     tn[n] = [cg_t] + [st.mean([rot[p][2][f"A{b}"].time[k] for p in rot for k, i in enumerate(rot[p][1]) if int(rot[p][0][i][0]["n"]) == n]) for b in BUD3]
 summary["rot_time_by_n"] = tn
 
+# ---- tabla combinada: orientacion fija (arriba) y rotaciones (abajo), clases como filas
+rotA = {b: collections.defaultdict(float) for b in BUD3}
+for prefix in ("rot_orig", "rot_cls23"):
+    for b in BUD3:
+        for c, v in per_class_cfg(rot[prefix][2][f"A{b}"]).items(): rotA[b][c] += v
+rotCG = {c: sum(10 * float(mah1[(c, n)]["CG"]) for n in NS) for c in CLASSES}
+def fmt1(v): return fnum(v, 0 if abs(v - round(v)) < 1e-9 else 1)
+def panel_row(label, cls, cols):
+    vals = [None if col is None else sum(col[c] for c in cls) for col in cols]
+    real = [v for v in vals if v is not None]
+    best = min(real)
+    return label + " & " + " & ".join("" if v is None else ("\\textbf{%s}" % fmt1(v) if abs(v - best) < 0.05 else fmt1(v)) for v in vals) + "\\\\"
+fixed_cols = [{c: lit[c][k] for c in CLASSES} for k in COLS]
+rot_cols = [None, None, None, rotCG, rotA[4], rotA[14], rotA[100]]
+rows = ["\\multicolumn{8}{@{}l}{\\textit{Fixed orientation}}\\\\"]
+rows += [panel_row(str(c), (c,), fixed_cols) for c in CLASSES]
+rows.append("\\addlinespace[2pt]")
+rows += [panel_row("Classes 1, 4--8", G145, fixed_cols), panel_row("Classes 2, 3", (2, 3), fixed_cols), panel_row("Eight classes", CLASSES, fixed_cols)]
+rows.append("Time per instance (s)$^\\dagger$ & %s & %s & %s$^\\ast$ & --- & %s & %s & %s\\\\" % (fnum(scaled(150.0, "GVND")), fnum(scaled(30.0, "SD")), rng_b, fnum(ta_eq), fnum(t40), fnum(t100)))
+rows.append("\\midrule")
+rows.append("\\multicolumn{8}{@{}l}{\\textit{Rotations (six orientations)}}\\\\")
+rows.append(" & & & & Mahvash CG & $T=4$ s & $T=14$ s & $T=100$ s\\\\")
+rows += [panel_row(str(c), (c,), rot_cols) for c in CLASSES]
+rows.append("\\addlinespace[2pt]")
+rows += [panel_row("Classes 1, 4--8", G145, rot_cols), panel_row("Classes 2, 3", (2, 3), rot_cols), panel_row("Eight classes", CLASSES, rot_cols)]
+rt = [(rot["rot_orig"][2][f"A{b}"].t * 240 + rot["rot_cls23"][2][f"A{b}"].t * 80) / 320 for b in BUD3]
+rows.append("Time per instance (s)$^\\ddagger$ & & & & %s--%s & %s & %s & %s\\\\" % ((fnum(tn[50][0], 0), fnum(tn[200][0], 0)) + tuple(fnum(x) for x in rt)))
+write("v2_lit.tex", "\\begin{tabular}{@{}lrrrrrrr@{}}\n\\toprule\n & \\multicolumn{4}{c}{Published} & \\multicolumn{3}{c}{A (ours)}\\\\\n\\cmidrule(lr){2-5}\\cmidrule(lr){6-8}\n"
+      "Class & GVND & SD & BRKGA & Mahvash & equal time & $T=40$ s & $T=100$ s\\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+summary["rot_class"] = {str(b): dict(rotA[b]) for b in BUD3}
+
 # ------------------------------------------------------------------ 4. efecto de la recombinacion por conjunto
 sets = []
 d = load("blind"); cf = [f"A{b}" for b in BUD3] + [f"S{b}" for b in BUD3]; inst = complete(d, cf)
@@ -245,14 +341,35 @@ sets = [("Original, classes 1 and 4--8 (240)", curves["curve_orig"][2], 3), ("Or
         ("Rotations, classes 1 and 4--8 (240)", rot["rot_orig"][2], 3), ("Rotations, classes 2 and 3 (80)", rot["rot_cls23"][2], 3)]
 rows = []
 effect = {}
+def comb_diff(m1, m2, b):
+    dl = [p - q for p, q in zip(m1[f"A{b}"].bins + m2[f"A{b}"].bins, m1[f"S{b}"].bins + m2[f"S{b}"].bins)]
+    return sum(dl), sum(x < 0 for x in dl), sum(x > 0 for x in dl), wil(dl)
+rowtxt = {}
+LABEL = {"Original, classes 1 and 4--8 (240)": "Benchmark, classes 1 and 4--8 & 240", "Original, classes 2 and 3 (80)": "Benchmark, classes 2 and 3 & 80", "Eight classes (320)": "Benchmark, eight classes & 320",
+         "Blind set (128)": "Blind set & 128", "Large, $n=500, 1000$ (36)": "Large instances & 36",
+         "Rotations, classes 1 and 4--8 (240)": "Benchmark, classes 1 and 4--8 & 240", "Rotations, classes 2 and 3 (80)": "Benchmark, classes 2 and 3 & 80", "Rotations, eight classes (320)": "Benchmark, eight classes & 320"}
+def sig_cell(dd, p):
+    a, b = fdiff(dd), fp(p)
+    return ("\\textbf{%s} & \\textbf{%s}" % (a, b)) if p < 0.05 else ("%s & %s" % (a, b))
 for name, m, _ in sets:
     cells = []
     for b in BUD3:
         dd, bt, wr, p = diff(m[f"A{b}"], m[f"S{b}"])
-        cells.append(f"{fdiff(dd)} ({bt}/{wr}, {fp(p)})")
+        cells.append(sig_cell(dd, p))
         effect[(name, b)] = (dd, bt, wr, p)
-    rows.append(f"{name} & " + " & ".join(cells) + "\\\\")
-write("v2_sets.tex", "\\begin{tabular}{@{}lccc@{}}\n\\toprule\nSample (instances) & $T=4$ s & $T=14$ s & $T=100$ s\\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+    rowtxt[name] = f"{LABEL[name]} & " + " & ".join(cells) + "\\\\"
+for name, m1, m2 in (("Eight classes (320)", curves["curve_orig"][2], curves["curve_cls23"][2]), ("Rotations, eight classes (320)", rot["rot_orig"][2], rot["rot_cls23"][2])):
+    cells = []
+    for b in BUD3:
+        dd, bt, wr, p = comb_diff(m1, m2, b)
+        cells.append(sig_cell(dd, p))
+        effect[(name, b)] = (dd, bt, wr, p)
+    rowtxt[name] = f"{LABEL[name]} & " + " & ".join(cells) + "\\\\"
+order = ["Original, classes 1 and 4--8 (240)", "Original, classes 2 and 3 (80)", "Eight classes (320)", "Blind set (128)", "Large, $n=500, 1000$ (36)",
+         "Rotations, classes 1 and 4--8 (240)", "Rotations, classes 2 and 3 (80)", "Rotations, eight classes (320)"]
+rows = ["\\multicolumn{8}{@{}l}{\\textit{Fixed orientation}}\\\\"] + [rowtxt[k] for k in order[:5]]
+rows += ["\\addlinespace[3pt]", "\\multicolumn{8}{@{}l}{\\textit{With rotations}}\\\\"] + [rowtxt[k] for k in order[5:]]
+write("v2_sets.tex", "\\begin{tabular}{@{}lrrrrrrr@{}}\n\\toprule\n & & \\multicolumn{2}{c}{$T=4$ s} & \\multicolumn{2}{c}{$T=14$ s} & \\multicolumn{2}{c}{$T=100$ s}\\\\\n\\cmidrule(lr){3-4}\\cmidrule(lr){5-6}\\cmidrule(lr){7-8}\nSet & Instances & A$-$S & $p$ & A$-$S & $p$ & A$-$S & $p$\\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 summary["effect"] = {f"{k[0]}|{k[1]}": v for k, v in effect.items()}
 
 # cierre de las corridas: A en B=14 y B=100
@@ -327,13 +444,27 @@ indB = Cfg(d, inst, "B")
 cellb = collections.defaultdict(list)
 for k, i in enumerate(inst):
     c, n, _ = i[1:].split("_"); cellb[(int(c), int(n))].append(indB.bins[k])
-rows = []
-for c in (1, 2, 3, 4):
-    rows.append(f"{c} & " + " & ".join(fnum(st.mean(cellb[(c, n)]), 1) for n in (500, 1000, 1500, 2000)) + " & " + " & ".join(f"{lc[(c, n)]:.4g}" for n in (500, 1000, 1500, 2000)) + "\\\\")
-big = [(c, n) for c in (1, 2, 3, 4) for n in (500, 1000, 1500, 2000)]
+NB = (500, 1000, 1500, 2000)
+def pairrow(c):
+    ours, lcg = [st.mean(cellb[(c, n)]) for n in NB], [lc[(c, n)] for n in NB]
+    o = [("\\textbf{%s}" % fnum(a, 1)) if a < b - 1e-9 else fnum(a, 1) for a, b in zip(ours, lcg)]
+    l = [("\\textbf{%.4g}" % b) if b < a - 1e-9 else ("%.4g" % b) for a, b in zip(ours, lcg)]
+    return f"{c} & " + " & ".join(o) + " & " + " & ".join(l) + "\\\\"
+rows = [pairrow(c) for c in (1, 2, 3, 4)]
+big = [(c, n) for c in (1, 2, 3, 4) for n in NB]
+small = [(c, n) for c in (1, 2, 3, 4) for n in (50, 100, 150, 200)]
 sb = sum(5 * st.mean(cellb[k]) for k in big); sl = sum(5 * lc[k] for k in big)
+ss = sum(5 * st.mean(cellb[k]) for k in small); ssl = sum(5 * lc[k] for k in small)
+t_ours = st.mean([indB.time[k] for k, i in enumerate(inst) if int(i[1:].split("_")[1]) >= 500])
+t_lcga = st.mean([lt[k] for k in big])
+def two(a, b): return f"\\multicolumn{{4}}{{c}}{{{fnum(a)}}} & \\multicolumn{{4}}{{c}}{{{fnum(b)}}}"
 rows.append("\\midrule")
-rows.append(f"Sum & \\multicolumn{{4}}{{c}}{{{fnum(sb)}}} & \\multicolumn{{4}}{{c}}{{{fnum(sl)}}}\\\\")
+rows.append("Sum, $n\\ge 500$ (80 instances) & " + two(sb, sl) + "\\\\")
+rows.append("Sum, $n<500$ (80 instances) & " + two(ss, ssl) + "\\\\")
+rows.append("Sum, all sizes (160 instances) & " + two(sb + ss, sl + ssl) + "\\\\")
+rows.append("\\midrule")
+rows.append("Time per instance, $n\\ge 500$ (s)$^\\dagger$ & \\multicolumn{4}{c}{" + fnum(t_ours) + "} & \\multicolumn{4}{c}{" + fnum(scaled(t_lcga, "LCGA"), 0) + "}\\\\")
+summary["ind_table"] = dict(sum_big=(sb, sl), sum_small=(ss, ssl), sum_all=(sb + ss, sl + ssl), time=(t_ours, t_lcga, scaled(t_lcga, "LCGA")))
 write("v2_ind.tex", "\\begin{tabular}{@{}lrrrrrrrr@{}}\n\\toprule\n & \\multicolumn{4}{c}{Ours (B)} & \\multicolumn{4}{c}{LCGA}\\\\\n\\cmidrule(lr){2-5}\\cmidrule(lr){6-9}\nClass & 500 & 1000 & 1500 & 2000 & 500 & 1000 & 1500 & 2000\\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 small = [(c, n) for c in (1, 2, 3, 4) for n in NS]
 ssm = sum(5 * st.mean(cellb[k]) for k in small); sls = sum(5 * lc[k] for k in small)
@@ -359,9 +490,11 @@ for c in cfg:
     dd, bt, wr, p_ = diff(a, sup["A70"])
     rs = real.get("B" if c == "A70" else c)
     rtxt = f"{fnum(rs[0])} & {fnum(rs[1])}" if rs else "--- & ---"
-    big_t = sum(a.bins[k] for k, i in enumerate(inst) if int(i[1:].split("_")[1]) >= 500)
-    rows.append(f"{labels[c]} & {pm(a.total, a.sd)} & {fnum(big_t)} & {fdiff(dd) if c != 'A70' else '---'} & {fp(p_) if c != 'A70' else '---'} & {rtxt} & {fnum(a.t)}\\\\")
-write("v2_support.tex", "\\begin{tabular}{@{}lrrrrrrr@{}}\n\\toprule\nRequirement & Bins (160) & Bins ($n\\ge 500$) & Diff. & $p$ & Mean support (\\%) & Boxes $\\ge 70\\%$ (\\%) & Time (s)\\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+    rel = 100.0 * dd / sup["A70"].total
+    chg = "---" if c == "A70" else f"{fdiff(dd)} ({fdiff(rel)}\\%)"
+    lab = labels[c].replace(" (B)", " (configuration B)")
+    rows.append(f"{lab} & {pm(a.total, a.sd)} & {chg} & {rtxt} & {fnum(a.t)}\\\\")
+write("v2_support.tex", "\\begin{tabular}{@{}lrrrrr@{}}\n\\toprule\nSupport required & Bins & Change vs.\\ 70\\% & Mean support (\\%) & Boxes $\\ge 70\\%$ (\\%) & Time (s)\\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 cntsup = {c: cnt([st.mean([sup[c].bins[k] for k, i in enumerate(inst) if key == tuple(map(int, i[1:].split("_")[:2]))]) - lc[key] for key in big]) for c in cfg}
 summary["support"] = {c: (sup[c].total, sup[c].sd, cntsup[c], diff(sup[c], sup["A70"])) for c in cfg}
 summary["support_real"] = real
@@ -372,7 +505,10 @@ def coords(kind):
     return " ".join(f"({co[f'{kind}{b}'].t:.2f},{co[f'{kind}{b}'].total:.1f}) +- (0,{co[f'{kind}{b}'].sd:.1f})" for b in BUD5)
 write("v2_fig_curve.tex", "\\addplot[only marks,mark=*,mark size=2.2pt,error bars/.cd,y dir=both,y explicit] coordinates {" + coords("A") + "};\n\\addlegendentry{A}\n"
       "\\addplot[only marks,mark=triangle*,mark size=2.6pt,error bars/.cd,y dir=both,y explicit] coordinates {" + coords("S") + "};\n\\addlegendentry{squeaky wheel alone}\n"
-      f"\\addplot[only marks,mark=square*,mark size=2.2pt] coordinates {{({brk['Classes 1 and 4--8']['bt']:.1f},7258)}};\n\\addlegendentry{{BRKGA, scaled time}}\n")
+      f"\\addplot[only marks,mark=square*,mark size=2.2pt,error bars/.cd,x dir=plus,x explicit] coordinates {{({scaled(t_brkga, 'BRKGA'):.1f},7258) +- ({t_brkga_core - scaled(t_brkga, 'BRKGA'):.1f},0)}};\n\\addlegendentry{{BRKGA}}\n"
+      f"\\addplot[only marks,mark=diamond*,mark size=2.8pt] coordinates {{({scaled(30.0, 'SD'):.1f},7269)}};\n\\addlegendentry{{space defragmentation}}\n"
+      f"\\addplot[only marks,mark=pentagon*,mark size=2.6pt] coordinates {{({scaled(150.0, 'GVND'):.1f},7286)}};\n\\addlegendentry{{GVND}}\n"
+      f"\\addplot[only marks,mark=star,mark size=3pt] coordinates {{({scaled(3.17, 'LCGA'):.1f},7284)}};\n\\addlegendentry{{LCGA}}\n")
 
 import json
 with open(os.path.join(R, "resumen_v2.json"), "w") as f:

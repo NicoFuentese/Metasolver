@@ -1,0 +1,12 @@
+# Zhu, Zhang, Oon y Lim (2012), "Space defragmentation for packing problems", EJOR 222(3):452-463, Tabla 3 (comparacion a nivel de clase en
+# instancias 3D), columna BS-EPSD (30 s): promedio de contenedores por clase (cada clase = 4 tamanos x 10 instancias; x10 da la suma sobre
+# la clase, como en el resto de las tablas). Maquina: Intel Core i7 920 a 2.66 GHz, 12 GB, Windows 7; limite de 30 s de CPU por instancia 3D.
+class,BS_EPSD_30s
+1,127.4
+2,125.7
+3,126.9
+4,294.0
+5,70.3
+6,95.5
+7,58.4
+8,81.3
