@@ -4,38 +4,37 @@
 
 We showed that a beam search for the single container loading problem becomes a strong basis for the
 three-dimensional bin packing problem when it is guided by profits per box type that a squeaky wheel loop
-learns, and that the parameters of the beam search need no retuning. The initial profit matters for a single
-construction (a profit $v^2$ saves 2.8\% of the bins with respect to the volume), but matters little once the
-profits are learned.
-On this basis we presented a method that generates bin patterns with the
-single container loader inside a squeaky wheel loop over the profits of the box types and enlarges the pool with
+learns. Guiding BSG by $v^{\kappa}$ instead of the volume saves 2.5\% of the bins in a single construction, and the loop
+saves a further 121 bins on classes 1 and 4--8 of the benchmark of \citet{Martello2000}; tuning the remaining parameters
+with irace lowers the totals by about 12 bins more. On this basis we presented a method that generates bin patterns with
+the single container loader inside a squeaky wheel loop with the update rule of \citet{Lim2012}, which has no parameters, and enlarges the pool with
 the loads that the loader explores and discards. The pool is recombined with a set covering model, or with a set
 partitioning model when the boxes must have vertical support. The LP relaxation of the pool indicates when the
-recombination has nothing more to offer; on the blind set this happens in about four runs out of five without
+recombination has nothing more to offer; with fixed orientation this happens in 80 to 87\% of the runs without
 solving an integer program.
 
 On the benchmark of \citet{Martello2000} the method obtains totals at the level of the best published
-ones without rotations: \cfgqual{} obtains 7249.3 bins on classes 1 and 4--8, against 7252 for
-\citet{Mahvash2018}, and \cfgfast{}, with 6.7 s per instance, obtains 7256.7, against 7258 for BRKGA. With rotations
-the three configurations are below the total of \citet{Mahvash2018} on the eight classes (9004.0, 8993.7 and
-8982.3 against 9013), although the margin is small in classes 2 and 3. The squeaky wheel loop accounts for most of
-the improvement over a single construction. Given the same time as the loop alone, the recombination removes a
-further 8 to 17 bins in every sample, including the blind set, and the harvest makes it effective with short
-budgets. On industrial instances with 70\% support on every box, the construction alone, with a time of 2 s per bin,
-uses 6.0\% fewer bins than the column generation over layers of \citet{Elhedhli2019} when $n\ge 500$, and the squeaky wheel loop
-uses 3.8\% fewer when $n<500$. In these instances the partitioning recombination did not improve any run, so the evidence for
+ones without rotations. With a budget of 14~s per instance it obtains 7254.3 bins on classes 1 and 4--8, below the 7258 of
+BRKGA \citep{Goncalves2013}; with 100~s it obtains 7249.0 against 7252 for \citet{Mahvash2018}; and at the scaled time of
+BRKGA it ties it on the eight classes (9776.7 against 9777). With rotations a budget of 100~s gives 8991.7 bins on the eight classes
+against 9013 for \citet{Mahvash2018}, although the margin is absent in classes 2 and 3. Given the same time as the loop alone, the
+recombination saves 6.7 bins with a budget of 4~s and 4.7 with 14~s on the original instances, but with larger budgets, on classes 2 and 3, on the blind
+set and with rotations beyond 4~s the difference is within the variation. On industrial instances with 70\% support on every box,
+the method, with a time of 2~s per bin, uses 5.9\% fewer bins than the column generation over layers of \citet{Elhedhli2019} when $n\ge 500$ (5.7\% over all sizes).
+In these instances the partitioning recombination did not improve any run, so the evidence for
 the recombination comes from instances without support, and what improves the industrial results is the time spent in each bin.
-The industrial configuration was chosen on a few instances of that benchmark.
+The industrial configuration was chosen on boxes resampled from that benchmark.
 
 \paragraph{Limitations.}
 The recombination can only choose among the patterns in the pool. With several hundred boxes, the pools
-built within our budgets leave little room for improvement: on 36 instances with 500 and 1000 boxes the recombination improved
-the solution in 7 of 108 runs of \cfgfast{}, in 1 of 108 runs of \cfgbal{} and in none of \cfgqual{}. The quality then depends on the generation of patterns and not on the recombination.
+built within our budgets leave little room for improvement: on 36 instances with 500 and 1000 boxes the first LP proves the incumbent in only
+15 to 18\% of the runs, and the totals are not better than those of the loop alone. The quality then depends on the generation of patterns and not on the recombination.
 The covering model requires that removing a box keeps a bin feasible; the partitioning model removes that requirement at the price of a
-harder model, and we found no instance with support in which it pays off. The parameters of the squeaky wheel loop
-and of the harvest were chosen on the original instances and on the development set, and a tuning with irace did not improve them. The comparisons with the literature are made on
-totals, from other machines and with an unknown number of runs, and the advantage in time of \cfgqual{} over the column generation of
-\citet{Mahvash2018} holds only from about 150 boxes on.
+harder model, and we found no instance with support in which it pays off. The parameters of the method were tuned with irace on instances that are not reported,
+but the structure of the method was developed on the original instances, and the industrial tuning used boxes resampled from the benchmark that we compare with.
+The comparisons with the literature are made on
+totals, from other machines and with an unknown number of runs, and the advantage in time with rotations over the column generation of
+\citet{Mahvash2018} holds only from about 100 boxes on.
 
 \paragraph{Future work.}
 The generator receives no information from the recombination. Using the dual prices of the pool as

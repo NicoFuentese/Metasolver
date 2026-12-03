@@ -1,20 +1,18 @@
-﻿% Apendice del paper de bin packing 3D: resultados por clase y tamano (8 clases, orientacion fija).
-% Las filas las genera tools/analysis/table_cells.py desde los resultados de las campanas y las cifras de la literatura.
+% Apendice del paper de bin packing 3D: resultados por clase y tamano (8 clases, orientacion fija).
+% Las filas las genera tools/analysis/make_tables_v2.py desde los resultados de las campanas y las cifras de la literatura.
 \section{Results by class and size}
 \label{app:cells}
 
-Table~\ref{tab:e-cells} gives, for each class and size, the sum of the ten instances, with fixed orientation. The columns of our
-configurations are the mean of three seeds, rounded to one decimal; the totals are computed with unrounded values. The other columns are published values:
+Table~\ref{tab:e-cells} gives, for each class and size, the sum of the ten instances, with fixed orientation. Column A is the mean of three seeds of configuration \cfgA{} with $B$ equal to the scaled mean time that BRKGA needs for its 200 generations in that class and size
+(columns $T$ and Time: budget and mean time per instance, in seconds), rounded to one decimal; the totals of the main text are computed with unrounded values. The other columns are published values:
 \citet{Mahvash2018} (Table~2 of their article, column generation with a MILP; averages times ten), and, from Table~8 of \citet{Goncalves2013} (averages times ten),
-BRKGA, the tabu search TS3 \citep{Lodi2002}, GVND \citep{Parreno2010}, the two-level tabu search TS2P \citep{Crainic2009} and the guided local search GLS \citep{Faroe2003}; the last two were not reported for classes 2 and 3.
-The best published value of each cell is in bold. LB is the sum of the lower bounds given in the header of each instance file (6852 for classes 1 and 4--8;
-the bound computed by our program, which is the maximum of the continuous bound and the bounds $L_1$ and $L_2$ of \citet{Martello2000}, adds up to 6837 on the same instances).
+BRKGA, the tabu search TS3 \citep{Lodi2002} and GVND \citep{Parreno2010}. The best published value of each cell among Mahvash, BRKGA and GVND is in bold.
 Classes 2 and 3 were not used to choose any parameter.
 
 \begin{table}[htbp]
 \centering
-\footnotesize\setlength{\tabcolsep}{3pt}
+\footnotesize\setlength{\tabcolsep}{4pt}
 \caption{Total bins per class and size, 320 original instances, fixed orientation.}
 \label{tab:e-cells}
-\input{tables/tab_cells}
+\input{tables/v2_cells}
 \end{table}

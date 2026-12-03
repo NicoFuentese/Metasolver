@@ -3,10 +3,9 @@
 %   \usepackage{amssymb,amsthm,tikz}
 %   \usetikzlibrary{arrows.meta,fit,backgrounds}
 %   \newtheorem{proposition}{Proposition}
-% Nombres de las configuraciones (F5, H20 y B100 en el README y en la bitacora)
-\providecommand{\cfgfast}{\textsc{Fast}}
-\providecommand{\cfgbal}{\textsc{Balanced}}
-\providecommand{\cfgqual}{\textsc{Quality}}
+% Configuraciones A (Martello) y B (industrial): macros \cfgA y \cfgB
+\providecommand{\cfgA}{\textsc{A}}
+\providecommand{\cfgB}{\textsc{B}}
 \section{Method}
 \label{sec:method}
 
@@ -70,8 +69,8 @@ contains nothing better than the incumbent solution.
   \node[phase, fit=(inst)(constr)(swo)(bsg)(pool)] (ph1) {};
   \node[phase, fit=(lp)(fix)(milp)(rep)(out)(stop)] (ph2) {};
 \end{scope}
-\node[anchor=south west, font=\scriptsize\itshape] at (ph1.north west) {Phase 1: search, time limit $T$};
-\node[anchor=north west, font=\scriptsize\itshape] at (ph2.south west) {Phase 2: recombination, time limit $T_{\mathrm{milp}}$};
+\node[anchor=south west, font=\scriptsize\itshape] at (ph1.north west) {Phase 1: search, $80\%$ of the budget $T$};
+\node[anchor=north west, font=\scriptsize\itshape] at (ph2.south west) {Phase 2: recombination, the time left};
 \end{tikzpicture}
 \caption{Overview of the method. The construction loads the bins one by one with BSG using the
 profits $p_t$ of the box types; the squeaky wheel loop changes the profits from one construction
@@ -108,8 +107,8 @@ box in each allowed orientation, and further blocks are obtained by joining two 
 $x$, $y$ or $z$ axis, as in \citet{Fanslau2010} and \citet{Araya2014}, so that every block has a
 guillotine structure.
 A joined block is kept if its boxes are still available, it fits in the bin, its boxes fill at
-least a fraction $f_{\min}=0.98$ of its volume, and it differs from the blocks already generated.
-The generation stops after $N_{\max}=500$ blocks.
+least a fraction $f_{\min}$ of its volume, and it differs from the blocks already generated.
+The generation stops after $N_{\max}$ blocks. Both are parameters of the method (Table~\ref{tab:params}).
 
 \paragraph{Free spaces.}
 The free volume of the bin is represented by the set of maximal free spaces \citep{Parreno2008}.
@@ -131,25 +130,18 @@ $\mathrm{loss}(b)$ is the proportion of the free space that the remaining boxes 
 after placing $b$, estimated with one-dimensional knapsack problems; $\mathrm{CS}_q(b)$ is the
 proportion of the surface of $b$ in contact with placed blocks or walls, where a gap of at most
 a proportion $q$ of the block dimension still counts as contact; and $|b|=\sum_t\nu_t(b)$ is the number of boxes
-of $b$. We keep the values $\alpha=2.4407$, $\beta=2.2652$, $\gamma=0.3896$ and $q=0.0164$ that
-were tuned for the container loading problem; we do not retune them for bin packing
-(the sensitivity analysis is in Appendix~\ref{app:negative}).
-\pend{Decide whether to tune the VCS parameters ($\alpha$, $\beta$, $\gamma$, $q$) for bin packing, for instance with
-irace together with $\kappa$. Note on $\kappa$: it does not only rank the blocks inside VCS, it also defines the
-objective that BSG maximises (the total profit of a load), so no choice of $\alpha,\beta,\gamma,q$ with $\kappa=1$
-reproduces $\kappa=2$ exactly; for a block of one type, VCS with $\kappa=2$ is proportional to
-$\mathrm{vol}^{1-\gamma}v_t^{1+\gamma}$ and with $\kappa=1$ to $\mathrm{vol}^{1-\gamma}v_t^{\gamma}$. A simpler option is to
-fix $\kappa=1$ (the method then has one parameter less): once the profits are learned it costs only 2 to 6 bins
-(Section~\ref{sec:e-ablation}), and tuning VCS might recover them.}
+of $b$. The parameters $\alpha$, $\beta$, $\gamma$ and $q$ are tuned together with the other parameters of the method
+(Section~\ref{sec:m-params}); the values that were tuned for the container loading problem are $\alpha=2.4407$, $\beta=2.2652$, $\gamma=0.3896$ and $q=0.0164$ \citep{Araya2017}.
+Note that $\kappa$ (Section~\ref{sec:m-construct}) does not only rank the blocks inside VCS: it also defines the objective that BSG maximises, the total profit of a load.
 
 \paragraph{Greedy and beam search.}
 The greedy algorithm repeatedly selects the next free space and places in it the best ranked
 block, until no block fits. The value of a complete load is the total profit of its boxes. BSG is
 a beam search whose children are generated with the best ranked blocks for the selected space,
-and each child is evaluated by the value of its greedy completion. The $B$ best children are kept
+and each child is evaluated by the value of its greedy completion. The $w$ best children are kept
 at each level, and the best complete load found by any greedy completion is returned. BSG is run
 repeatedly with increasing effort until a time limit is reached \citep{Araya2017}: it starts with
-$B=4$ and at most $C=16$ children per level, and after every run $B$ and $C/B$ are multiplied by
+beam width $w=4$ and at most $C=16$ children per level, and after every run $w$ and $C/w$ are multiplied by
 $\sqrt{2}$. The implementation applies the optimisations of \citet{Guesser2026}, which do not
 change the result of the search.
 
@@ -174,8 +166,8 @@ p_t \;=\; V\left(\frac{v_t}{V}\right)^{\kappa},\qquad \kappa\ge 1 .
 With $\kappa=1$ the profit is the volume, and BSG maximises the filling of each bin. With
 $\kappa>1$ a large box is worth more than its volume, so a bin that holds one more large box is
 preferred to a bin with the same volume made of small boxes. Large boxes are thus loaded first
-and the small ones, which fill the gaps best, remain for the bins that follow. We use $\kappa=2$ in all the experiments on the benchmark of
-\citet{Martello2000}; the industrial instances use $\kappa=1$ (Section~\ref{sec:e-ind}).
+and the small ones, which fill the gaps best, remain for the bins that follow. The exponent is a parameter of the method: its tuned value is
+$\kappa=1.55$ for the benchmark of \citet{Martello2000} and $\kappa=1$ for the industrial instances (Section~\ref{sec:m-params}).
 
 \begin{algorithm}[!htbp]
 \caption{$\textsc{Construct}(p)$}
@@ -206,37 +198,39 @@ which holds in every valid instance, the construction ends after at most $n$ ite
 A single construction leaves a few bins with little load, usually the last ones, and which box
 types end up there depends on the profits. Squeaky wheel optimisation \citep{Joslin1999} repeats
 a construction, analyses the result, and raises the priority of the elements that were
-troublesome. Here the elements are the box types, and the troublesome ones are those found in
-the least loaded bins: they were hard to combine into well filled bins. Algorithm~\ref{alg:swo}
-describes the loop.
+troublesome. Here the elements are the box types, and the troublesome ones are those whose boxes ended up in poorly
+filled bins. We use the update rule of \citet{Lim2012}. Algorithm~\ref{alg:swo} describes the loop.
 
 Let $\omega_t$ be a weight of type $t$, initially one, so that the profit used in a construction is
-$\omega_t\,p_t$ with $p_t$ from \eqref{eq:profit}. After each construction, the types that appear in
-the $\max\{1,\mathrm{round}(0.1\,|S|)\}$ least loaded bins of that solution have their weight multiplied by
-$1+\rho$, with $\rho=0.3$. Then every weight is multiplied by $e^{\varepsilon_t}$, where
-$\varepsilon_t$ is drawn from a normal distribution with mean zero and standard deviation
-$\sigma=0.05$. The weights accumulate along the iterations; they are neither reset nor decayed.
-The noise breaks ties between types that are always treated alike and makes consecutive
-constructions differ even when the set of troublesome types does not change.
+$\omega_t\,p_t$ with $p_t$ from \eqref{eq:profit}. Let $S$ be the solution of the last construction. The load $\ell\in S$
+fills a fraction $u(\ell)$ of the volume of its bin, and the occupancy seen by type $t$ is the average, over its boxes,
+of the occupancy of the bin that holds each one,
+\begin{equation}
+\label{eq:occupancy}
+\bar u_t \;=\; \sum_{\ell\in S}\frac{a_{t\ell}}{d_t}\,u(\ell),
+\end{equation}
+where $a_{t\ell}$ is the number of boxes of type $t$ in $\ell$. After each construction every weight is updated as $\omega_t\gets\omega_t+1-\bar u_t$.
+A type whose boxes are all in full bins gains almost nothing, and one whose boxes are in nearly empty bins gains almost one.
+The weights accumulate along the iterations. The rule has no parameters and no random element, so that runs with different
+seeds differ only through the time limits, which are measured in wall-clock time (Section~\ref{sec:e-ablation} compares it with a rule that raises only
+the types of the least loaded bins, multiplicatively and with noise).
 
 The incumbent $S^*$ is replaced by a new solution when the latter has fewer bins or the same
 number of bins and a smaller volume in its least loaded bin; the second criterion prefers
 solutions that are closer to losing a bin. The loop ends when $|S^*|=\mathrm{LB}$ or when the
-time limit $T$ is reached. The iteration in progress is completed, so the limit can be exceeded
+search time limit $T_{\mathrm{s}}$ is reached. The iteration in progress is completed, so the limit can be exceeded
 by the duration of one construction.
 
 \begin{algorithm}[!htbp]
-\caption{$\textsc{SqueakyWheel}(T)$: learning of the box profits}
+\caption{$\textsc{SqueakyWheel}(T_{\mathrm{s}})$: learning of the box profits}
 \label{alg:swo}
 \begin{algorithmic}[1]
-\Require instance, $\kappa$, $\rho$, $\sigma$, time limit $T$
+\Require instance, $\kappa$, $\tau$, search time limit $T_{\mathrm{s}}$
 \Ensure incumbent $S^*$ and pool $\mathcal{P}$
 \State $\omega_t\gets 1$ for all $t$;\quad $S\gets \textsc{Construct}(p)$;\quad $S^*\gets S$
-\While{$|S^*|>\mathrm{LB}$ \textbf{and} time $<T$}
-  \State $M\gets$ the $\max\{1,\mathrm{round}(0.1\,|S|)\}$ least loaded bins of $S$
+\While{$|S^*|>\mathrm{LB}$ \textbf{and} time $<T_{\mathrm{s}}$}
   \ForAll{types $t$}
-    \If{some bin of $M$ contains a box of type $t$} $\omega_t\gets(1+\rho)\,\omega_t$ \EndIf
-    \State $\omega_t\gets \omega_t\,e^{\varepsilon_t}$,\quad $\varepsilon_t\sim\mathcal{N}(0,\sigma^2)$
+    \State $\bar u_t\gets\sum_{\ell\in S}(a_{t\ell}/d_t)\,u(\ell)$;\quad $\omega_t\gets\omega_t+1-\bar u_t$
   \EndFor
   \State $S\gets \textsc{Construct}(\omega\cdot p)$
   \If{$S$ is better than $S^*$} $S^*\gets S$ \EndIf
@@ -262,16 +256,15 @@ retained as a candidate if $\upsilon\ge\theta\,\upsilon^*$ and its pattern is ne
 nor among the candidates. When the call ends, the candidates that still satisfy
 $\upsilon\ge\theta\,\upsilon^*$ for the final value of $\upsilon^*$ are sorted by volume, and the
 $K$ most loaded are added to the pool. To bound memory, when the candidates exceed $8K$ during the
-call only the $K$ most loaded are kept. We use $K=10$ and $\theta=0.95$ in the configurations that harvest (Table~\ref{tab:configs}). The harvested loads are produced under the same state as
+call only the $K$ most loaded are kept. The size $K$ and the threshold $\theta$ are tuned parameters (Table~\ref{tab:params}); configuration \cfgA{} keeps $K=8$ loads per call with $\theta=0.8947$, and \cfgB{} does not harvest. The harvested loads are produced under the same state as
 the load that BSG returns, with the same unplaced boxes, so they are valid columns for the covering
 model, although the construction does not use them. The harvest acts whenever BSG loads an empty bin; it is not applied when BSG reloads a bin with
 fixed boxes, which only the optional improvement phase of Appendix~\ref{app:improve} does. The loads of the final solution are also added to the pool before the recombination.
 
 The harvest does not alter any decision of BSG; it only records loads that BSG has already built,
-at the cost of some extra time per call. Its effect is on the pool, which fills much faster per
-second of search. This matters for short time limits, where the squeaky wheel loop alone would
-produce too few patterns for the recombination to find a better combination
-(Section~\ref{sec:e-ablation} isolates the effect of the harvest).
+at the cost of some extra time per call. Its effect is on the pool, which fills faster per
+second of search, at the price of some search time. Section~\ref{sec:e-ablation} measures the net effect
+of the harvest on the total number of bins.
 
 \subsection{Recombination by set covering or partitioning}
 \label{sec:m-cover}
@@ -415,22 +408,22 @@ incumbent stay in the model as the warm start, even when their reduced cost is a
 \subsection{Overall algorithm}
 \label{sec:m-overall}
 
-Algorithm~\ref{alg:overall} puts the two phases together. Phase 1 spends the time limit $T$ on the
-squeaky wheel loop, which builds the incumbent and fills the pool; Phase 2 spends at most
-$T_{\mathrm{milp}}$ on the recombination. The time limits are independent, so the total running time
-is about $T+T_{\mathrm{milp}}$, less when the lower bound is reached in Phase 1 or the pool bound
-stops Phase 2. The result is checked box by box before it is reported.
+Algorithm~\ref{alg:overall} puts the two phases together under a single time budget $T$. Phase 1 runs the squeaky wheel loop with a search time limit
+$T_{\mathrm{s}}=0.8\,T$, which builds the incumbent and fills the pool; Phase 2 receives the rest of the budget, $T_{\mathrm{milp}}=\max\{0.5,\,T-t\}$ seconds, where $t$ is the
+time elapsed at the end of Phase 1. The search checks the clock between constructions, so the construction in progress is completed and the search can pass its limit.
+The search stops earlier when the lower bound is reached, and the recombination stops as soon as the pool bound proves that the pool holds nothing better, so the runs usually take less than $T$:
+in the experiments of Section~\ref{sec:e-mpv} they take on average $0.81\,T$. The result is checked box by box before it is reported.
 The reduced costs used for the fixing are those that the LP solver returns at the optimum.
 
 \begin{algorithm}[!htbp]
 \caption{$\textsc{BSG-BPP}$: overall method}
 \label{alg:overall}
 \begin{algorithmic}[1]
-\Require instance, $\kappa$, $\tau$, $K$, $T$, $T_{\mathrm{milp}}$
+\Require instance, $\kappa$, $\tau$, $K$, $\theta$, time budget $T$
 \Ensure a solution $S$
-\State $(S^*,\mathcal{P})\gets\textsc{SqueakyWheel}(T)$ \Comment{Algorithm~\ref{alg:swo}, harvest with $K$}
-\If{$T_{\mathrm{milp}}>0$ \textbf{and} $|S^*|>\mathrm{LB}$}
-  \State $S\gets\textsc{Recombine}(S^*,\mathcal{P},T_{\mathrm{milp}})$ \Comment{Algorithm~\ref{alg:recombine}}
+\State $(S^*,\mathcal{P})\gets\textsc{SqueakyWheel}(0.8\,T)$ \Comment{Algorithm~\ref{alg:swo}, harvest with $K$ and $\theta$}
+\If{$|S^*|>\mathrm{LB}$}
+  \State $S\gets\textsc{Recombine}(S^*,\mathcal{P},\max\{0.5,\,T-t\})$ \Comment{Algorithm~\ref{alg:recombine}; $t$: time elapsed}
 \Else
   \State $S\gets S^*$
 \EndIf
@@ -488,28 +481,25 @@ box of its bottom layer has at least a fraction $0.7$ of its base area resting d
 faces of the boxes below. The check is made when a block is placed, so every load that BSG returns,
 and every harvested load, satisfies it. The recombination uses the partitioning model, so that no
 box is removed from a load. The rest of the method is unchanged.
-We tested the whole pipeline (squeaky wheel loop, harvest and partitioning recombination) on the industrial instances. The recombination did not improve any run there, and the construction alone with $\tau=2$ s and $\kappa=1$
-is the better configuration for the large instances, and the loop alone for the small ones (Section~\ref{sec:e-ind}).
+Configuration \cfgB{} runs the whole pipeline on the industrial instances (squeaky wheel loop and partitioning recombination, without harvest); the recombination did not improve any run there (Section~\ref{sec:e-ind}).
 
 \subsection{Parameters and configurations}
 \label{sec:m-params}
 
-\pend{Replace the three configurations by a single one (for instance $\tau=0.005$ s, $K=10$, and $T_{\mathrm{milp}}$
-proportional to $T$) whose only knob is the time limit $T$, and report it at time limits that match the scaled
-times of the other methods (about 2 and 14 s for BRKGA) and at longer ones. With three seeds, $T=100$ with $\tau=0.005$ s
-and the harvest already gives 7250.0 against 7249.3 for \cfgqual{} ($p=0.72$), so one configuration can cover the whole
-range. Run it together with the campaigns of stage 1.}
-Table~\ref{tab:params} lists the parameters of the method, and Table~\ref{tab:configs} the three
-configurations used in the experiments. They differ in the time limits of the search and of the
-recombination, in the time per bin, and in whether the harvest is active. For a short search the
-harvest compensates for the small number of squeaky wheel iterations; for a long search the
-pool already holds many patterns without it.
-With three seeds, \cfgqual{} with the harvest gives $7250.0\pm 1.0$ against $7249.3\pm 1.2$ without it ($p=0.72$), which supports leaving it out (Section~\ref{sec:e-mpv}).
+The method has a single time budget $T$ (Section~\ref{sec:m-overall}). All the other choices are parameters that are tuned once for each type of benchmark and then fixed;
+the update rule of the squeaky wheel loop has none. Table~\ref{tab:params} lists them with the values of the two configurations that we use: \cfgA{} for the benchmark of \citet{Martello2000}, with or without rotations,
+and \cfgB{} for the industrial instances with vertical support, where the support requirement is imposed in BSG and the recombination uses the partitioning model. Configuration \cfgB{} keeps the evaluation parameters of \cfgA{}
+and does not harvest.
 
 \paragraph{Parameter tuning.}
-The parameters $\kappa$, $\rho$, $\sigma$, the fraction of least loaded bins, $K$ and $\theta$ were tuned with irace \citep{LopezIbanez2016} on the 240 generated development instances, with the budget of \cfgfast{} and the number of bins as cost. The ranges include $\sigma=0$ and $K=0$, so that the tuning could remove the noise and the harvest.
-
-The two best configurations returned by irace, $(\kappa,\rho,\sigma,\text{fraction},K,\theta)=(2.34,\allowbreak 0.12,\allowbreak 0.003,\allowbreak 0.15,\allowbreak 10,\allowbreak 0.84)$ and $(2.72,\allowbreak 0.15,\allowbreak 0.016,\allowbreak 0.20,\allowbreak 10,\allowbreak 0.83)$, were compared with the values of Table~\ref{tab:params} using the budget of \cfgfast{} and three seeds. On the 240 original instances the totals were $7256.0\pm 2.0$ and $7257.7\pm 1.2$ against $7256.3\pm 3.1$, and on the blind set $3884.0\pm 1.7$ for both against $3884.7\pm 1.5$ (these are separate runs of the current values, so they differ slightly from Tables~ef{tab:e-main} and~ef{tab:e-milp}). No difference is significant (paired Wilcoxon tests, $p\ge 0.41$) and its sign changes between seeds, so we keep the values of Table~\ref{tab:params}. Together with the sensitivity analysis of Section~\ref{sec:e-ablation}, this shows that the method is insensitive to these parameters within the ranges explored; the choice that matters is $\kappa>1$.
+We tuned the parameters with irace \citep{LopezIbanez2016}, with the number of bins as cost. For \cfgA{} the training set is a development set of 240 generated instances with the distribution of the benchmark
+of \citet{Martello2000}, disjoint from all the instances reported in Section~\ref{sec:experiments-bpp}; each run has a time budget $T=10$ s, the search space is that of Table~\ref{tab:params}, irace used 5000 runs in five iterations, and the initial configuration was
+the one that we used before tuning ($\kappa=2$, $\tau=0.005$ s, $K=10$, $\theta=0.95$, the parameters of BSG tuned for the container loading problem, $f_{\min}=0.98$ and $N_{\max}=500$).
+The two elite configurations at the end had $\kappa=1.55$ and $1.59$, $\tau=0.0033$ and $0.0025$ s, and $K=8$ and $21$; the table gives the first one, which has the larger weight.
+For \cfgB{} the training set has 64 instances, two per class and size ($n$ from 50 to 2000), built by drawing with replacement the boxes of the instances of the same class of the benchmark of \citet{Elhedhli2019}; they have the distribution of the
+instances of Section~\ref{sec:e-ind} but are not independent of them, since the boxes come from the same files. Each run has $T=30$ s, imposes 70\% support and uses the partitioning recombination; the parameters of the evaluation function are fixed to those of \cfgA{}.
+irace used 952 runs in four iterations and the initial configuration was the one that we had set by hand for these instances ($\kappa=1$, $\tau=2$ s, no harvest, $f_{\min}=0.98$, $N_{\max}=500$). In the final comparison that configuration ranked first (sum of ranks 218, against 221 to 224 for the other three elite configurations, which had $\kappa$ between 1.19 and 2.17 and $K$ between 7 and 20),
+so \cfgB{} is the initial configuration. The four elite configurations agree on only one value, a time per bin of about 2 s.
 
 \paragraph{Implementation.}
 The method is implemented in C++ on top of the
@@ -518,36 +508,25 @@ compiled only when HiGHS is available. The implementation is available in the re
 
 \begin{table}[!htbp]
 \centering
-\caption{Parameters introduced by the method and the values used in all the experiments (irace explored $\kappa\in[1,3]$, $\rho\in[0.05,1]$, $\sigma\in[0,0.2]$, fraction $\in[0.05,0.3]$ and $\theta\in[0.8,1]$); the harvest size $K$ and the
-time limits are part of the configurations (Table~\ref{tab:configs}). The parameters of BSG keep the values tuned for the
-container loading problem \citep{Araya2017} and are given in Section~\ref{sec:m-bsg}; the minimum support of 70\% is part
-of the problem (Section~\ref{sec:problem}).}
+\small\setlength{\tabcolsep}{5pt}
+\caption{Parameters of the method: range explored by irace, and the values of configurations \cfgA{} and \cfgB{}. $\kappa$: profit exponent; $\tau$: BSG time per bin; $K$, $\theta$: size and threshold of the harvest ($K=0$: no harvest);
+$\alpha,\beta,\gamma,q$: parameters of the evaluation function of BSG; $f_{\min}$, $N_{\max}$: minimum fill fraction and maximum number of blocks. The time budget $T$ is the only
+parameter that the user chooses; the search takes $0.8\,T$. The minimum support of 70\% is part of the problem (Section~\ref{sec:problem}).}
 \label{tab:params}
-\begin{tabular}{@{}llr@{}}
+\begin{tabular}{@{}llrrr@{}}
 \toprule
-Parameter & Symbol & Value\\
+Parameter & Symbol & Range & \cfgA{} & \cfgB{}\\
 \midrule
-Profit exponent & $\kappa$ & $2$\\
-Weight increase of the types in the least loaded bins & $\rho$ & $0.3$\\
-Standard deviation of the log-normal noise & $\sigma$ & $0.05$\\
-Fraction of least loaded bins analysed & & $0.1$\\
-Harvest threshold & $\theta$ & $0.95$\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{table}[!htbp]
-\centering
-\caption{Configurations. $T$: time limit of the squeaky wheel loop; $\tau$: BSG time per bin;
-$K$: bins harvested per BSG call; $T_{\mathrm{milp}}$: time limit of the recombination, which adds to $T$.}
-\label{tab:configs}
-\begin{tabular}{@{}lrrrr@{}}
-\toprule
-Configuration & $T$ (s) & $\tau$ (s) & $K$ & $T_{\mathrm{milp}}$ (s)\\
-\midrule
-\cfgfast{}   & 4   & 0.005 & 10 & 30\\
-\cfgbal{}  & 20  & 0.005 & 10 & 60\\
-\cfgqual{} & 100 & 0.02  & 0  & 100\\
+Profit exponent & $\kappa$ & $[1,3]$ & 1.5547 & 1\\
+Time per bin (s) & $\tau$ & $[0.002,0.05]$ ($[0.05,2]$ for \cfgB{}) & 0.0033 & 2\\
+Harvest size & $K$ & $[0,30]$ & 8 & 0\\
+Harvest threshold & $\theta$ & $[0.8,1]$ & 0.8947 & ---\\
+Evaluation function of BSG & $\alpha$ & $[0,4]$ & 0.2884 & 0.2884\\
+ & $\beta$ & $[0.5,4.75]$ & 3.4185 & 3.4185\\
+ & $\gamma$ & $[0,1]$ & 0.8542 & 0.8542\\
+ & $q$ & $[0,0.088]$ & 0.0115 & 0.0115\\
+Minimum fill fraction of a block & $f_{\min}$ & $\{0.98,1\}$ & 1 & 0.98\\
+Maximum number of blocks & $N_{\max}$ & $[500,20000]$ & 997 & 500\\
 \bottomrule
 \end{tabular}
 \end{table}

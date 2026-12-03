@@ -26,9 +26,10 @@ competitive with the best published ones. A strong algorithm for the single cont
 maximises the volume loaded into one container; when it loads the bins one at a time, it fills the first bins
 well but leaves the large boxes, which are the hardest to combine, for the last ones. We load each bin with BSG, a
 beam search for the single container loading problem \citep{Araya2014,Araya2017}, and guide it by a profit per box
-type that a squeaky wheel loop \citep{Joslin1999} learns, in the spirit of the dynamic prioritisation of
-\citet{Lim2012}: after each construction, the profits of the box types that end up in the least loaded bins are
-raised. The profits start from $v^\kappa$ with $\kappa>1$, so that large boxes are loaded first. Vertical support,
+type that a squeaky wheel loop \citep{Joslin1999} learns with the update rule of
+\citet{Lim2012}: after each construction, the weight of a box type grows by one minus the mean occupancy of the
+bins that hold its boxes, so that the types that end up in poorly filled bins are favoured in the next
+construction. The profits start from $v^\kappa$ with $\kappa>1$, so that large boxes are loaded first. Vertical support,
 when it is required, is enforced inside BSG.
 
 On top of this generator, the method recombines bins. Every bin that the search builds is stored in a pool of
@@ -45,37 +46,40 @@ incumbent is the best combination in the pool, so that no integer program is sol
   set partitioning, with a stopping rule and a reduced-cost fixing derived from the LP of the pool
   (Section~\ref{sec:method}). Selecting patterns produced by a single container algorithm with such a model goes
   back to \citet{Eley2003} and \citet{Che2011}; here the patterns come from the search itself, without pricing. The
-  parameters of BSG tuned for one container need no retuning, the method is insensitive to its own parameters
-  within wide ranges, and a tuning with irace does not improve the default values.
+  update rule of the loop has no parameters, the method has a single time budget, and its other parameters are tuned
+  once with irace for each type of benchmark.
 \item \emph{Competitive results at low cost.} On the benchmark of \citet{Martello2000} the method obtains totals at
-  the level of the best published ones with fixed orientation, in times comparable with those of BRKGA after
-  scaling by processor speed, and the lowest published totals with rotations (8982.3 against 9013 bins on the
-  eight classes). On industrial instances in which every box must have 70\% of its base supported, the sequential
-  construction alone uses 6.0\% fewer bins than a column generation over layers \citep{Elhedhli2019} for
-  $n\ge 500$, about 15 times faster (Section~\ref{sec:experiments-bpp}).
+  the level of the best published ones with fixed orientation (a tie with BRKGA at equal scaled time, and 7249.0
+  bins against 7252 for \citet{Mahvash2018} with 100~s per instance), and the lowest published totals with
+  rotations (8991.7 against 9013 bins on the eight classes). On industrial instances in which every box must
+  have 70\% of its base supported, the method uses 5.9\% fewer bins than a column generation over layers
+  \citep{Elhedhli2019} for $n\ge 500$, about ten times faster after scaling by processor speed
+  (Section~\ref{sec:experiments-bpp}).
 \item \emph{A controlled analysis of what matters.} With matched-time controls and samples that took no part in the
-  design, we show that learning the priorities matters far more than the initial profits, and that the update
-  rule of \citet{Lim2012}, which has no parameters, performs as well as ours; that the recombination saves 8 to 17
-  bins over the same search run for the same time; that the LP of the pool proves, in most runs, that the pool and
-  not the recombination limits the result, which points to the generation of better patterns as the way to
-  improve; and that with vertical support the partitioning recombination is applicable but brings no gain
-  (Sections~\ref{sec:e-ablation}--\ref{sec:e-ind}).
+  design, we show that guiding BSG by profits and learning them with the squeaky wheel loop explains almost all of
+  the result; that the tuning of the parameters with irace lowers the totals by about 12 bins on the benchmark with
+  respect to the values that we used before; that the recombination saves bins with short budgets on the original
+  instances (6.7 with 4~s per instance, 4.7 with 14~s) but is neutral or slightly harmful in the other samples; that
+  the LP of the pool proves, in most runs, that the pool and not the recombination limits the result, which points
+  to the generation of better patterns as the way to improve; and that with vertical support the partitioning
+  recombination is applicable but brings no gain (Sections~\ref{sec:e-ablation}--\ref{sec:e-ind}).
 \end{itemize}
 
 \paragraph{Summary of the results.}
-Guiding BSG by profits $v^2$ instead of volumes saves 211 bins (2.8\%) in a single construction on classes 1
-and 4--8 of the benchmark, and the squeaky wheel loop saves 111 more; once the loop learns the profits, starting
-from the volumes costs only 2 to 6 bins. Without rotations, a configuration that
-runs 6.7~s per instance obtains totals at the level of BRKGA \citep{Goncalves2013}, and a configuration of
-100~s per instance obtains 7249.3 bins, against 7252 for the column generation of \citet{Mahvash2018}. With
-rotations, the longer configuration obtains 8982.3 bins on the eight classes, against 9013 for
-\citet{Mahvash2018}. Where removing a box keeps a bin feasible, the recombination saves 9 to 17 bins with fixed
-orientation (8 to 15 with rotations) over the squeaky wheel loop run for the same time, and 9 to 11 on a blind set
-not used in the design. On the blind set, about 95\% of the runs end with a proof that the pool holds no better
-solution, most of them by the LP alone. On industrial instances with 70\% support on every box, the sequential construction alone uses
-6.0\% fewer bins than the column generation over layers of \citet{Elhedhli2019} when $n\ge 500$, about 15
-times faster after scaling by processor speed; there the partitioning recombination is applicable but did
-not improve any solution. The industrial configuration was chosen on a few instances of that benchmark.
+Guiding BSG by profits $v^{\kappa}$ with $\kappa=1.55$ instead of $\kappa=1$ saves 189 bins (2.5\%) in a single
+construction on classes 1 and 4--8 of the benchmark, and the squeaky wheel loop saves 121 more. Without rotations,
+a budget of 14~s per instance gives 7254.3 bins on those classes, below the 7258 of BRKGA \citep{Goncalves2013},
+and a budget of 100~s gives 7249.0, against 7252 for the column generation of \citet{Mahvash2018}; on the eight
+classes the totals are 9774.3 and 9767.3 (BRKGA: 9777; \citealp{Mahvash2018}: 9766), and at the scaled time of
+BRKGA the method ties it. With rotations, a budget of 100~s gives 8991.7 bins on the eight classes, against 9013
+for \citet{Mahvash2018}, in less time than that method needs for instances with 150 or more boxes. The
+recombination saves 6.7 and 4.7 bins over the squeaky wheel loop run for the same time with budgets of 4 and 14~s on
+the original instances, and in the other samples the difference is at most 3 bins. With fixed orientation the first
+LP of the pool proves in 80 to 87\% of the runs that the pool holds no better solution, so no integer program is
+solved. On industrial instances with 70\% support on every box, the method uses 5.9\% fewer bins than the column
+generation over layers of \citet{Elhedhli2019} when $n\ge 500$ (5.7\% over all sizes), about ten times faster after
+scaling by processor speed; there the partitioning recombination is applicable but did not improve any
+solution. The industrial configuration was chosen on boxes resampled from that benchmark.
 
 \paragraph{Outline.}
 Section~\ref{sec:related} reviews the related work and Section~\ref{sec:problem} defines the problem.
