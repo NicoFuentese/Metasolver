@@ -2,7 +2,7 @@
 \section{Problem definition}
 \label{sec:problem}
 
-In the three-dimensional bin packing problem (3D-BPP) a set of $n$ rectangular boxes must be packed
+In the 3D-BPP a set of $n$ rectangular boxes must be packed
 into the minimum number of identical rectangular bins of length $L$, width $W$ and height $H$
 \citep{Martello2000}. Box $i$ has dimensions $(l_i,w_i,h_i)$. A packing assigns every box to a bin
 and to a position in it, such that every box lies entirely inside its bin, the boxes of a bin do not
@@ -17,14 +17,11 @@ orientations. We consider both.
 \paragraph{Vertical support.}
 In practical loading every box above the floor must rest on the boxes below it. We use the criterion
 that \citet{Elhedhli2019} take from their industrial partner: at least 70\% of the area of the base of
-every box that is not on the floor must rest directly on the top faces of other boxes. The two uses of
-the criterion differ. In their method it shapes the construction: superitems are formed by stacking
-items of almost equal size, layers are built from items of the same height up to a tolerance of
-5~mm, and a layer is accepted when at least 70\% of the base of its items is covered by the layer
-below (otherwise a nonlinear program moves the items). Their main results do not enforce it as a
+every box that is not on the floor must rest directly on the top faces of other boxes. In their method the
+criterion shapes the construction of layers (with a tolerance of 5~mm in the heights), but their main results do not enforce it as a
 constraint on every item: the percentage of items with at least 70\% of support is reported for each
-instance and averages 78\% (83\% for $n\ge 500$) in their Tables~A.1--A.4, and only two instances are
-solved with the criterion enforced (their Table~10). We require exact contact, with no tolerance in the
+instance and averages 78\% (83\% for $n\ge 500$), and only two instances are
+solved with the criterion enforced. We require exact contact, with no tolerance in the
 heights, and impose the criterion on every box.
 
 \paragraph{Box types.}

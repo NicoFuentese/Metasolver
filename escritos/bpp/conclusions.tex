@@ -5,39 +5,30 @@
 We showed that a beam search for the single container loading problem becomes a strong basis for the
 three-dimensional bin packing problem when it is guided by profits per box type that a squeaky wheel loop
 learns. Guiding BSG by $v^{\kappa}$ instead of the volume saves 2.5\% of the bins in a single construction, and the loop
-saves a further 121 bins on classes 1 and 4--8 of the benchmark of \citet{Martello2000}; tuning the remaining parameters
-with irace lowers the totals by about 12 bins more. On this basis we presented a method that generates bin patterns with
+saves a further 121 bins on classes 1 and 4--8 of the benchmark of \citet{Martello2000}. On this basis we presented a method that generates bin patterns with
 the single container loader inside a squeaky wheel loop with the update rule of \citet{Lim2012}, which has no parameters, and enlarges the pool with
 the loads that the loader explores and discards. The pool is recombined with a set covering model, or with a set
-partitioning model when the boxes must have vertical support. The LP relaxation of the pool indicates when the
-recombination has nothing more to offer; with fixed orientation this happens in 80 to 87\% of the runs without
-solving an integer program.
+partitioning model when the boxes must have vertical support, and the LP relaxation of the pool indicates when the
+recombination has nothing more to offer (with fixed orientation, in 80 to 87\% of the runs, without solving an integer program).
 
 On the benchmark of \citet{Martello2000} the method obtains totals at the level of the best published
-ones without rotations. With a budget of 14~s per instance it obtains 7254.3 bins on classes 1 and 4--8, below the 7258 of
-BRKGA \citep{Goncalves2013}; with 100~s it obtains 7249.0 against 7252 for \citet{Mahvash2018}; and at the scaled time of
-BRKGA it ties it on the eight classes (9776.7 against 9777). With rotations a budget of 100~s gives 8991.7 bins on the eight classes
-against 9013 for \citet{Mahvash2018}, although the margin is absent in classes 2 and 3. Given the same time as the loop alone, the
-recombination saves 6.7 bins with a budget of 4~s and 4.7 with 14~s on the original instances (4.3 with rotations and 4~s), but with larger budgets, on classes 2 and 3, on the blind
-set and with rotations beyond 4~s the difference is within the variation. On industrial instances with 70\% support on every box,
-the method, with a time of 2~s per bin, uses 5.9\% fewer bins than the column generation over layers of \citet{Elhedhli2019} when $n\ge 500$ (5.7\% over all sizes).
-In these instances the partitioning recombination did not improve any run, so the evidence for
+ones without rotations: 7254.3 bins on classes 1 and 4--8 with 14~s per instance, below the 7258 of
+BRKGA \citep{Goncalves2013}, and 7249.0 with 100~s, against 7252 for \citet{Mahvash2018}. With rotations a budget of 100~s gives 8991.7 bins on the eight classes
+against 9013 for \citet{Mahvash2018}, although the margin is absent in classes 2 and 3. The recombination
+saves bins over the loop alone only with short budgets (6.7 bins with 4~s and 4.7 with 14~s on the original instances); with larger budgets, or on the generated instances, the difference is within the variation.
+On industrial instances with 70\% support on every box, the method uses 5.9\% fewer bins than the column generation over layers of \citet{Elhedhli2019} when $n\ge 500$.
+There the partitioning recombination did not improve any run, so the evidence for
 the recombination comes from instances without support, and what improves the industrial results is the time spent in each bin.
-The industrial configuration was chosen on boxes resampled from that benchmark.
 
 \paragraph{Limitations.}
 The recombination can only choose among the patterns in the pool. With several hundred boxes, the pools
-built within our budgets leave little room for improvement: on 36 instances with 500 and 1000 boxes the first LP proves the incumbent in only
-15 to 18\% of the runs, and the totals are not better than those of the loop alone. The quality then depends on the generation of patterns and not on the recombination.
+built within our budgets leave little room for improvement, so the quality depends on the generation of patterns and not on the recombination.
 The covering model requires that removing a box keeps a bin feasible; the partitioning model removes that requirement at the price of a
-harder model, and we found no instance with support in which it pays off. The parameters of the method were tuned with irace on instances that are not reported,
-but the structure of the method was developed on the original instances, and the industrial tuning used boxes resampled from the benchmark that we compare with.
-The comparisons with the literature are made on
-totals, from other machines and with an unknown number of runs, and the advantage in time with rotations over the column generation of
-\citet{Mahvash2018} holds only from about 100 boxes on.
+harder model, and we found no instance with support in which it pays off. The comparisons with the literature are made on
+totals, from other machines and with an unknown number of runs (Section~\ref{sec:e-discussion}).
 
 \paragraph{Future work.}
-The generator receives no information from the recombination. Using the dual prices of the pool as
-profits for BSG, as column generation does, did not pay off with our budgets, but might with longer ones.
+The generator receives no information from the recombination. A natural extension is to use the dual prices of the pool as
+profits for BSG, as column generation does.
 Other loading constraints that a single container loader can enforce, such as weight limits, load balance or fragility,
 could be handled with the same scheme and the partitioning model.

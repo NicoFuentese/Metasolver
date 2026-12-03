@@ -12,19 +12,12 @@
 The method treats bin packing as the generation and the recombination of bin patterns. A
 pattern is the load of one bin, described by the number of boxes of each type that it contains.
 In a first phase, a sequential construction heuristic is run many times while its priorities
-are adjusted, and every bin that it produces is stored as a pattern. In a second phase, a set
+are adjusted, and every bin that it produces is stored as a pattern, together with the best complete loads that
+the bin loader explores and normally discards (Section~\ref{sec:m-pool}). In a second phase, a set
 covering or set partitioning model chooses, among the stored patterns, the combination that
 loads all the boxes with the fewest bins: covering when removing a box from a bin keeps it
-feasible, partitioning when it does not (for example, under vertical support). Figure~\ref{fig:overview} shows the pipeline.
-
-The two phases are linked by a pool of patterns that is much larger than any solution that
-contributes to it. One run of the construction yields as many patterns as bins, and the search
-over priorities yields a new set of them at every iteration. Moreover, each call to the bin
-loader executes hundreds of complete greedy loads, and all of them are normally discarded except
-the best; we keep the best few as additional patterns at little cost (Section~\ref{sec:m-pool}).
-The set covering model can mix patterns that come from different iterations, which no single
-iteration of the search can do, and the LP relaxation of the model indicates when the pool
-contains nothing better than the incumbent solution.
+feasible, partitioning when it does not (for example, under vertical support). The model can mix patterns that come from different iterations, which no single
+iteration of the search can do, and its LP relaxation indicates when the pool contains nothing better than the incumbent solution. Figure~\ref{fig:overview} shows the pipeline.
 
 \begin{figure}[!htbp]
 \centering
@@ -101,21 +94,13 @@ Each bin is loaded by BSG, a beam search guided by a greedy algorithm \citep{Ara
 that places blocks of boxes in maximal free spaces. We summarise the elements that matter for
 the rest of the method.
 
-\paragraph{Blocks.}
+\paragraph{Blocks and free spaces.}
 A block is a cuboid arrangement of boxes that is placed as a unit. The blocks of one box are the
 box in each allowed orientation, and further blocks are obtained by joining two blocks along the
-$x$, $y$ or $z$ axis, as in \citet{Fanslau2010} and \citet{Araya2014}, so that every block has a
-guillotine structure.
-A joined block is kept if its boxes are still available, it fits in the bin, its boxes fill at
-least a fraction $f_{\min}$ of its volume, and it differs from the blocks already generated.
-The generation stops after $N_{\max}$ blocks. Both are parameters of the method (Table~\ref{tab:params}).
-
-\paragraph{Free spaces.}
-The free volume of the bin is represented by the set of maximal free spaces \citep{Parreno2008}.
-Every space is anchored at its corner closest to the origin of the bin, and the next space to be
-filled is the one whose anchor is closest to the origin, with ties broken by larger volume. The
-load therefore grows from one corner of the bin. An action places a block that fits in the
-selected space at its anchor.
+$x$, $y$ or $z$ axis \citep{Fanslau2010,Araya2014}. A joined block is kept if its boxes are still available, it fits in the bin, its boxes fill at
+least a fraction $f_{\min}$ of its volume, and it differs from the blocks already generated; the generation stops after $N_{\max}$ blocks
+(both are parameters, Table~\ref{tab:params}). The free volume of the bin is represented by its maximal free spaces \citep{Parreno2008}, each anchored at its corner closest to the
+origin; the next space to be filled is the one whose anchor is closest to the origin, so the load grows from one corner of the bin.
 
 \paragraph{Evaluation of the blocks.}
 The blocks that fit in the selected space are ranked with the VCS function of \citet{Araya2017},
@@ -124,19 +109,18 @@ in which the volume of the block is replaced by its profit:
 \label{eq:vcs}
 \mathrm{VCS}(b) = P(b)\,\bigl(1-\mathrm{loss}(b)\bigr)^{\beta}\,\mathrm{CS}_q(b)^{\alpha}\,|b|^{-\gamma}.
 \end{equation}
-Here $P(b)=\sum_t p_t\,\nu_t(b)$ is the profit of the block, where $\nu_t(b)$ is the number of boxes
-of type $t$ in $b$ and $p_t$ is the profit of a box of type $t$ (Section~\ref{sec:m-construct});
+Here $P(b)=\sum_t p_t\,\nu_t(b)$ is the profit of the block, with $\nu_t(b)$ the number of boxes
+of type $t$ in $b$ and $p_t$ the profit of a box of type $t$ (Section~\ref{sec:m-construct});
 $\mathrm{loss}(b)$ is the proportion of the free space that the remaining boxes cannot fill
 after placing $b$, estimated with one-dimensional knapsack problems; $\mathrm{CS}_q(b)$ is the
 proportion of the surface of $b$ in contact with placed blocks or walls, where a gap of at most
-a proportion $q$ of the block dimension still counts as contact; and $|b|=\sum_t\nu_t(b)$ is the number of boxes
-of $b$. The parameters $\alpha$, $\beta$, $\gamma$ and $q$ are tuned together with the other parameters of the method
-(Section~\ref{sec:m-params}); the values that were tuned for the container loading problem are $\alpha=2.4407$, $\beta=2.2652$, $\gamma=0.3896$ and $q=0.0164$ \citep{Araya2017}.
-Note that $\kappa$ (Section~\ref{sec:m-construct}) does not only rank the blocks inside VCS: it also defines the objective that BSG maximises, the total profit of a load.
+a proportion $q$ of the block dimension still counts as contact; and $|b|$ is the number of boxes
+of $b$. The parameters $\alpha$, $\beta$, $\gamma$ and $q$ are tuned with the other parameters of the method
+(Section~\ref{sec:m-params}).
 
 \paragraph{Greedy and beam search.}
-The greedy algorithm repeatedly selects the next free space and places in it the best ranked
-block, until no block fits. The value of a complete load is the total profit of its boxes. BSG is
+The greedy algorithm repeatedly places in the selected free space the best ranked
+block, until no block fits; the value of a complete load is the total profit of its boxes. BSG is
 a beam search whose children are generated with the best ranked blocks for the selected space,
 and each child is evaluated by the value of its greedy completion. The $w$ best children are kept
 at each level, and the best complete load found by any greedy completion is returned. BSG is run
@@ -185,12 +169,7 @@ $\kappa=1.55$ for the benchmark of \citet{Martello2000} and $\kappa=1$ for the i
 \end{algorithmic}
 \end{algorithm}
 
-Algorithm~\ref{alg:construct} starts with all the boxes unplaced ($R=B$). In each iteration,
-\textsc{LoadBin} loads one bin with boxes of $R$; the pattern $a$ of the load is stored in the pool (with the
-positions of its boxes, Section~\ref{sec:m-pool}), its boxes are removed from $R$, and the load becomes the next bin
-of the solution. The construction ends when every box is placed, so the number of bins of $S$ is the number of
-calls to \textsc{LoadBin}. Since \textsc{LoadBin} returns a non-empty load whenever some box fits in an empty bin,
-which holds in every valid instance, the construction ends after at most $n$ iterations.
+The construction ends after at most $n$ iterations, since \textsc{LoadBin} returns a non-empty load whenever some box fits in an empty bin.
 
 \subsection{Squeaky wheel optimisation of the box profits}
 \label{sec:m-swo}
@@ -212,8 +191,7 @@ of the occupancy of the bin that holds each one,
 where $a_{t\ell}$ is the number of boxes of type $t$ in $\ell$. After each construction every weight is updated as $\omega_t\gets\omega_t+1-\bar u_t$.
 A type whose boxes are all in full bins gains almost nothing, and one whose boxes are in nearly empty bins gains almost one.
 The weights accumulate along the iterations. The rule has no parameters and no random element, so that runs with different
-seeds differ only through the time limits, which are measured in wall-clock time (Section~\ref{sec:e-ablation} compares it with a rule that raises only
-the types of the least loaded bins, multiplicatively and with noise).
+seeds differ only through the time limits, which are measured in wall-clock time.
 
 The incumbent $S^*$ is replaced by a new solution when the latter has fewer bins or the same
 number of bins and a smaller volume in its least loaded bin; the second criterion prefers
@@ -249,7 +227,7 @@ in the pool is therefore always feasible, and a load is available for it.
 
 \paragraph{Harvest.}
 Each call to BSG executes many greedy completions, and each of them is a complete load of a bin,
-but only the best one is returned. The harvest keeps some of the others (Figure~\ref{fig:harvest-fixing}a). BSG notifies a callback
+but only the best one is returned. The harvest keeps some of the others (Figure~\ref{fig:harvest}). BSG notifies a callback
 after every greedy completion. The callback computes the occupied volume $\upsilon$ of the
 completed load and updates $\upsilon^*$, the largest volume seen in the current call. A load is
 retained as a candidate if $\upsilon\ge\theta\,\upsilon^*$ and its pattern is neither in the pool
@@ -259,7 +237,29 @@ $K$ most loaded are added to the pool. To bound memory, when the candidates exce
 call only the $K$ most loaded are kept. The size $K$ and the threshold $\theta$ are tuned parameters (Table~\ref{tab:params}); configuration \cfgA{} keeps $K=8$ loads per call with $\theta=0.8947$, and \cfgB{} does not harvest. The harvested loads are produced under the same state as
 the load that BSG returns, with the same unplaced boxes, so they are valid columns for the covering
 model, although the construction does not use them. The harvest acts whenever BSG loads an empty bin; it is not applied when BSG reloads a bin with
-fixed boxes, which only the optional improvement phase of Appendix~\ref{app:improve} does. The loads of the final solution are also added to the pool before the recombination.
+fixed boxes. The loads of the final solution are also added to the pool before the recombination.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[font=\footnotesize]
+% (a) harvest in one BSG call
+\node[font=\small\bfseries, anchor=west] at (0,4.2) {Harvest in one BSG call};
+\foreach \k/\vv/\col/\lbl in {0/100/blue!75!black/{returned},1/98/blue!35/{harvested},2/97/blue!35/{harvested},3/94/black!25/{discarded},4/88/black!25/{discarded}}{
+  \pgfmathsetmacro{\yy}{3.3-0.68*\k}
+  \node[anchor=east] at (1.0,\yy) {greedy \the\numexpr\k+1\relax};
+  \draw[black!60] (1.1,\yy-0.22) rectangle (6.1,\yy+0.22);
+  \pgfmathsetmacro{\bw}{1.1+5*\vv/100}
+  \fill[\col] (1.1,\yy-0.22) rectangle (\bw,\yy+0.22);
+  \node[anchor=west, font=\scriptsize] at (6.2,\yy) {\lbl};
+}
+\draw[dashed, thick] (5.85,0.15) -- (5.85,3.75);
+\node[font=\scriptsize, anchor=south] at (5.85,3.75) {$\theta\,\upsilon^*$};
+\node[font=\scriptsize, anchor=north, text width=6.2cm, align=center] at (3.6,-0.05) {bars: occupied volume of the load; $\upsilon^*$ is the largest in the call};
+\end{tikzpicture}
+\caption{Harvest in one call to BSG (the values are illustrative). BSG executes several greedy completions. The best one is returned to the construction, and the
+others whose occupied volume reaches $\theta\,\upsilon^*$, where $\upsilon^*$ is the largest volume of the call, are added to the pool, up to $K$ of them.}
+\label{fig:harvest}
+\end{figure}
 
 The harvest does not alter any decision of BSG; it only records loads that BSG has already built,
 at the cost of some extra time per call. Its effect is on the pool, which fills faster per
@@ -361,59 +361,15 @@ partitioning model is used instead (Section~\ref{sec:m-ext}).
 \end{algorithmic}
 \end{algorithm}
 
-\begin{figure}[!htbp]
-\centering
-\begin{tikzpicture}[font=\footnotesize]
-% (a) harvest in one BSG call
-\node[font=\small\bfseries, anchor=west] at (0,4.2) {(a) Harvest in one BSG call};
-\foreach \k/\vv/\col/\lbl in {0/100/blue!75!black/{returned},1/98/blue!35/{harvested},2/97/blue!35/{harvested},3/94/black!25/{discarded},4/88/black!25/{discarded}}{
-  \pgfmathsetmacro{\yy}{3.3-0.68*\k}
-  \node[anchor=east] at (1.0,\yy) {greedy \the\numexpr\k+1\relax};
-  \draw[black!60] (1.1,\yy-0.22) rectangle (6.1,\yy+0.22);
-  \pgfmathsetmacro{\bw}{1.1+5*\vv/100}
-  \fill[\col] (1.1,\yy-0.22) rectangle (\bw,\yy+0.22);
-  \node[anchor=west, font=\scriptsize] at (6.2,\yy) {\lbl};
-}
-\draw[dashed, thick] (5.85,0.15) -- (5.85,3.75);
-\node[font=\scriptsize, anchor=south] at (5.85,3.75) {$\theta\,\upsilon^*$};
-\node[font=\scriptsize, anchor=north, text width=6.2cm, align=center] at (3.6,-0.05) {bars: occupied volume of the load; $\upsilon^*$ is the largest in the call};
-% (b) reduced-cost fixing
-\node[font=\small\bfseries, anchor=west] at (8.6,4.2) {(b) Reduced-cost fixing};
-\draw[->] (8.8,0.4) -- (8.8,3.7) node[left, font=\scriptsize] {$r_j$};
-\draw[->] (8.8,0.4) -- (15.7,0.4);
-\foreach \q/\rv in {1/0.1,2/0.3,3/0.9,4/1.4,5/1.9,6/2.4,7/2.9,8/3.4,9/3.9,10/4.4,11/4.9,12/5.4}{
-  \pgfmathsetmacro{\xx}{8.9+0.55*\q}
-  \pgfmathsetmacro{\hh}{0.4*\rv}
-  \ifnum\q<4
-    \fill[blue!35] (\xx-0.2,0.4) rectangle (\xx+0.2,0.4+\hh);
-  \else
-    \fill[black!20] (\xx-0.2,0.4) rectangle (\xx+0.2,0.4+\hh);
-  \fi
-}
-\draw[dashed, thick] (8.8,0.8) -- (15.6,0.8);
-\node[font=\scriptsize, anchor=south west] at (8.85,0.82) {$|S^*|-1-z$};
-\fill[red!70!black] (8.9+0.55*2,0.55) circle (1.6pt);
-\fill[red!70!black] (8.9+0.55*9,0.4+0.4*3.9+0.15) circle (1.6pt);
-\node[font=\scriptsize, anchor=north, text width=7cm, align=center] at (12.2,0.3) {columns sorted by reduced cost; dots: columns of the incumbent};
-\end{tikzpicture}
-\caption{Schematic of two elements of the method (the values are illustrative). (a) One call to
-BSG executes several greedy completions. The best one is returned to the construction, and the
-others whose volume reaches $\theta\,\upsilon^*$ are added to the pool, up to $K$ of them. (b)
-After the LP of the cover is solved, the columns whose reduced cost exceeds $|S^*|-1-z$ cannot be
-in a solution with fewer bins than the incumbent and are removed (grey). The columns of the
-incumbent stay in the model as the warm start, even when their reduced cost is above the threshold.}
-\label{fig:harvest-fixing}
-\end{figure}
 
 \subsection{Overall algorithm}
 \label{sec:m-overall}
 
 Algorithm~\ref{alg:overall} puts the two phases together under a single time budget $T$. Phase 1 runs the squeaky wheel loop with a search time limit
 $T_{\mathrm{s}}=0.8\,T$, which builds the incumbent and fills the pool; Phase 2 receives the rest of the budget, $T_{\mathrm{milp}}=\max\{0.5,\,T-t\}$ seconds, where $t$ is the
-time elapsed at the end of Phase 1. The search checks the clock between constructions, so the construction in progress is completed and the search can pass its limit.
-The search stops earlier when the lower bound is reached, and the recombination stops as soon as the pool bound proves that the pool holds nothing better, so the runs usually take less than $T$:
-in the experiments of Section~\ref{sec:e-mpv} they take on average $0.81\,T$. The result is checked box by box before it is reported.
-The reduced costs used for the fixing are those that the LP solver returns at the optimum.
+time elapsed at the end of Phase 1. The search checks the clock between constructions, so it can pass its limit by the duration of one construction.
+The search stops earlier when the lower bound is reached, and the recombination as soon as the pool bound proves that the pool holds nothing better, so the runs usually take less than $T$
+(on average $0.81\,T$ in the experiments of Section~\ref{sec:e-mpv}). The result is checked box by box before it is reported.
 
 \begin{algorithm}[!htbp]
 \caption{$\textsc{BSG-BPP}$: overall method}
@@ -441,28 +397,17 @@ Algorithm~\ref{alg:overall} returns a valid packing of all the boxes with at mos
 best solution found by Algorithm~\ref{alg:swo}.
 \end{proposition}
 \begin{proof}
-Every load returned by \textsc{LoadBin} is a valid packing of a subset of the unplaced boxes, so every solution
-built by Algorithm~\ref{alg:construct}, and $S^*$ in particular, is valid. Algorithm~\ref{alg:recombine} replaces the
-incumbent only by the output of the repair step, which is made of copies of loads of the pool with some boxes
-removed; removing boxes keeps a load inside the bin and free of overlaps (with the covering model, which is used only
-without vertical support) or removes none (with the partitioning model), and the repair leaves exactly $d_t$ boxes
-of each type. The incumbent is replaced only by a solution with fewer bins, so the number of bins never exceeds
-$|S^*|$.
+Every load returned by \textsc{LoadBin} is a valid packing of a subset of the unplaced boxes, so every construction, and $S^*$ in particular, is valid.
+Algorithm~\ref{alg:recombine} replaces the incumbent only by the output of the repair step, made of copies of loads of the pool with some boxes
+removed; removing boxes keeps a load valid (the covering model is used only without vertical support), and with the partitioning model none is removed.
+The incumbent is replaced only by a solution with fewer bins, so the number of bins never exceeds $|S^*|$.
 \end{proof}
-The implementation also checks the final solution box by box before reporting it.
 
-\paragraph{What is guaranteed.}
-When the LP bound stops the procedure, the incumbent is optimal \emph{for the pool}. The method
-does not prove that it is optimal for the instance, and it does not search for patterns that are
-not in the pool. Its quality depends on how well the construction and the harvest cover the
-patterns that a good solution needs.
-
-\paragraph{Cost.}
-A construction needs one BSG call per bin, so it takes about $|S|\,(\tau+\delta)$ seconds, where
-$\delta$ is the fixed overhead per call, and the squeaky wheel loop repeats it until the time
-limit. The recombination adds the time of one LP and, when the LP bound does not stop it, of the
-MILP, both bounded by $T_{\mathrm{milp}}$; HiGHS \citep{Huangfu2018} runs on a single thread.
-The harvest adds the cost of one comparison of patterns per greedy completion.
+\paragraph{Guarantees and cost.}
+When the LP bound stops the recombination, the incumbent is optimal \emph{for the pool}; the method does not prove that it is optimal for the instance,
+and its quality depends on how well the construction and the harvest cover the patterns that a good solution needs.
+A construction takes about $|S|\,(\tau+\delta)$ seconds, where $\delta$ is the fixed overhead per call, and the squeaky wheel loop repeats it until the time
+limit; the recombination adds the time of one LP and, when the pool bound does not stop it, of a MILP, both within $T_{\mathrm{milp}}$ (HiGHS on a single thread).
 
 \subsection{Rotations and vertical support}
 \label{sec:m-ext}
@@ -491,21 +436,6 @@ the update rule of the squeaky wheel loop has none. Table~\ref{tab:params} lists
 and \cfgB{} for the industrial instances with vertical support, where the support requirement is imposed in BSG and the recombination uses the partitioning model. Configuration \cfgB{} keeps the evaluation parameters of \cfgA{}
 and does not harvest.
 
-\paragraph{Parameter tuning.}
-We tuned the parameters with irace \citep{LopezIbanez2016}, with the number of bins as cost. For \cfgA{} the training set is a development set of 240 generated instances with the distribution of the benchmark
-of \citet{Martello2000}, disjoint from all the instances reported in Section~\ref{sec:experiments-bpp}; each run has a time budget $T=10$ s, the search space is that of Table~\ref{tab:params}, irace used 5000 runs in five iterations, and the initial configuration was
-the one that we used before tuning ($\kappa=2$, $\tau=0.005$ s, $K=10$, $\theta=0.95$, the parameters of BSG tuned for the container loading problem, $f_{\min}=0.98$ and $N_{\max}=500$).
-The two elite configurations at the end had $\kappa=1.55$ and $1.59$, $\tau=0.0033$ and $0.0025$ s, and $K=8$ and $21$; the table gives the first one, which has the larger weight.
-For \cfgB{} the training set has 64 instances, two per class and size ($n$ from 50 to 2000), built by drawing with replacement the boxes of the instances of the same class of the benchmark of \citet{Elhedhli2019}; they have the distribution of the
-instances of Section~\ref{sec:e-ind} but are not independent of them, since the boxes come from the same files. Each run has $T=30$ s, imposes 70\% support and uses the partitioning recombination; the parameters of the evaluation function are fixed to those of \cfgA{}.
-irace used 952 runs in four iterations and the initial configuration was the one that we had set by hand for these instances ($\kappa=1$, $\tau=2$ s, no harvest, $f_{\min}=0.98$, $N_{\max}=500$). In the final comparison that configuration ranked first (sum of ranks 218, against 221 to 224 for the other three elite configurations, which had $\kappa$ between 1.19 and 2.17 and $K$ between 7 and 20),
-so \cfgB{} is the initial configuration. The four elite configurations agree on only one value, a time per bin of about 2 s.
-
-\paragraph{Implementation.}
-The method is implemented in C++ on top of the
-Metasolver framework, with HiGHS 1.15.1 as the LP and MILP solver; the recombination is
-compiled only when HiGHS is available. The implementation is available in the repository of the project (Section~\ref{sec:availability}).
-
 \begin{table}[!htbp]
 \centering
 \small\setlength{\tabcolsep}{5pt}
@@ -530,3 +460,18 @@ Maximum number of blocks & $N_{\max}$ & $[500,20000]$ & 997 & 500\\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\paragraph{Parameter tuning.}
+We tuned the parameters with irace \citep{LopezIbanez2016}, with the number of bins as cost. For \cfgA{} the training set is a development set of 240 generated instances with the distribution of the benchmark
+of \citet{Martello2000}, disjoint from all the instances reported in Section~\ref{sec:experiments-bpp}; each run has a time budget $T=10$ s, irace used 5000 runs, and the initial configuration was
+the one that we used before tuning ($\kappa=2$, $\tau=0.005$ s, $K=10$, $\theta=0.95$, the parameters of BSG tuned for the container loading problem, $f_{\min}=0.98$ and $N_{\max}=500$).
+For \cfgB{} the training set has 64 instances, two per class and size ($n$ from 50 to 2000), built by drawing with replacement the boxes of the instances of the same class of the benchmark of \citet{Elhedhli2019}; they have the distribution of the
+instances of Section~\ref{sec:e-ind} but are not independent of them. Each run has $T=30$ s, imposes 70\% support and uses the partitioning recombination, with the parameters of the evaluation function fixed to those of \cfgA{};
+irace used 952 runs. The initial configuration was the one that we had set by hand ($\kappa=1$, $\tau=2$ s, no harvest, $f_{\min}=0.98$, $N_{\max}=500$) and it ranked first in the final comparison,
+so \cfgB{} is that configuration; the four elite configurations agree on only one value, a time per bin of about 2 s.
+
+\paragraph{Implementation.}
+The method is implemented in C++ on top of the
+Metasolver framework, with HiGHS 1.15.1 \citep{Huangfu2018} as the LP and MILP solver; the recombination is
+compiled only when HiGHS is available. The implementation is available in the repository of the project (Section~\ref{sec:availability}).
+

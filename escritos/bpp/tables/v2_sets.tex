@@ -1,13 +1,20 @@
 % Generado por tools/analysis/make_tables_v2.py; no editar a mano.
-\begin{tabular}{@{}lccc@{}}
+\begin{tabular}{@{}lrrrrrrr@{}}
 \toprule
-Sample (instances) & $T=4$ s & $T=14$ s & $T=100$ s\\
+ & & \multicolumn{2}{c}{$T=4$ s} & \multicolumn{2}{c}{$T=14$ s} & \multicolumn{2}{c}{$T=100$ s}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Set & Instances & A$-$S & $p$ & A$-$S & $p$ & A$-$S & $p$\\
 \midrule
-Original, classes 1 and 4--8 (240) & $-$6.7 (15/4, 0.0035) & $-$4.7 (8/2, 0.029) & $-$1.3 (5/4, 0.53)\\
-Original, classes 2 and 3 (80) & +0.7 (1/2, 0.75) & $-$2.0 (5/0, 0.062) & $-$1.7 (3/1, 0.38)\\
-Blind set (128) & $-$0.3 (6/5, 0.95) & 0.0 (2/2, 1.00) & $-$0.3 (1/1, 1.00)\\
-Large, $n=500, 1000$ (36) & $-$3.0 (7/3, 0.14) & +2.3 (1/8, 0.11) & +2.3 (1/6, 0.047)\\
-Rotations, classes 1 and 4--8 (240) & $-$4.3 (11/2, 0.03) & $-$1.0 (6/3, 0.56) & $-$1.7 (6/3, 0.40)\\
-Rotations, classes 2 and 3 (80) & $-$2.0 (6/2, 0.23) & $-$1.0 (5/4, 0.43) & $-$2.0 (5/2, 0.17)\\
+\multicolumn{8}{@{}l}{\textit{Fixed orientation}}\\
+Benchmark, classes 1 and 4--8 & 240 & \textbf{$-$6.7} & \textbf{0.0035} & \textbf{$-$4.7} & \textbf{0.029} & $-$1.3 & 0.53\\
+Benchmark, classes 2 and 3 & 80 & +0.7 & 0.75 & $-$2.0 & 0.062 & $-$1.7 & 0.38\\
+Benchmark, eight classes & 320 & \textbf{$-$6.0} & \textbf{0.0098} & \textbf{$-$6.7} & \textbf{0.0052} & $-$3.0 & 0.21\\
+Blind set & 128 & $-$0.3 & 0.95 & 0.0 & 1.00 & $-$0.3 & 1.00\\
+Large instances & 36 & $-$3.0 & 0.14 & +2.3 & 0.11 & \textbf{+2.3} & \textbf{0.047}\\
+\addlinespace[3pt]
+\multicolumn{8}{@{}l}{\textit{With rotations}}\\
+Benchmark, classes 1 and 4--8 & 240 & \textbf{$-$4.3} & \textbf{0.03} & $-$1.0 & 0.56 & $-$1.7 & 0.40\\
+Benchmark, classes 2 and 3 & 80 & $-$2.0 & 0.23 & $-$1.0 & 0.43 & $-$2.0 & 0.17\\
+Benchmark, eight classes & 320 & \textbf{$-$6.3} & \textbf{0.021} & $-$2.0 & 0.36 & $-$3.7 & 0.10\\
 \bottomrule
 \end{tabular}

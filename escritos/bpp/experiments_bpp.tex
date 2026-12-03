@@ -28,62 +28,65 @@ bounds agree with those of the article in 30 of the 32 cells, but we could not v
 we compare means per cell.
 
 \paragraph{Configurations.}
-The method has one time budget $T$ that includes everything: the search takes 80\% of it, and the recombination the rest. We use two
-configurations, tuned once with irace on instances that are not reported (Table~\ref{tab:params}; Section~\ref{sec:m-params}).
-Configuration~\cfgA{} is used for the benchmark of \citet{Martello2000} and \cfgB{} for the industrial instances, where it also imposes the support and uses the partitioning model.
-The only difference between the runs of \cfgA{} in Section~\ref{sec:e-mpv} is the value of $T$. As a control we run the squeaky wheel loop alone (``S''): the same parameters
+We use configuration~\cfgA{} for the benchmark of \citet{Martello2000} and \cfgB{} for the industrial instances (Table~\ref{tab:params}; Section~\ref{sec:m-params}).
+The only difference between the runs of \cfgA{} in Section~\ref{sec:e-mpv} is the value of the time budget $T$. As a control we run the squeaky wheel loop alone (``S''): the same parameters
 as \cfgA{}, without the harvest or the recombination, with a time limit of $0.81\,T$, which is the mean fraction of $T$ that the runs of \cfgA{} take (S therefore
 runs for about as long as \cfgA{}: 3.1 against 3.3 s for $T=4$ s, and 75 against 80 s for $T=100$ s, on the original instances).
 
 
 \paragraph{Machine and protocol.}
-The method is implemented in C++ on the Metasolver framework, with HiGHS 1.15.1 \citep{Huangfu2018} on one thread. The
-experiments ran on an Intel Core i5-14400 under Windows 11, four runs at a time; times are
+The experiments ran on an Intel Core i5-14400 under Windows 11, four runs at a time, each with one thread; times are
 wall-clock and include the generation of blocks. Each configuration is run with three seeds; we report the total
-number of bins over a set (mean and standard deviation over the seeds), compare configurations by the number of instances in
-which each is better and by the two-sided Wilcoxon signed-rank test on the means per instance. The $p$-values are not corrected for multiplicity,
-and we interpret only the effects that have the same sign in several samples. The parameters of the configurations were chosen on instances that are not reported (for \cfgB{}, on boxes resampled from those of the reported instances; see the limits in Section~\ref{sec:e-discussion}). The structure of the method
-(the profits, the squeaky wheel loop, the harvest and the recombination) was developed while looking at the original instances of classes 1 and 4--8; classes 2 and 3, the blind set and the large instances took no part in any decision.
-Every solution was checked by an independent program for containment, overlap, completeness and, in the industrial instances, support. The code, the
-instance generators and the scripts are in the repository of the project (Section~\ref{sec:availability}); the options of
-each configuration are in Table~\ref{tab:e-commands}, and the result files of every experiment, with the checksum of the executable that produced
-them, are in the directory \texttt{results/bpp/campaigns}.
+number of bins over a set (mean and standard deviation over the seeds) and compare configurations by the two-sided Wilcoxon signed-rank test on the means per instance,
+without correction for multiplicity, so we interpret only the effects that repeat in several samples. The parameters of the configurations were chosen on instances that are not reported
+(for \cfgB{}, on boxes resampled from those of the reported instances; see Section~\ref{sec:e-discussion}). The structure of the method
+was developed while looking at the original instances of classes 1 and 4--8; classes 2 and 3, the blind set and the large instances took no part in any decision.
+Every solution was checked by an independent program for containment, overlap, completeness and, in the industrial instances, support.
+The options of each configuration are in Table~\ref{tab:e-commands}; the code and the result files are described in Section~\ref{sec:availability}.
 
 \paragraph{Literature.}
 We compare with the totals published by \citet{Mahvash2018} (column generation), \citet{Goncalves2013} (BRKGA, together
-with the other methods of their Table~8), \citet{Zhu2012SD} (space defragmentation) and \citet{Elhedhli2019} (column generation over layers, LCGA). Their
-results per instance are not published, so the comparison is by totals and without paired tests. To compare times we
-scale them by the single-thread rating of PassMark \citep{PassMark} (3741 for our processor, 1215 for that of BRKGA and
-1649 for that of LCGA). On classes 1 and 4--8, BRKGA runs 200 generations in 42.0 s per instance on average and finds its
-best solution after 6.3 s (Table~8 of \citet{Goncalves2013}); scaled to our machine these are about 13.6 and 2.0 s. The
-scaling underestimates the computing power of BRKGA, which evaluates its population in parallel, whereas our runs use one thread. LCGA needs 3.17 s, about
-1.4 s on our machine. \citet{Mahvash2018} report no time without rotation, and the machine of \citet{Zhu2012SD} is not
-recorded.
+with GVND and the other methods of their Table~8), \citet{Zhu2012SD} (space defragmentation, SD) and \citet{Elhedhli2019} (column generation over layers, LCGA). Their
+results per instance are not published, so the comparison is by totals and without paired tests.
+The methods ran on different processors, so we scale their times to our machine with a rule of three on the single-thread rating of PassMark \citep{PassMark},
+a public score of the speed of one thread of a processor: a time $t$ measured on a processor of rating $R$ is reported as $t\,R/3741$ seconds,
+where 3741 is the rating of our processor (Table~\ref{tab:e-scaled}; the processors, ratings and reported times are in Table~\ref{tab:e-machines} of Appendix~\ref{app:tables}).
+The scaling is approximate. The times of GVND and SD are time limits and not means, and \citet{Mahvash2018} report no time with fixed orientation and do not give the model of their processor, so their time is not scaled.
+BRKGA evaluates its population in parallel with OpenMP, with an almost linear speed-up with the number of cores (Section~2.4 of \citet{Goncalves2013}), on a four-core processor,
+so its reported time is wall-clock time. We give a range for BRKGA: from the scaled wall-clock time to four times that time,
+which is what one core would need if the speed-up were linear (the article does not say how many threads were used).
+On classes 1 and 4--8, BRKGA also finds its best solution after 6.3 s on average (Table~8 of \citet{Goncalves2013}), about 2.0 s on our machine (wall-clock).
+
+\begin{table}[!htbp]
+\centering
+\small\setlength{\tabcolsep}{6pt}
+\caption{Totals of the literature on classes 1 and 4--8 (fixed orientation) and time per instance scaled to our machine by the rule of three on the PassMark single-thread rating ($t\,R/3741$); GVND and SD: time limits, BRKGA and LCGA: mean times.
+Ours: \cfgA{}, mean over three seeds, with the mean time of the runs on our machine. $^\ast$BRKGA evaluates its population in parallel: the range goes from its scaled wall-clock time to four times that time (one core, assuming a linear speed-up on the four cores of its processor).}
+\label{tab:e-scaled}
+\input{tables/v2_scaled}
+\end{table}
 
 \subsection{Quality against time, fixed orientation}
 \label{sec:e-mpv}
 
-\begin{table}[!htbp]
-\centering
-\small\setlength{\tabcolsep}{4pt}
-\caption{Configuration \cfgA{} with budget $T$ and the squeaky wheel loop alone (S, with a time limit of $0.81\,T$), fixed orientation. Total number of bins (mean and standard deviation over three seeds) and mean time per instance.
-A$-$S: difference of the totals; better/worse: instances in which \cfgA{} is better or worse than S (means over the seeds); $p$: Wilcoxon signed-rank test on those means.}
-\label{tab:e-main}
-\resizebox{\textwidth}{!}{\input{tables/v2_curve}}
-\end{table}
 
-Table~\ref{tab:e-main} shows how the result improves with the budget. On classes 1 and 4--8, raising $T$ from 2 to 4 s saves 9.7 bins ($p=10^{-4}$), from 4 to 14 s 7.7 ($p=0.0012$),
-from 14 to 40 s 2.7 ($p=0.045$) and from 40 to 100 s 2.7 more ($p=0.12$), so the curve flattens beyond 40 s (Figure~\ref{fig:e-curve}). The same holds in classes 2 and 3
-(2528.3 bins with 2 s and 2518.3 with 100 s). Compared with the totals of the literature (Table~\ref{tab:e-lit}), \cfgA{} with $T=14$ s (11.2 s on average) obtains 7254.3 bins,
-3.7 fewer than BRKGA, which needs 42.0 s, about 13.6 s scaled to our machine; with $T=40$ s it equals the total of \citet{Mahvash2018} (7251.7 against 7252) and with $T=100$ s it is 3.0 bins below it.
-On classes 2 and 3 the order is different: with $T=100$ s \cfgA{} obtains 2518.3 bins, 0.7 below BRKGA and 4.3 above \citet{Mahvash2018}. On the eight classes it needs $T=100$ s to
-come within 1.3 bins of the total of \citet{Mahvash2018} (9767.3 against 9766), and $T=14$ s is enough to be 2.7 below BRKGA (9774.3 against 9777). Differences of this size are small compared with
+Figure~\ref{fig:e-curve} and Table~\ref{tab:e-main} (Appendix~\ref{app:tables}) show how the result improves with the budget. On classes 1 and 4--8, raising $T$ from 2 to 4 s saves 9.7 bins ($p=10^{-4}$), from 4 to 14 s 7.7 ($p=0.0012$),
+from 14 to 40 s 2.7 ($p=0.045$) and from 40 to 100 s 2.7 more ($p=0.12$), so the curve flattens beyond 40 s. Compared with the totals of the literature (Table~\ref{tab:e-lit}), \cfgA{} with $T=14$ s (11.2 s on average) obtains 7254.3 bins,
+3.7 fewer than BRKGA, which needs between 13.6 and 54.5 s on our machine (Table~\ref{tab:e-scaled}); with $T=40$ s it equals the total of \citet{Mahvash2018} (7251.7 against 7252) and with $T=100$ s it is 3.0 bins below it.
+On classes 2 and 3 the order is different: with $T=100$ s \cfgA{} obtains 2518.3 bins, 0.7 below BRKGA and 4.3 above \citet{Mahvash2018}; on the eight classes it needs $T=100$ s to
+come within 1.3 bins of \citet{Mahvash2018} (9767.3 against 9766). Differences of this size are small compared with
 what machines and the numbers of runs can change, so we read them as a tie.
+
+Table~\ref{tab:e-lit} gives the totals by class, with \cfgA{} run at the scaled wall-clock time of BRKGA (column ``equal time''), with $T=40$ s, whose mean time (31.7 s) is below that of one core of BRKGA, and with $T=100$ s (the cells by size are in Appendix~\ref{app:cells}).
+At equal time \cfgA{} obtains $7254.7\pm 0.6$ bins on classes 1 and 4--8, 3.3 below BRKGA, and it is below BRKGA in 10 of the 24 cells, equal in 9 and above in 5 (against \citet{Mahvash2018}: 2, 14 and 8);
+on classes 2 and 3 it is 3.0 bins above BRKGA (2522.0 against 2519), so on the eight classes it ties BRKGA (9776.7 against 9777; 10, 14 and 8 of 32 cells) and is below GVND in 16 cells and above in 2.
+Within the time of one core of BRKGA, \cfgA{} with $T=40$ s obtains 7251.7 bins on classes 1 and 4--8, 6.3 below BRKGA and level with \citet{Mahvash2018} (7252), and 9770.7 on the eight classes, 6.3 below BRKGA (9777).
+The time to the best solution that \citet{Goncalves2013} report, scaled, is 2.0 s on classes 1 and 4--8; with that budget \cfgA{} obtains 7281.7 bins, 23.7 above BRKGA. This is not a fair comparison, since BRKGA cannot know when it has found its best solution; we use the time of its 200 generations.
 
 \begin{figure}[!htbp]
 \centering
 \begin{tikzpicture}
-\begin{axis}[width=0.92\textwidth,height=7.2cm,xmode=log,xmin=1,xmax=150,ymin=7244,ymax=7280,
+\begin{axis}[width=0.92\textwidth,height=6.2cm,xmode=log,xmin=1,xmax=150,ymin=7244,ymax=7290,ytick={7250,7260,7270,7280,7290},
   xlabel={Mean time per instance (s)},ylabel={Total bins, classes 1 and 4--8},grid=major,
   legend style={font=\footnotesize,at={(0.5,-0.24)},anchor=north,legend columns=2},tick label style={font=\footnotesize}]
 \input{tables/v2_fig_curve}
@@ -94,54 +97,29 @@ what machines and the numbers of runs can change, so we read them as a tie.
 \end{axis}
 \end{tikzpicture}
 \caption{Total bins against mean time per instance on the 240 original instances (mean of three seeds; bars: standard deviation). Circles: \cfgA{} with $T=2$, 4, 14, 40 and 100 s. Triangles: the squeaky wheel loop alone with
-a time limit of $0.81\,T$. Square: BRKGA at the mean time of its 200 generations scaled to our machine (an underestimate, since it evaluates in parallel). The horizontal lines are totals from the literature;
-the time of \citet{Mahvash2018} is not reported.}
+a time limit of $0.81\,T$. Square, diamond, pentagon and star: BRKGA, space defragmentation, GVND and LCGA, with the times scaled to our machine (Table~\ref{tab:e-scaled}). The bar of BRKGA goes from its scaled wall-clock time to four times that time, the time of one core if the speed-up of its parallel implementation were linear.
+The horizontal lines are the totals of \citet{Mahvash2018}, whose time is not reported, and of BRKGA.}
 \label{fig:e-curve}
 \end{figure}
 
 \begin{table}[!htbp]
 \centering
 \small\setlength{\tabcolsep}{4pt}
-\caption{Total bins of \cfgA{} and of the literature, fixed orientation. Ours: mean over three seeds (mean time per instance over both groups of classes). Literature: published totals (\citealp{Goncalves2013}, Table~8,
-for BRKGA and GVND; \citealp{Mahvash2018}; \citealp{Zhu2012SD}; \citealp{Elhedhli2019}), other machines; the total of the eight classes of space defragmentation is the published one. $^\ast$BRKGA evaluates its population in parallel,
-so the scaled time underestimates its computing power.}
+\caption{Total bins per class (sum of the four sizes, ten instances each), with fixed orientation (upper panel) and with rotations (lower panel). Published values: GVND \citep{Parreno2010}, BRKGA \citep{Goncalves2013}, SD \citep{Zhu2012SD} and \citet{Mahvash2018} (Mahvash CG in the lower panel); \cfgA{}: mean over three seeds.
+``Equal time'': $T$ is the scaled wall-clock time that BRKGA needs for its 200 generations in each class and size. The best value of each row and panel is in bold. $^\dagger$Mean time per instance, scaled to our machine (Table~\ref{tab:e-scaled}); mean of the runs for \cfgA{}.
+$^\ast$From the scaled wall-clock time of BRKGA to four times that time (one core, linear speed-up). $^\ddagger$CPU time reported by \citet{Mahvash2018}, from the smallest to the largest size (Intel 2.2 GHz, not scaled).}
 \label{tab:e-lit}
 \resizebox{\textwidth}{!}{\input{tables/v2_lit}}
-\end{table}
-
-To compare at equal time cell by cell, we ran \cfgA{} with $T$ equal to the scaled mean time that BRKGA needs for its 200 generations in each class and size (Table~\ref{tab:e-brkga}; the cells are in Appendix~\ref{app:cells}).
-On classes 1 and 4--8 \cfgA{} obtains $7254.7\pm 0.6$ bins in 11.9 s, 3.3 below BRKGA, and it is below BRKGA in 10 of the 24 cells, equal in 9 and above in 5; it is below the method of \citet{Mahvash2018} in 2 cells, equal in 14 and above in 8.
-On classes 2 and 3 it is 3.0 bins above BRKGA (2522.0 against 2519; 0 cells below, 5 equal, 3 above), so on the eight classes it ties BRKGA (9776.7 against 9777; 10, 14 and 8 cells). Against GVND it is below in 16 of the 32 cells and above in 2.
-The time to the best solution that \citet{Goncalves2013} report, scaled, is 2.0 s on classes 1 and 4--8; with that budget \cfgA{} obtains 7281.7 bins, 23.7 above BRKGA. This is not a fair comparison, since BRKGA cannot know when it has found its best solution; we use the time of its 200 generations.
-
-\begin{table}[!htbp]
-\centering
-\small\setlength{\tabcolsep}{4pt}
-\caption{\cfgA{} with $T$ equal to the scaled mean time of the 200 generations of BRKGA in each class and size (three seeds): total of the sums over the cells (mean and standard deviation over the seeds) and mean time per instance;
-published totals of BRKGA, \citet{Mahvash2018} and GVND (the first two are averages per cell multiplied by ten); and number of cells in which the total of \cfgA{} is below, equal to or above each published total (differences below 0.05 are equal).}
-\label{tab:e-brkga}
-\resizebox{\textwidth}{!}{\input{tables/v2_brkga}}
 \end{table}
 
 \subsection{Quality against time, rotations}
 \label{sec:e-rot}
 
-\begin{table}[!htbp]
-\centering
-\small\setlength{\tabcolsep}{4pt}
-\caption{Total bins with rotations (six orientations): \cfgA{} and the squeaky wheel loop alone, with $T=4$, 14 and 100 s, on the 240 original instances of classes 1 and 4--8 and on the 80 of classes 2 and 3
-(mean and standard deviation over three seeds); the total of the eight classes is the sum of the two columns, and the time is the mean per instance. Mahvash et al.: column generation, with the CPU time reported for each size (8, 77, 276 and 877 s for $n=50$, 100, 150 and 200;
-Intel 2.2 GHz, not scaled).
-$^\dagger$The total of BRKGA with rotations is below the lower bound with rotations of \citet{Mahvash2018} in three cells, so we do not use it.}
-\label{tab:e-rot}
-\resizebox{\textwidth}{!}{\input{tables/v2_rot}}
-\end{table}
 
-With rotations only the generation of blocks changes. On the eight classes (Table~\ref{tab:e-rot}) \cfgA{} obtains 9013.7 bins with $T=4$ s, 9007.0 with $T=14$ s and 8991.7 with $T=100$ s, against 9013 for \citet{Mahvash2018}: it ties them with 3.2 s, is 6.0 bins below with 11.1 s and 21.3
-below (0.24\%) with 77.8 s. The margin is clear in classes 1 and 4--8 (9.3, 12.7 and 21.0 bins below the 6854 of \citet{Mahvash2018}) and absent in classes 2 and 3, where $T=14$ s is 6.7 bins above and $T=100$ s ties (2158.7 against 2159).
-Cell by cell, over the 32 cells \cfgA{} is below the total of \citet{Mahvash2018} in 8, 10 and 15 cells for $T=4$, 14 and 100 s, and above it in 10, 7 and 4. The times of \citet{Mahvash2018} grow from 8 s per instance with 50 boxes to 877 s with 200;
-\cfgA{} with $T=14$ s takes 9.6, 11.0, 11.3 and 12.5 s for the four sizes and with $T=100$ s 68, 77, 78 and 89 s, so with $T=14$ s it is faster at every size from 100 boxes on, and with $T=100$ s it is as fast at 100 boxes and 3.5 to 10 times faster at 150 and 200, although the machines are different.
-The recombination helps less than without rotations (Section~\ref{sec:e-recomb}): at $T=4$ s \cfgA{} is 4.3 bins below the squeaky wheel loop alone ($p=0.03$) and at larger budgets the difference is within the variation.
+With rotations only the generation of blocks changes. On the eight classes (lower panel of Table~\ref{tab:e-lit}) \cfgA{} obtains 9013.7 bins with $T=4$ s, 9007.0 with $T=14$ s and 8991.7 with $T=100$ s, against 9013 for \citet{Mahvash2018}: it ties them with 3.2 s and is 6.0 and 21.3
+bins below (0.24\%) with 11.1 and 77.8 s. The margin is clear in classes 1 and 4--8 (9.3, 12.7 and 21.0 bins below the 6854 of \citet{Mahvash2018}) and absent in classes 2 and 3, where $T=14$ s is 6.7 bins above and $T=100$ s ties (2158.7 against 2159).
+The times of \citet{Mahvash2018} grow from 8 s per instance with 50 boxes to 877 s with 200, whereas \cfgA{} takes 9.6 to 12.5 s with $T=14$ s and 68 to 89 s with $T=100$ s over the same sizes: with $T=14$ s it is faster from 100 boxes on, and with $T=100$ s it is as fast at 100 boxes and 3.5 to 10 times faster at 150 and 200, although the machines are different.
+BRKGA with rotations is not shown, because its total is below the lower bound of \citet{Mahvash2018} in three cells. The recombination helps less than without rotations (Section~\ref{sec:e-recomb}).
 
 \subsection{Contribution of the components}
 \label{sec:e-ablation}
@@ -156,25 +134,7 @@ diff., better/worse and $p$ (Wilcoxon signed-rank test on the means per instance
 \end{table}
 
 Table~\ref{tab:e-ablation} adds the components one at a time with $T=14$ s. Guiding BSG by $v^{1.55}$ instead of the volume saves 189.0 bins in a single construction (better in 147 instances, worse in 8), and the squeaky wheel loop saves 120.7 more
-without worsening any instance. The recombination and the harvest are not distinguishable from zero with this budget: the recombination saves 3.0 bins ($p=0.22$) and the harvest adds 1.3 ($p=0.42$; 7254.7 and 7256.0 bins). The last row repeats configuration \cfgA{} of Table~\ref{tab:e-main}, which has 7254.3 bins there: the difference of 1.7 bins is the variation between runs of the same configuration. The effect of the recombination depends on the
-budget and on the sample (Section~\ref{sec:e-recomb}). The harvest enlarges the pool but also takes search time; we keep it because \cfgA{} was tuned with it.
-
-\begin{table}[!htbp]
-\centering
-\small\setlength{\tabcolsep}{4pt}
-\caption{Configuration \cfgA{} against the previous configuration (the update rule of Section~\ref{sec:m-swo} with $\rho=0.3$, $\sigma=0.05$ and a fraction of 0.1 of the bins; $\kappa=2$, $\tau=0.005$ s, $K=10$, $\theta=0.95$ and the default parameters of BSG),
-with the same budget $T$. Total bins (mean and standard deviation over three seeds); better/worse and $p$: instances and Wilcoxon test as in Table~\ref{tab:e-main}; the last column is the difference of the totals of the squeaky wheel loop before the recombination.}
-\label{tab:e-val}
-\resizebox{\textwidth}{!}{\input{tables/v2_val}}
-\end{table}
-
-\paragraph{Effect of the tuning.}
-Table~\ref{tab:e-val} compares \cfgA{} with the configuration that we used before tuning, with the same budget. \cfgA{} is 12.0 bins lower on the original instances with $T=4$ and 14 s ($p<10^{-3}$; better in 25 and 21 instances, worse in 2),
-11.7 and 6.3 lower on the blind set ($p=10^{-4}$ and 0.006) and 4.7 and 4.0 lower on the large instances ($p=0.12$ and 0.033). The differences are as large before the recombination, so they come from the search and not from the recombination.
-With $T=100$ s and one seed the totals on the original instances are 7250 for \cfgA{} and 7262 for the previous configuration (better in 14 instances, worse in 2; $p=0.0027$).
-The new configuration changes two things at once: the update rule of \citet{Lim2012} instead of ours, and the parameters found by irace. With the default parameters and $\kappa=2$ the two rules are indistinguishable in a separate comparison on the 240 original instances (three seeds, $T$ of about 20 s):
-7253.7 bins with ours and 7254.0 with that of \citet{Lim2012} ($p=0.93$). A second comparison with budgets of about 7 and 100 s, on the original instances, the blind set and the large instances, gives the same picture: the totals of the two rules differ by at most 2.3 bins on the original instances and on the blind set ($p>0.25$), and on the large instances the rule of \citet{Lim2012} is 3.7 and 7.7 bins lower ($p=0.061$ and $0.027$). The rule of \citet{Lim2012} needs no parameters $\rho$ and $\sigma$ nor a fraction of bins, so we adopted it, and most of the improvement of Table~\ref{tab:e-val} should be attributed to the tuned parameters
-(we did not run the tuned parameters with our own rule).
+without worsening any instance. The recombination and the harvest are not distinguishable from zero with this budget: the recombination saves 3.0 bins ($p=0.22$) and the harvest adds 1.3 ($p=0.42$; 7254.7 and 7256.0 bins). The last row repeats configuration \cfgA{} of Table~\ref{tab:e-main}, which has 7254.3 bins there: the difference of 1.7 bins is the variation between runs of the same configuration. The harvest enlarges the pool but also takes search time; we keep it because \cfgA{} was tuned with it.
 
 \subsection{Behaviour of the recombination}
 \label{sec:e-recomb}
@@ -182,71 +142,63 @@ The new configuration changes two things at once: the update rule of \citet{Lim2
 \begin{table}[!htbp]
 \centering
 \small\setlength{\tabcolsep}{4pt}
-\caption{Difference in total bins between \cfgA{} and the squeaky wheel loop alone with the same time (A$-$S), by sample and budget $T$. In brackets: instances in which \cfgA{} is better/worse, and the $p$-value of the Wilcoxon signed-rank test
-on the means per instance (three seeds). The number of instances of each sample is in brackets after its name.}
+\caption{Bins saved by the recombination: difference between the total of \cfgA{} and that of the squeaky wheel loop alone with the same time (A$-$S), for each set of instances and budget $T$; a negative value means that the recombination helps.
+$p$: Wilcoxon signed-rank test on the means per instance (three seeds); in bold, $p<0.05$. The sets are described in Section~\ref{sec:e-setup}.}
 \label{tab:e-sets}
-\resizebox{\textwidth}{!}{\input{tables/v2_sets}}
+\input{tables/v2_sets}
 \end{table}
 
-Table~\ref{tab:e-sets} compares the recombination with the squeaky wheel loop alone with the same time in all the samples. The recombination never gives a large gain, and where it is significant the budget is short: on the original instances of classes 1 and 4--8 it saves 6.7 bins with $T=4$ s ($p=0.0035$)
-and 4.7 with $T=14$ s ($p=0.029$), and with rotations 4.3 bins with $T=4$ s ($p=0.03$). With larger budgets, or in classes 2 and 3, the blind set and the large instances, the differences are of at most 3 bins and the $p$-values are above 0.05, except in the large instances,
-where \cfgA{} is 2.3 bins worse with $T=100$ s ($p=0.047$) because the harvest takes search time and the incumbent of the loop is 2.3 to 3.3 bins worse before the recombination. Hence the squeaky wheel loop with tuned parameters already reaches almost everything that the pool can give with these budgets.
+Table~\ref{tab:e-sets} measures what the recombination adds. Each entry is the total of bins of \cfgA{} minus the total of S, the squeaky wheel loop alone run for the same time (Section~\ref{sec:e-setup}),
+so a negative entry is a gain of the recombination; the $p$-value says whether that difference can be told from zero. The recombination never gives a large gain, and where it is significant the budget is short:
+on classes 1 and 4--8 of the benchmark it saves 6.7 bins with $T=4$ s ($p=0.0035$) and 4.7 with $T=14$ s ($p=0.029$), and with rotations 4.3 bins with $T=4$ s ($p=0.03$).
+On the eight classes it saves 6.0 and 6.7 bins with $T=4$ and 14 s ($p=0.0098$ and $0.0052$), and with rotations 6.3 bins with $T=4$ s ($p=0.021$).
+With larger budgets, or in classes 2 and 3, the blind set and the large instances, the differences are of at most 3 bins and the $p$-values are above 0.05, except in the large instances,
+where \cfgA{} is 2.3 bins worse with $T=100$ s ($p=0.047$) because the harvest takes search time and the incumbent of the loop is 2.3 to 3.3 bins worse before the recombination. Hence the squeaky wheel loop already reaches almost everything that the pool can give with these budgets.
 
-\begin{table}[!htbp]
-\centering
-\small\setlength{\tabcolsep}{4pt}
-\caption{How the recombination ends in the runs of \cfgA{} (three seeds). Proved at once: the first LP of the pool proves that the incumbent is the best combination of the pool (or there is nothing to recombine); proved by MILP: the proof needs a MILP;
-unproved: the MILP reaches its time limit without a proof; MILP improves: the MILP finds a solution with fewer bins.}
-\label{tab:e-outcome}
-\resizebox{\textwidth}{!}{\input{tables/v2_outcome}}
-\end{table}
 
-The recombination is cheap and usually conclusive (Table~\ref{tab:e-outcome}): with fixed orientation the first LP of the pool proves in 80 to 87\% of the runs that the pool holds no better solution, so no integer program is solved, and only 10 to 17\% of the runs end without a proof.
+The recombination is cheap and usually conclusive (Table~\ref{tab:e-outcome} in Appendix~\ref{app:tables}): with fixed orientation the first LP of the pool proves in 80 to 87\% of the runs that the pool holds no better solution, so no integer program is solved, and only 10 to 17\% of the runs end without a proof.
 With rotations the figures are similar (70 to 91\% proved at once, 9 to 28\% unproved). The MILP improves the incumbent in 0.3 to 2.9\% of the runs with fixed orientation and in 0.6 to 4.6\% with rotations; it never worsens it. The large instances are different: the LP proves the incumbent in only 15 to 18\% of the runs and 80 to 82\% end without a proof,
 since these instances need 170 bins on average. This agrees with the lack of gain there.
 
 \subsection{Vertical support: industrial instances}
 \label{sec:e-ind}
 
-\begin{table}[!htbp]
-\centering
-\small\setlength{\tabcolsep}{4pt}
-\caption{Industrial instances, $n\ge 500$: mean number of bins per cell (five instances), ours as the mean of three seeds (configuration \cfgB{}, $T=30$ s, support 70\%) and LCGA \citep{Elhedhli2019}.}
-\label{tab:e-ind}
-\input{tables/v2_ind}
-\end{table}
 
-\begin{table}[!htbp]
-\centering
-\small\setlength{\tabcolsep}{3pt}
-\caption{Support requirement with configuration \cfgB{} ($T=30$ s, 160 industrial instances, three seeds). Bins: total over the 160 instances (mean and standard deviation over the seeds) and over the 80 with $n\ge 500$; diff. and $p$: difference of the 160-instance total with respect to the requirement of 70\%
-and Wilcoxon signed-rank test on the means per instance; mean support and boxes with at least 70\% support: measured on the solutions of the first seed (support of a box: fraction of its base that rests on other boxes or on the floor); time: mean per instance. The row of 70\% is a separate run of \cfgB{}, so it differs by 0.3 bins from the totals of Table~\ref{tab:e-ind}.}
-\label{tab:e-support}
-\resizebox{\textwidth}{!}{\input{tables/v2_support}}
-\end{table}
 
-With 70\% support on every box the covering model cannot be used, but the partitioning model can. Configuration \cfgB{} (Table~\ref{tab:params}) has $\kappa=1$ and $\tau=2$ s per bin, the values that irace returned as the best on resampled industrial instances; the search found no
-configuration better than the one we had set by hand (the tuning of \cfgB{} is described in Section~\ref{sec:m-params}). For $n\ge 500$ it obtains 722.7 bins over the 16 cells against 768.0 for LCGA (5.9\% fewer; below in 11 cells, equal in 5, above in none),
+With 70\% support on every box the covering model cannot be used, but the partitioning model can. Configuration \cfgB{} (Table~\ref{tab:params}) has $\kappa=1$ and $\tau=2$ s per bin (its tuning is described in Section~\ref{sec:m-params}). For $n\ge 500$ it obtains 722.7 bins over the 16 cells against 768.0 for LCGA (5.9\% fewer; below in 11 cells, equal in 5, above in none),
 in 25.8 s per instance against 608 s, about ten times faster after scaling by processor (Table~\ref{tab:e-ind}). On the 80 smaller instances it obtains 110.0 bins against 115.0 (4.3\% fewer; below in 2 cells, equal in 14), in 3.8 s against 19.9 s, and over the 32 cells our total is 5.7\% below (832.7 against 883.0).
 Three caveats apply: we could not verify that the instances are those of the article; LCGA does not impose the support on every box (83\% of its boxes have 70\% support for $n\ge 500$), so our requirement is the stricter one; and
 it allows a tolerance of 5 mm in the heights, whereas we require exact contact.
 
+\begin{table}[!htbp]
+\centering
+\small\setlength{\tabcolsep}{4pt}
+\caption{Industrial instances: mean number of bins per cell (five instances) for each class and number of boxes $n$, and sums over the instances; ours is configuration \cfgB{} (mean of three seeds) and LCGA is \citet{Elhedhli2019}. The four classes are those of the instance generator of \citet{Elhedhli2019}, which differ in the distribution of the volumes of the boxes.
+The lower value of each pair of cells is in bold. $^\dagger$Mean time per instance, with the time of LCGA scaled to our machine (Table~\ref{tab:e-scaled}; 608 s as reported).}
+\label{tab:e-ind}
+\input{tables/v2_ind}
+\end{table}
+
 The partitioning recombination did not improve any of the 480 runs of \cfgB{}: in 285 of them the incumbent already met the lower bound, and in the other 195 the first LP proved that the pool held nothing better, so the result comes from the search with the time per bin that irace chose.
-This is consistent with the additional experiments in Appendix~\ref{app:tables} (Tables~\ref{tab:e-indkappa} and~\ref{tab:e-indsw}), in which the time per bin matters more than the number of constructions of the squeaky wheel loop.
 
 Table~\ref{tab:e-support} shows the cost of the support requirement. Requiring 70\% support on every box costs 7.3 bins (0.9\%) with respect to no requirement ($p=0.002$), and without any requirement only 73.7\% of the boxes have 70\% support (mean support 78.5\%),
 so the requirement must be imposed. Lowering it to 50\% saves 3.0 bins (not significant). Raising it is costly: 85\% adds 76.7 bins (9.2\%) and full support adds 702.3 (84\%), for a mean support of 94.5\% and 100\% instead of 90.0\%. With a requirement of 85\% \cfgB{} is below LCGA in none of the 16 cells with $n\ge 500$
 (equal in 9, above in 7), and with full support it is above in all 16.
 
-\subsection{Discussion and limits of the evidence}
+\begin{table}[!htbp]
+\centering
+\small\setlength{\tabcolsep}{4pt}
+\caption{Cost of the support requirement with configuration \cfgB{} ($T=30$ s, 160 industrial instances, three seeds). Bins: total over the 160 instances (mean and standard deviation over the seeds); change with respect to the requirement of 70\%, in bins and in percentage.
+Mean support and boxes with at least 70\% support (``Boxes $\ge 70\%$''; support of a box: fraction of its base that rests on other boxes or on the floor) are measured on the solutions of the first seed; time: mean per instance. The row of 70\% is a separate run of \cfgB{}, so it differs by 0.3 bins from the totals of Table~\ref{tab:e-ind}.}
+\label{tab:e-support}
+\resizebox{\textwidth}{!}{\input{tables/v2_support}}
+\end{table}
+
+\subsection{Limits of the evidence}
 \label{sec:e-discussion}
 \label{sec:e-scale}
 
-The evidence supports three conclusions. First, a single container loader guided by profits per box type that a squeaky wheel loop learns makes the sequential construction competitive: guiding BSG by $v^{\kappa}$ saves 189 bins in a construction and the loop 121 more,
-and these two components together with tuned parameters explain almost all of the result. Second, the recombination gives a gain only with short budgets on the original instances (6.7 bins with $T=4$ s), and in the other samples it is neutral or, in the large instances, slightly harmful; with tuned parameters the loop alone reaches most of what the pool contains.
-Third, the method is at the level of the best published totals with fixed orientation (a tie with BRKGA at equal time, 0.3 bins below on the eight classes, and with $T=100$ s level with \citet{Mahvash2018}), below them with rotations (21.3 bins below \citet{Mahvash2018} on the eight classes with $T=100$ s), and with vertical support on every box it uses 5.7\% fewer bins than LCGA,
-although these comparisons rely on totals from other machines and an unknown number of runs.
-
-The method has three limits. The recombination does not scale with our budgets: on the large instances with 500 and 1000 boxes the MILP ends without a proof in 80 to 82\% of the runs and the total is not better than that of the loop alone. With vertical support
+The comparisons with the literature rely on totals from other machines and on an unknown number of runs, so we read differences of a few bins as ties.
+The method has three further limits. The recombination does not scale with our budgets: on the large instances with 500 and 1000 boxes the MILP ends without a proof in 80 to 82\% of the runs and the total is not better than that of the loop alone. With vertical support
 the partitioning model is applicable but did not improve any solution, so the industrial results come from the construction and the time spent in each bin. Finally, the parameters of \cfgA{} and \cfgB{} were tuned with irace on instances that are not reported, but \cfgB{} was tuned on boxes that are resampled from those of the benchmark we compare with, and the structure of the method was developed on the original instances;
 the effects that matter for the conclusions were also measured on classes 2 and 3 and on the blind set, which took no part in any decision.

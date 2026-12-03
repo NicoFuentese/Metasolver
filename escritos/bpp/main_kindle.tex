@@ -71,7 +71,7 @@ search explores and discards, form a pool of patterns. A set covering model reco
 partitioning model when the boxes need vertical support. The method has a single time budget, and its other
 parameters are tuned once for each type of benchmark. On the benchmark of Martello, Pisinger and Vigo, it obtains totals at the level of
 the best published ones with fixed orientation and, with rotations, fewer bins than the best published method, a
-column generation (8991.7 against 9013 on the eight classes). The squeaky wheel loop with tuned parameters explains
+column generation (8991.7 against 9013 on the eight classes). The squeaky wheel loop explains
 most of the result; the recombination saves bins with short budgets and is otherwise neutral, and its LP
 relaxation proves in most runs that the pool holds nothing better. On industrial instances in which at least 70\% of
 the base of every box must be supported, the method uses 5.9\% fewer bins than a column
@@ -95,12 +95,11 @@ beam search; vertical support.
 \input{experiments_bpp}
 \input{conclusions}
 \input{availability}
+\clearpage
 \appendix
 \input{appendix_bpp}
-\FloatBarrier
+\clearpage
 \input{appendix_tables}
-\FloatBarrier
-\input{appendix_extra}
 \FloatBarrier
 \bibliographystyle{plainnat}
 \bibliography{references}

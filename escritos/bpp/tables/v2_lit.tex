@@ -1,17 +1,39 @@
 % Generado por tools/analysis/make_tables_v2.py; no editar a mano.
-\begin{tabular}{@{}lrrrl@{}}
+\begin{tabular}{@{}lrrrrrrr@{}}
 \toprule
-Method & Classes 1, 4--8 & Classes 2, 3 & Eight classes & Time per instance\\
+ & \multicolumn{4}{c}{Published} & \multicolumn{3}{c}{A (ours)}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-8}
+Class & GVND & SD & BRKGA & Mahvash & equal time & $T=40$ s & $T=100$ s\\
 \midrule
-A, $T=4$ s (ours) & $7262.0\pm 1.7$ & $2525.3\pm 0.6$ & 9787.3 & 3.2 s\\
-A, $T=14$ s (ours) & $7254.3\pm 2.1$ & $2520.0\pm 0.0$ & 9774.3 & 11.2 s\\
-A, $T=40$ s (ours) & $7251.7\pm 1.5$ & $2519.0\pm 0.0$ & 9770.7 & 31.7 s\\
-A, $T=100$ s (ours) & $7249.0\pm 1.0$ & $2518.3\pm 1.2$ & 9767.3 & 78.9 s\\
+\multicolumn{8}{@{}l}{\textit{Fixed orientation}}\\
+1 & 1273 & 1274 & 1272 & 1270 & 1269.3 & \textbf{1269} & \textbf{1269}\\
+2 & 1258 & 1257 & 1254 & \textbf{1250} & 1255.7 & 1253.3 & 1253\\
+3 & 1269 & 1269 & 1265 & \textbf{1264} & 1266.3 & 1265.7 & 1265.3\\
+4 & \textbf{2940} & \textbf{2940} & \textbf{2940} & \textbf{2940} & 2941 & \textbf{2940} & \textbf{2940}\\
+5 & 705 & 703 & 704 & 702 & 702.7 & 702.3 & \textbf{701.7}\\
+6 & 954 & 955 & \textbf{949} & 951 & 951.7 & 950.3 & 949.3\\
+7 & 594 & 584 & 583 & 583 & 582.7 & 583 & \textbf{582}\\
+8 & 820 & 813 & 810 & \textbf{806} & 807.3 & 807 & 807\\
+\addlinespace[2pt]
+Classes 1, 4--8 & 7286 & 7269 & 7258 & 7252 & 7254.7 & 7251.7 & \textbf{7249}\\
+Classes 2, 3 & 2527 & 2526 & 2519 & \textbf{2514} & 2522 & 2519 & 2518.3\\
+Eight classes & 9813 & 9795 & 9777 & \textbf{9766} & 9776.7 & 9770.7 & 9767.3\\
+Time per instance (s)$^\dagger$ & 13.0 & 9.7 & 13.6--54.5$^\ast$ & --- & 11.3 & 31.7 & 78.9\\
 \midrule
-Mahvash et al. & 7252 & 2514 & 9766 & not reported\\
-BRKGA & 7258 & 2519 & 9777 & 42.0 s (13.6 s scaled)$^\ast$\\
-GVND & 7286 & 2527 & 9813 & 150 s\\
-Space defragmentation & 7269 & 2526 & 9795 & 30 s\\
-LCGA & 7284 & --- & --- & 3.17 s (1.4 s scaled)\\
+\multicolumn{8}{@{}l}{\textit{Rotations (six orientations)}}\\
+ & & & & Mahvash CG & $T=4$ s & $T=14$ s & $T=100$ s\\
+1 &  &  &  & 1087 & 1092 & 1090 & \textbf{1086.7}\\
+2 &  &  &  & \textbf{1075} & 1082 & 1080 & 1077.7\\
+3 &  &  &  & 1084 & 1087 & 1085.7 & \textbf{1081}\\
+4 &  &  &  & \textbf{2920} & \textbf{2920} & \textbf{2920} & \textbf{2920}\\
+5 &  &  &  & \textbf{651} & 652 & 651.7 & \textbf{651}\\
+6 &  &  &  & 898 & 898 & 898 & \textbf{897.3}\\
+7 &  &  &  & 540 & 528.3 & 528 & \textbf{526.7}\\
+8 &  &  &  & 758 & 754.3 & 753.7 & \textbf{751.3}\\
+\addlinespace[2pt]
+Classes 1, 4--8 &  &  &  & 6854 & 6844.7 & 6841.3 & \textbf{6833}\\
+Classes 2, 3 &  &  &  & 2159 & 2169 & 2165.7 & \textbf{2158.7}\\
+Eight classes &  &  &  & 9013 & 9013.7 & 9007 & \textbf{8991.7}\\
+Time per instance (s)$^\ddagger$ & & & & 8--877 & 3.2 & 11.1 & 77.8\\
 \bottomrule
 \end{tabular}

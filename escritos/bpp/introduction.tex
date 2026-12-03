@@ -49,39 +49,18 @@ incumbent is the best combination in the pool, so that no integer program is sol
   update rule of the loop has no parameters, the method has a single time budget, and its other parameters are tuned
   once with irace for each type of benchmark.
 \item \emph{Competitive results at low cost.} On the benchmark of \citet{Martello2000} the method obtains totals at
-  the level of the best published ones with fixed orientation (a tie with BRKGA at equal scaled time, and 7249.0
-  bins against 7252 for \citet{Mahvash2018} with 100~s per instance), and the lowest published totals with
-  rotations (8991.7 against 9013 bins on the eight classes). On industrial instances in which every box must
-  have 70\% of its base supported, the method uses 5.9\% fewer bins than a column generation over layers
+  the level of the best published ones with fixed orientation: it ties BRKGA \citep{Goncalves2013} at its scaled wall-clock time, is 6.3 bins below it within the time of one of its cores,
+  and obtains 7249.0 bins against 7252 for \citet{Mahvash2018} with 100~s per instance. With rotations it obtains the lowest published totals (8991.7 against 9013 bins on the eight classes).
+  On industrial instances in which every box must have 70\% of its base supported, it uses 5.9\% fewer bins than a column generation over layers
   \citep{Elhedhli2019} for $n\ge 500$, about ten times faster after scaling by processor speed
   (Section~\ref{sec:experiments-bpp}).
-\item \emph{A controlled analysis of what matters.} With matched-time controls and samples that took no part in the
+\item \emph{A controlled analysis of what matters.} With matched-time controls and instances that took no part in the
   design, we show that guiding BSG by profits and learning them with the squeaky wheel loop explains almost all of
-  the result; that the tuning of the parameters with irace lowers the totals by about 12 bins on the original instances with
-  respect to the values that we used before; that the recombination saves bins with short budgets on the original
-  instances (6.7 with 4~s per instance, 4.7 with 14~s, and 4.3 with rotations and 4~s) but is neutral or slightly harmful in the other samples; that
-  the LP of the pool proves, in most runs, that the pool and not the recombination limits the result, which points
+  the result (from 7567 bins with a plain construction to 7378 with profits and 7258 with the loop, on classes 1 and 4--8); that the recombination saves bins with short budgets but is neutral or slightly harmful in the other cases;
+  that the LP of the pool proves, in most runs, that the pool and not the recombination limits the result, which points
   to the generation of better patterns as the way to improve; and that with vertical support the partitioning
   recombination is applicable but brings no gain (Sections~\ref{sec:e-ablation}--\ref{sec:e-ind}).
 \end{itemize}
 
-\paragraph{Summary of the results.}
-Guiding BSG by profits $v^{\kappa}$ with $\kappa=1.55$ instead of $\kappa=1$ saves 189 bins (2.5\%) in a single
-construction on classes 1 and 4--8 of the benchmark, and the squeaky wheel loop saves 121 more. Without rotations,
-a budget of 14~s per instance gives 7254.3 bins on those classes, below the 7258 of BRKGA \citep{Goncalves2013},
-and a budget of 100~s gives 7249.0, against 7252 for the column generation of \citet{Mahvash2018}; on the eight
-classes the totals are 9774.3 and 9767.3 (BRKGA: 9777; \citealp{Mahvash2018}: 9766), and at the scaled time of
-BRKGA the method ties it. With rotations, a budget of 100~s gives 8991.7 bins on the eight classes, against 9013
-for \citet{Mahvash2018}, in less time than that method needs for instances with 150 or more boxes. The
-recombination saves 6.7 and 4.7 bins over the squeaky wheel loop run for the same time with budgets of 4 and 14~s on
-the original instances (4.3 bins with rotations and 4~s), and in the other samples the difference is at most 3 bins. With fixed orientation the first
-LP of the pool proves in 80 to 87\% of the runs that the pool holds no better solution, so no integer program is
-solved. On industrial instances with 70\% support on every box, the method uses 5.9\% fewer bins than the column
-generation over layers of \citet{Elhedhli2019} when $n\ge 500$ (5.7\% over all sizes), about ten times faster after
-scaling by processor speed; there the partitioning recombination is applicable but did not improve any
-solution. The industrial configuration was chosen on boxes resampled from that benchmark.
-
-\paragraph{Outline.}
-Section~\ref{sec:related} reviews the related work and Section~\ref{sec:problem} defines the problem.
-Section~\ref{sec:method} describes the method and Section~\ref{sec:experiments-bpp} the experiments.
-Section~\ref{sec:conclusions} concludes.
+The rest of the paper is organised as follows. Section~\ref{sec:related} reviews the related work and Section~\ref{sec:problem} defines the problem.
+Section~\ref{sec:method} describes the method, Section~\ref{sec:experiments-bpp} the experiments and Section~\ref{sec:conclusions} concludes.

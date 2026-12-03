@@ -2,9 +2,34 @@
 \section{Additional tables}
 \label{app:tables}
 
-This appendix collects tables that support statements of Section~\ref{sec:experiments-bpp} but are not needed to follow it: the options of each configuration (Table~\ref{tab:e-commands}) and additional results on the industrial instances (Tables~\ref{tab:e-indkappa} and~\ref{tab:e-indsw}). The results by class and size are in Appendix~\ref{app:cells}.
+This appendix collects tables that support Section~\ref{sec:experiments-bpp}: the totals of \cfgA{} and of the squeaky wheel loop alone with fixed orientation (Table~\ref{tab:e-main}) and with rotations (Table~\ref{tab:e-rot}), the processors of the methods of the literature (Table~\ref{tab:e-machines}), the options of each configuration (Table~\ref{tab:e-commands}) and how the recombination ends (Table~\ref{tab:e-outcome}). The results by class and size are in Appendix~\ref{app:cells}.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
+\centering
+\small\setlength{\tabcolsep}{4pt}
+\caption{Configuration \cfgA{} with budget $T$ and the squeaky wheel loop alone (S, time limit $0.81\,T$), fixed orientation: total bins (mean and standard deviation over three seeds) and mean time per instance; A$-$S, instances in which \cfgA{} is better/worse (means over the seeds) and Wilcoxon signed-rank $p$.}
+\label{tab:e-main}
+\resizebox{\textwidth}{!}{\input{tables/v2_curve}}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\small\setlength{\tabcolsep}{4pt}
+\caption{Processors of the methods of the literature, PassMark single-thread rating $R$, times reported with fixed orientation (classes 1 and 4--8) and times scaled to our machine ($t\,R/3741$). $^\ast$BRKGA evaluates its population in parallel (OpenMP, four cores): its reported time is wall-clock, and the range goes from the scaled time to four times that time (one core, linear speed-up).}
+\label{tab:e-machines}
+\resizebox{\textwidth}{!}{\input{tables/v2_machines}}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\small\setlength{\tabcolsep}{4pt}
+\caption{Total bins with rotations of \cfgA{} and of the squeaky wheel loop alone, with $T=4$, 14 and 100 s, on classes 1 and 4--8 (240 instances) and 2 and 3 (80) (mean and standard deviation over three seeds); eight classes: sum of both; time: mean per instance. Mahvash et al.\ (CG): CPU time reported for each size (Intel 2.2 GHz, not scaled). $^\dagger$The total of BRKGA with rotations is below the lower bound of \citet{Mahvash2018} in three cells, so we do not use it.}
+\label{tab:e-rot}
+\resizebox{\textwidth}{!}{\input{tables/v2_rot}}
+\end{table}
+
+
+\begin{table}[!htbp]
 \centering
 \small
 \caption{Options of \texttt{BSG\_BPP} for each configuration. \texttt{VCS} stands for \texttt{--alpha 0.2884 --beta 3.4185 --gamma 0.8542 -p 0.0115}. The control (squeaky wheel loop alone) uses the options of \cfgA{} without \texttt{--harvest}, with \texttt{-T} equal to $0.81\,T$ in place of \texttt{--budget}. Runs with rotations add \texttt{--rot}.}
@@ -20,21 +45,13 @@ Support criteria & \cfgB{} with \texttt{--support none}, \texttt{--min\_overlap 
 \end{tabular}
 \end{table}
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 \centering
 \small\setlength{\tabcolsep}{4pt}
-\caption{Time per bin $\tau$ and profit exponent $\kappa$ on the industrial instances ($n\ge 500$, 80 instances, construction alone, support 70\%, default parameters of BSG): total bins (mean and standard deviation over three seeds) and mean time per instance. The lower bound sums to 651.}
-\label{tab:e-indkappa}
-\input{tables/tab_indkappa}
-\end{table}
-
-\begin{table}[htbp]
-\centering
-\small\setlength{\tabcolsep}{4pt}
-\caption{Industrial instances with 70\% support on every box and default parameters of BSG: total bins over 80 instances ($n\ge 500$ and $n<500$), mean and standard deviation over three seeds (four runs in parallel); time per instance in brackets.
-$T$: time limit of the squeaky wheel loop; $\tau$: time per bin; ``recomb.'': harvest ($K=10$) and partitioning recombination ($T_{\mathrm{milp}}=20$ s, 30 s with $T=60$ s). LCGA: sum over the cells of five times the mean of the cell \citep{Elhedhli2019}.}
-\label{tab:e-indsw}
-\input{tables/tab_indsw}
+\caption{How the recombination ends in the runs of \cfgA{} (three seeds). Proved at once: the first LP of the pool proves that the incumbent is the best combination of the pool (or there is nothing to recombine); proved by MILP: the proof needs a MILP;
+unproved: the MILP reaches its time limit without a proof; MILP improves: the MILP finds a solution with fewer bins.}
+\label{tab:e-outcome}
+\resizebox{\textwidth}{!}{\input{tables/v2_outcome}}
 \end{table}
 
 \FloatBarrier

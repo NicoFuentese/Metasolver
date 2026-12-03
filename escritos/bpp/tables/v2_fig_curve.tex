@@ -3,5 +3,11 @@
 \addlegendentry{A}
 \addplot[only marks,mark=triangle*,mark size=2.6pt,error bars/.cd,y dir=both,y explicit] coordinates {(1.56,7275.3) +- (0,2.3) (3.07,7268.7) +- (0,2.5) (10.59,7259.0) +- (0,1.7) (30.17,7253.0) +- (0,1.0) (75.32,7250.3) +- (0,2.1)};
 \addlegendentry{squeaky wheel alone}
-\addplot[only marks,mark=square*,mark size=2.2pt] coordinates {(13.6,7258)};
-\addlegendentry{BRKGA, scaled time}
+\addplot[only marks,mark=square*,mark size=2.2pt,error bars/.cd,x dir=plus,x explicit] coordinates {(13.6,7258) +- (40.9,0)};
+\addlegendentry{BRKGA}
+\addplot[only marks,mark=diamond*,mark size=2.8pt] coordinates {(9.7,7269)};
+\addlegendentry{space defragmentation}
+\addplot[only marks,mark=pentagon*,mark size=2.6pt] coordinates {(13.0,7286)};
+\addlegendentry{GVND}
+\addplot[only marks,mark=star,mark size=3pt] coordinates {(1.4,7284)};
+\addlegendentry{LCGA}
