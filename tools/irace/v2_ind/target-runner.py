@@ -14,7 +14,8 @@ import tempfile
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
 EXE = os.environ.get("BPP_EXE", os.path.join(REPO, "build", "BSG_BPP.exe" if os.name == "nt" else "BSG_BPP"))
-FIXED = ["--budget", "30", "--swo_lim", "--support", "area", "--partition"]
+FIXED = ["--budget", "30", "--swo_lim", "--support", "area", "--partition",
+         "--alpha", "0.2884", "--beta", "3.4185", "--gamma", "0.8542", "-p", "0.0115"]  # VCS elegido por el escenario A
 VALIDATE = ["--support", "0.7"]
 
 
