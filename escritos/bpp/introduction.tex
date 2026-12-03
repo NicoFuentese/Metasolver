@@ -57,9 +57,9 @@ incumbent is the best combination in the pool, so that no integer program is sol
   (Section~\ref{sec:experiments-bpp}).
 \item \emph{A controlled analysis of what matters.} With matched-time controls and samples that took no part in the
   design, we show that guiding BSG by profits and learning them with the squeaky wheel loop explains almost all of
-  the result; that the tuning of the parameters with irace lowers the totals by about 12 bins on the benchmark with
+  the result; that the tuning of the parameters with irace lowers the totals by about 12 bins on the original instances with
   respect to the values that we used before; that the recombination saves bins with short budgets on the original
-  instances (6.7 with 4~s per instance, 4.7 with 14~s) but is neutral or slightly harmful in the other samples; that
+  instances (6.7 with 4~s per instance, 4.7 with 14~s, and 4.3 with rotations and 4~s) but is neutral or slightly harmful in the other samples; that
   the LP of the pool proves, in most runs, that the pool and not the recombination limits the result, which points
   to the generation of better patterns as the way to improve; and that with vertical support the partitioning
   recombination is applicable but brings no gain (Sections~\ref{sec:e-ablation}--\ref{sec:e-ind}).
@@ -74,7 +74,7 @@ classes the totals are 9774.3 and 9767.3 (BRKGA: 9777; \citealp{Mahvash2018}: 97
 BRKGA the method ties it. With rotations, a budget of 100~s gives 8991.7 bins on the eight classes, against 9013
 for \citet{Mahvash2018}, in less time than that method needs for instances with 150 or more boxes. The
 recombination saves 6.7 and 4.7 bins over the squeaky wheel loop run for the same time with budgets of 4 and 14~s on
-the original instances, and in the other samples the difference is at most 3 bins. With fixed orientation the first
+the original instances (4.3 bins with rotations and 4~s), and in the other samples the difference is at most 3 bins. With fixed orientation the first
 LP of the pool proves in 80 to 87\% of the runs that the pool holds no better solution, so no integer program is
 solved. On industrial instances with 70\% support on every box, the method uses 5.9\% fewer bins than the column
 generation over layers of \citet{Elhedhli2019} when $n\ge 500$ (5.7\% over all sizes), about ten times faster after
