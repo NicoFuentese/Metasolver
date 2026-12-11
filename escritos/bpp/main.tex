@@ -47,18 +47,16 @@ Nicol\'as Fuentes\\[2pt]
 \begin{abstract}
 We present a simple method for the three-dimensional bin packing problem. A
 beam search for the single container loading problem loads the bins one at a time, guided by profits per box
-type that a squeaky wheel loop learns from one construction to the next; vertical support, when it is required,
-is enforced inside the beam search. The bins built during the search, together with complete loads that the beam
-search explores and discards, form a pool of patterns. A set covering model recombines them, or a set
-partitioning model when the boxes need vertical support. The method has a single time budget, and its other
-parameters are tuned once for each type of benchmark. On the benchmark of Martello, Pisinger and Vigo, it obtains totals at the level of
-the best published ones with fixed orientation and, with rotations, fewer bins than the best published method, a
-column generation (8991.7 against 9013 on the eight classes). The squeaky wheel loop explains
-most of the result; the recombination saves bins with short budgets and is otherwise neutral, and its LP
-relaxation proves in most runs that the pool holds nothing better. On industrial instances in which at least 70\% of
+type that a squeaky wheel loop learns from one construction to the next; when the boxes need vertical support,
+it is enforced inside the beam search. The bins built during the search, together with complete loads that the beam
+search explores and discards, form a pool of patterns, which a set covering model recombines (a set
+partitioning model, when vertical support is required). The method has a single time budget. On the benchmark of Martello, Pisinger and Vigo with fixed orientation, it obtains
+7254.3 bins on classes 1 and 4--8 with 14~s per instance and 7249.0 with 100~s, against 7258 for a biased random key genetic algorithm and
+7252 for a column generation method; with rotations it obtains 8991.7 bins on the eight classes, against 9013 for the column generation.
+Profits and the squeaky wheel loop explain most of the result; the recombination saves bins only with short budgets. On industrial instances in which at least 70\% of
 the base of every box must be supported, the method uses 5.9\% fewer bins than a column
 generation over layers when the instances have 500 boxes or more, in about a tenth of the time after scaling by
-processor speed; there the recombination is applicable but did not improve any solution.
+processor speed; there the recombination did not improve any solution.
 \end{abstract}
 
 \noindent\textbf{Keywords:} three-dimensional bin packing; set covering; squeaky wheel optimisation;

@@ -19,10 +19,10 @@ In practical loading every box above the floor must rest on the boxes below it. 
 that \citet{Elhedhli2019} take from their industrial partner: at least 70\% of the area of the base of
 every box that is not on the floor must rest directly on the top faces of other boxes. In their method the
 criterion shapes the construction of layers (with a tolerance of 5~mm in the heights), but their main results do not enforce it as a
-constraint on every item: the percentage of items with at least 70\% of support is reported for each
+constraint on every item. The percentage of items with at least 70\% of support is reported for each
 instance and averages 78\% (83\% for $n\ge 500$), and only two instances are
-solved with the criterion enforced. We require exact contact, with no tolerance in the
-heights, and impose the criterion on every box.
+solved with the criterion enforced. We require exact contact between the base of a box and the top faces below it, with no tolerance in the
+heights, and impose the criterion on every box that is not on the floor.
 
 \paragraph{Box types.}
 Many instances contain identical boxes. We group the boxes into $m$ types; type $t$ has dimensions
@@ -35,14 +35,15 @@ $\lceil \sum_t d_t v_t/(LWH)\rceil$ and the bounds $L_1$ and $L_2$ of \citet{Mar
 rotations, the continuous bound. The lower bound, denoted $\mathrm{LB}$, is used only to stop the search
 early and to report the gap of the solutions.
 Our implementation of $L_2$ admits in the volume term a slightly larger set of boxes than
-\citet{Martello2000}, and the bound remains valid. Take a stacking dimension $c$ and the other two dimensions
-$a,b$ of the bin, with sizes $D_a,D_b,D_c$, and let $s_a,s_b,s_c$ denote the sizes of a box in these dimensions
+\citet{Martello2000}, and the bound remains valid. Let $c$ be a stacking dimension and $a,b$ the other two dimensions
+of the bin, with sizes $D_a,D_b,D_c$, and let $s_a,s_b,s_c$ denote the sizes of a box in these dimensions
 and $v$ its volume. For integers $1\le \pi_a\le D_a/2$ and $1\le \pi_b\le D_b/2$, let $\mathcal{V}$ be the set of
 boxes with $s_a>D_a-\pi_a$ and $s_b>D_b-\pi_b$, and $\mathcal{W}$ the set of the other boxes with either $s_a>D_a/2$
 and $s_b>D_b/2$, or $s_a\ge \pi_a$ and $s_b\ge \pi_b$ (\citet{Martello2000} require in the second case also
 $s_a\le D_a/2$ and $s_b\le D_b/2$). The projection on the plane $(a,b)$ of a box of $\mathcal{V}$ intersects that of
 any box of $\mathcal{V}\cup \mathcal{W}$, because their sizes add up to more than $D_a$ and to more than $D_b$. Inside
-a bin, these boxes therefore occupy disjoint intervals of the dimension $c$, and in a packing with $\zeta$ bins
+a bin, each box of $\mathcal{V}$ therefore occupies an interval of the dimension $c$ that is disjoint from those of the other boxes of
+$\mathcal{V}\cup \mathcal{W}$, and in a packing with $\zeta$ bins
 $\sum_{\mathcal{W}}v \le (\zeta D_c-\sum_{\mathcal{V}}s_c)\,D_aD_b$, which gives the bound.
 
 \paragraph{Instances.}

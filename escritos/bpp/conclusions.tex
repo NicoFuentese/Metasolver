@@ -5,10 +5,10 @@
 We showed that a beam search for the single container loading problem becomes a strong basis for the
 three-dimensional bin packing problem when it is guided by profits per box type that a squeaky wheel loop
 learns. Guiding BSG by $v^{\kappa}$ instead of the volume saves 2.5\% of the bins in a single construction, and the loop
-saves a further 121 bins on classes 1 and 4--8 of the benchmark of \citet{Martello2000}. On this basis we presented a method that generates bin patterns with
-the single container loader inside a squeaky wheel loop with the update rule of \citet{Lim2012}, which has no parameters, and enlarges the pool with
+saves a further 121 bins on classes 1 and 4--8 of the benchmark of \citet{Martello2000}. On this basis we presented a method that generates bin patterns by running
+the single container loader inside a squeaky wheel loop, with the parameter-free update rule of \citet{Lim2012}, and that enlarges the pool with
 the loads that the loader explores and discards. The pool is recombined with a set covering model, or with a set
-partitioning model when the boxes must have vertical support, and the LP relaxation of the pool indicates when the
+partitioning model when the boxes must have vertical support, and the LP relaxation of the pool proves when the
 recombination has nothing more to offer (with fixed orientation, in 80 to 87\% of the runs, without solving an integer program).
 
 On the benchmark of \citet{Martello2000} the method obtains totals at the level of the best published
@@ -18,17 +18,17 @@ against 9013 for \citet{Mahvash2018}, although the margin is absent in classes 2
 saves bins over the loop alone only with short budgets (6.7 bins with 4~s and 4.7 with 14~s on the original instances); with larger budgets, or on the generated instances, the difference is within the variation.
 On industrial instances with 70\% support on every box, the method uses 5.9\% fewer bins than the column generation over layers of \citet{Elhedhli2019} when $n\ge 500$.
 There the partitioning recombination did not improve any run, so the evidence for
-the recombination comes from instances without support, and what improves the industrial results is the time spent in each bin.
+the recombination comes from instances without support, and the industrial results come from the construction, with a long time per bin.
 
 \paragraph{Limitations.}
-The recombination can only choose among the patterns in the pool. With several hundred boxes, the pools
-built within our budgets leave little room for improvement, so the quality depends on the generation of patterns and not on the recombination.
+The recombination can only choose among the patterns in the pool. With several hundred boxes it did not improve on the loop alone within our budgets:
+on the large instances the MILP ended without a proof in 80 to 82\% of the runs, so better patterns or a recombination that scales are needed there.
 The covering model requires that removing a box keeps a bin feasible; the partitioning model removes that requirement at the price of a
-harder model, and we found no instance with support in which it pays off. The comparisons with the literature are made on
+harder model, and it improved none of the industrial runs. The comparisons with the literature are made on
 totals, from other machines and with an unknown number of runs (Section~\ref{sec:e-discussion}).
 
 \paragraph{Future work.}
 The generator receives no information from the recombination. A natural extension is to use the dual prices of the pool as
 profits for BSG, as column generation does.
 Other loading constraints that a single container loader can enforce, such as weight limits, load balance or fragility,
-could be handled with the same scheme and the partitioning model.
+might be handled with the same scheme and the partitioning model.
