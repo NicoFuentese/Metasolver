@@ -1,0 +1,7 @@
+2560 corridas, 0 invalidas
+clases 2-3    n=160 Bal=[2485, 2488] BalLim=[2489, 2490] propia-Lim=-3.0 por semilla; propia mejor/peor=7/1 p=0.0339
+clases 1,4-8  n=480 Bal=[7242, 7248] BalLim=[7241, 7240] propia-Lim=+4.5 por semilla; propia mejor/peor=9/18 p=0.0833
+8 clases      n=640 Bal=[9727, 9736] BalLim=[9730, 9730] propia-Lim=+1.5 por semilla; propia mejor/peor=16/19 p=0.6121
+clases 2-3    n=160 A14Ours=[2494, 2493] A14=[2491, 2491] propia-Lim=+2.5 por semilla; propia mejor/peor=2/7 p=0.0956
+clases 1,4-8  n=480 A14Ours=[7260, 7260] A14=[7246, 7244] propia-Lim=+15.0 por semilla; propia mejor/peor=4/34 p=0.0000
+8 clases      n=640 A14Ours=[9754, 9753] A14=[9737, 9735] propia-Lim=+17.5 por semilla; propia mejor/peor=6/41 p=0.0000
