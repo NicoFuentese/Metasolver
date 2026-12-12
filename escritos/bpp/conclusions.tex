@@ -14,7 +14,8 @@ recombination has nothing more to offer (with fixed orientation, in 80 to 87\% o
 On the benchmark of \citet{Martello2000} the method obtains totals at the level of the best published
 ones without rotations: 7254.3 bins on classes 1 and 4--8 with 14~s per instance, below the 7258 of
 BRKGA \citep{Goncalves2013}, and 7249.0 with 100~s, against 7252 for \citet{Mahvash2018}. With rotations a budget of 100~s gives 8991.7 bins on the eight classes
-against 9013 for \citet{Mahvash2018}, although the margin is absent in classes 2 and 3. The recombination
+against 9013 for \citet{Mahvash2018}, although the margin is absent in classes 2 and 3. Without rotations, classes 2 and 3 are the weak point: 2518.3 bins with 100~s against 2514, a loss that comes from the
+parameter-free update rule, which gains it back on the other classes. The recombination
 saves bins over the loop alone only with short budgets (6.7 bins with 4~s and 4.7 with 14~s on the original instances); with larger budgets, or on the generated instances, the difference is within the variation.
 On industrial instances with 70\% support on every box, the method uses 5.9\% fewer bins than the column generation over layers of \citet{Elhedhli2019} when $n\ge 500$.
 There the partitioning recombination did not improve any run, so the evidence for
