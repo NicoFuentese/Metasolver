@@ -40,6 +40,8 @@ Configuration & Options\\
 \midrule
 \cfgA{} & \texttt{--budget $T$ --swo\_lim --kappa 1.5547 -t 0.0033 VCS --min\_fr 1.0 --max\_bl 997 --harvest 8 --harvest\_thr 0.8947}\\
 \cfgB{} & \texttt{--budget 30 --swo\_lim --support area --partition --kappa 1 -t 2 VCS --min\_fr 0.98 --max\_bl 500}\\
+Single construction & \cfgB{} with \texttt{--budget 30 --no\_swo --no\_improve}\\
+Rule comparison & \texttt{-T 20 -t 0.005 --harvest 10 --harvest\_thr 0.95 --milp 60} (Section~\ref{sec:e-mpv}), with the multiplicative rule of the earlier version (default) or with \texttt{--swo\_lim}\\
 Support criteria & \cfgB{} with \texttt{--support none}, \texttt{--min\_overlap 0.5}, \texttt{--min\_overlap 0.85} or \texttt{--support full}\\
 \bottomrule
 \end{tabular}

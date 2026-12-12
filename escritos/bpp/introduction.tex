@@ -48,7 +48,7 @@ incumbent is already the best combination in the pool, so that no integer progra
   benchmark of \citet{Martello2000} totals at the level of the best published ones: 7254.3 bins on classes 1 and 4--8 with
   14~s per instance, below the 7258 of BRKGA \citep{Goncalves2013}, and 7249.0 with 100~s, against 7252 for the column
   generation of \citet{Mahvash2018}. With rotations its total on the eight classes is 8991.7 bins against 9013. Its weak point
-  is classes 2 and 3 without rotations, 4.3 bins above \citet{Mahvash2018}, which we trace to the update rule.
+  is classes 2 and 3 without rotations, 4.3 bins above \citet{Mahvash2018}, which the update rule does not explain by itself.
 \item \emph{Recombination of the bins of the search, as a saving of time.} Selecting among patterns produced by a single
   container algorithm goes back to \citet{Eley2003} and \citet{Che2011}; here the patterns are produced by the learning loop
   itself, and the LP of the pool gives a stopping rule and a reduced-cost fixing. Against the loop alone run for the same time,
@@ -58,7 +58,7 @@ incumbent is already the best combination in the pool, so that no integer progra
 \item \emph{Vertical support inside the loader.} On industrial instances with the distribution of \citet{Elhedhli2019}, in which
   every box must have 70\% of its base supported, the method uses 5.9\% fewer bins than their column generation over layers
   for $n\ge 500$, and is about ten times faster after scaling by processor speed. A single run of the sequential BSG already uses
-  3.4\% fewer bins than that method, so the gain comes from the loader; the loop adds 1.4\%, and the partitioning recombination is
+  5.4\% fewer bins than that method, so the gain comes from the loader; the loop adds 0.5\%, and the partitioning recombination is
   applicable but brings no gain (Section~\ref{sec:e-ind}).
 \item \emph{A controlled evaluation.} We use matched-time controls and paired tests, and report results on instances that were
   not used to tune the method, among them a test set that took no part in any decision.

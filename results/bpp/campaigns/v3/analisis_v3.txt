@@ -1,0 +1,44 @@
+﻿====================================================================================================
+1. Control industrial: una sola construccion (Single) frente a la configuracion B (ind_B, plan v2); LCGA = promedios de las Tablas A.1-A.4
+   semillas de Single: [1, 2, 3]; instancias comunes: 160 de 160; invalidas Single 0, B 0
+                      n>=500      n<500          todas    t medio (s)
+   B                   722.7      110.0          832.7           14.8   por semilla (todas) [832, 833, 833]
+   Single              726.7      114.0          840.7           10.3   por semilla (todas) [840, 841, 841]
+   Single - B:
+    n>=500 (80 instancias)                    +4.0 bins   mejor/peor 0/5   p=0.0394
+    n<500 (80 instancias)                     +4.0 bins   mejor/peor 0/4   p=0.0455
+    todas (160 instancias)                    +8.0 bins   mejor/peor 0/9   p=0.005
+   B       n>=500 : 722.7 vs LCGA 768.0 (-5.9%); celdas lower/equal/higher 11/5/0 (16 celdas)
+   B       n<500  : 110.0 vs LCGA 115.0 (-4.3%); celdas lower/equal/higher 2/14/0 (16 celdas)
+   Single  n>=500 : 726.7 vs LCGA 768.0 (-5.4%); celdas lower/equal/higher 11/5/0 (16 celdas)
+   Single  n<500  : 114.0 vs LCGA 115.0 (-0.9%); celdas lower/equal/higher 1/14/1 (16 celdas)
+   la recombinacion mejora 0 de 480 corridas de Single
+====================================================================================================
+2. Regla de Lim (BalLim) frente a la multiplicativa (Bal), Balanced anterior (T=20, tau=0.005, K=10, theta=0.95, MILP 60 s)
+   clases 2 y 3 originales (80): semillas [1, 2], 80 instancias, invalidas 0/0
+     Bal    por semilla [2515, 2514]  media 2514.5   t medio 22.7 s
+     BalLim por semilla [2515, 2516]  media 2515.5   t medio 22.0 s
+    BalLim - Bal (medias por instancia)       +1.0 bins   mejor/peor 0/2   p=0.157
+     semilla 1: BalLim - Bal +0, mejor/peor 0/0, p=1
+     semilla 2: BalLim - Bal +2, mejor/peor 0/2, p=0.157
+   desarrollo, clases 2 y 3 (80): semillas [1, 2], 80 instancias, invalidas 0/0
+     Bal    por semilla [2488, 2486]  media 2487.0   t medio 23.0 s
+     BalLim por semilla [2491, 2489]  media 2490.0   t medio 22.2 s
+    BalLim - Bal (medias por instancia)       +3.0 bins   mejor/peor 3/5   p=0.132
+     semilla 1: BalLim - Bal +3, mejor/peor 2/5, p=0.257
+     semilla 2: BalLim - Bal +3, mejor/peor 1/4, p=0.18
+   desarrollo, clases 1 y 4-8 (240): semillas [1, 2], 240 instancias, invalidas 0/0
+     Bal    por semilla [7240, 7244]  media 7242.0   t medio 26.6 s
+     BalLim por semilla [7240, 7239]  media 7239.5   t medio 24.5 s
+    BalLim - Bal (medias por instancia)       -2.5 bins   mejor/peor 12/6   p=0.638
+     semilla 1: BalLim - Bal +0, mejor/peor 6/6, p=1
+     semilla 2: BalLim - Bal -5, mejor/peor 11/6, p=0.225
+   desarrollo, las 8 clases (320 instancias):
+    BalLim - Bal (medias por instancia)       +0.5 bins   mejor/peor 15/11   p=0.628
+====================================================================================================
+3. Tiempos: un solo proceso (serial_s1) frente a 4 procesos (curve_orig_s1, plan v2), semilla 1, instancia 1 de cada clase y tamano
+   24 instancias, invalidas (1 proceso) 0
+   cfg      bins 1p    bins 4p        dif   t medio 1p     t medio 4p  razon 4p/1p
+   A14          699        700         -1        11.56          11.63        1.005   (mediana por instancia 1.000)
+   A100         698        699         -1        81.31          82.18        1.011   (mediana por instancia 1.000)
+   S100         698        698         +0        77.66          77.67        1.000   (mediana por instancia 1.000)

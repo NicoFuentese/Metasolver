@@ -9,8 +9,8 @@ and learning those profits with a squeaky wheel loop with the parameter-free upd
 further 121 bins on classes 1 and 4--8 of the benchmark of \citet{Martello2000}. With 14~s per instance the method obtains
 7254.3 bins on those classes, below the 7258 of BRKGA \citep{Goncalves2013}, and with 100~s it obtains 7249.0, against 7252 for
 the column generation of \citet{Mahvash2018}; with rotations it obtains 8991.7 bins on the eight classes, against 9013.
-Its weak point is classes 2 and 3 without rotations (2518.3 bins with 100~s against 2514), a loss that we traced to the update
-rule, which gains it back on the other classes.
+Its weak point is classes 2 and 3 without rotations (2518.3 bins with 100~s against 2514), a loss that the update rule
+does not explain by itself (Section~\ref{sec:e-mpv}).
 
 The bins that the loop builds and discards are worth keeping. Recombining them with a set covering model, together with the
 loads that the loader explores and discards, acts as a saving of search time: with short budgets it saves 4 to 7 bins over the
@@ -21,8 +21,8 @@ limits the result.
 
 Vertical support is enforced inside the loader. On industrial instances in which every box must have 70\% of its base
 supported, the method uses 5.9\% fewer bins than the column generation over layers of \citet{Elhedhli2019} for $n\ge 500$,
-in about a tenth of the time. A single run of the sequential BSG already uses 3.4\% fewer bins than that method, so most of the
-gain comes from the loader; the loop adds 1.4\%, and the partitioning recombination did not improve any run.
+in about a tenth of the time. A single run of the sequential BSG already uses 5.4\% fewer bins than that method, so most of the
+gain comes from the loader; the loop adds 0.5\%, and the partitioning recombination did not improve any run.
 
 \paragraph{Limitations.}
 The recombination can only choose among the patterns in the pool. With several hundred boxes it did not improve on the loop alone within our budgets:

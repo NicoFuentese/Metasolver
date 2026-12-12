@@ -41,3 +41,15 @@ Datos de irace del plan v2 en `results/bpp/irace_v2`.
 
 ## Etapa 1 de la comparación con la regla de Lim (`lim1_*`)
 Fast, FastLim (`--swo_lim`), Quality y QualityLim, κ=2 y parámetros por defecto de la fecha (anteriores al ajuste con irace), con `BSG_BPP_lim_b3d7807a.exe` (SHA-256 en la tabla de arriba), 3 semillas, 4 procesos. Conjuntos: `lim1_orig` (240 originales), `lim1_blind` (128) y `lim1_large` (36). `lim1_orig_s2.csv` quedó con 238 filas por un corte de energía; las dos que faltan (`c8_200_9`, `c8_200_10`) están en `lim1_orig_s2_resto.csv`, reejecutadas con el mismo ejecutable, semilla y configuración. Análisis: `python tools/analysis/an_lim1.py`.
+
+## Campañas complementarias del plan v2 (`v3/`)
+Con el mismo ejecutable `BSG_BPP_v2_f7a47b1b7.exe` (SHA-256 `09569A59…E0C0`), en el i5-14400, 4 procesos en paralelo con prioridad inferior a la normal (1 proceso en `serial_s1`); 0 soluciones inválidas y 0 filas con error. Lanzadas con `v3/chain_extra.ps1` (registro en `v3/chain.log`). Las cifras del paper salen de estas campañas, no de las que se corrieron en la nube.
+
+| Campaña | Qué mide |
+|---|---|
+| `ind_single_s{1,2,3}` | una sola construcción (`--budget 30 --no_swo --no_improve` con las opciones de B) en las 160 instancias industriales, 3 semillas |
+| `rule_cls23_s{1,2}` | regla de Lim frente a la multiplicativa (Balanced anterior, κ=2, parámetros por defecto) en las 80 instancias originales de las clases 2 y 3 |
+| `rule_dev23_s{1,2}`, `rule_dev_s{1,2}` | lo mismo en las 80 instancias de desarrollo de las clases 2 y 3 y en las 240 de las clases 1 y 4–8 |
+| `serial_s1` | A14, A100 y S100 con un solo proceso, instancia 1 de cada clase y tamaño (24), semilla 1 |
+
+Análisis: `python tools/analysis/an_v3.py` (salida en `v3/analisis_v3.txt`). Las soluciones (`*_sol`) no se incluyen.
