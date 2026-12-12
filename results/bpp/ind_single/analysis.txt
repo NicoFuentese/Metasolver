@@ -1,0 +1,5 @@
+Maquina: Intel Xeon 2.10 GHz (nube), 4 procesos; semilla 1; 320 corridas, 0 invalidas (apoyo 70 %)
+B      n>=500: 732 contenedores (80 inst.), t medio 27.8 s; n<500: 112
+Single n>=500: 742 contenedores (80 inst.), t medio 18.9 s; n<500: 117
+Single-B: 15 contenedores; Single peor en 17, mejor en 2; Wilcoxon p=0.0006
+Referencia: LCGA n>=500 768.0; B en la campana del paper (i5-14400) 722.7. En esta maquina, mas lenta, B usa 9 contenedores mas: tau=2 s por contenedor explora menos.

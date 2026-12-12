@@ -188,6 +188,10 @@ The lower value of each pair of cells is in bold. $^\dagger$Mean time per instan
 \end{table}
 
 The partitioning recombination did not improve any of the 480 runs of \cfgB{}: in 285 of them the incumbent already met the lower bound, and in the other 195 the first LP proved that the pool held nothing better, so the results come from the construction with the time per bin that irace chose.
+To separate the construction from the squeaky wheel loop, we ran \cfgB{} and a single construction with the same parameters (one run of the sequential BSG with $\tau=2$ s per bin, plus the recombination of its pool)
+on the 160 instances, with one seed, on a slower machine (a cloud Intel Xeon at 2.1 GHz, four runs at a time). There \cfgB{} needs 732 bins for $n\ge 500$, 9 more than on our machine because $\tau$ is a time and explores less,
+and the single construction needs 742, in 18.9 s on average against 27.8 s. The loop therefore saves 10 bins for $n\ge 500$ and 15 over the 160 instances (worse in 2, better in 17, $p=0.0006$), but
+most of the advantage over LCGA comes from the construction: a single sequential BSG run on the slower machine already needs 3.4\% fewer bins than LCGA (742 against 768.0).
 
 Table~\ref{tab:e-support} shows the cost of the support requirement. Requiring 70\% support on every box costs 7.3 bins (0.9\%) with respect to no requirement ($p=0.002$), and without any requirement only 73.7\% of the boxes have 70\% support (mean support 78.5\%),
 so the requirement has to be imposed explicitly. Lowering it to 50\% saves 3.0 bins (not significant). Raising it is costly: 85\% adds 76.7 bins (9.2\%) and full support adds 702.3 (84\%), for a mean support of 94.5\% and 100\% instead of 90.0\%. With a requirement of 85\% \cfgB{} is below LCGA in none of the 16 cells with $n\ge 500$
