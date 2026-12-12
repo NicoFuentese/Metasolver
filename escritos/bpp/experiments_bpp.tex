@@ -58,6 +58,8 @@ BRKGA evaluates its population in parallel with OpenMP, with an almost linear sp
 so its reported time is wall-clock time. We therefore give a range for BRKGA, from the scaled wall-clock time to four times that time,
 which is what one core would need if the speed-up were linear; the article does not say how many threads were used.
 On classes 1 and 4--8, BRKGA also finds its best solution after 6.3 s on average (Table~8 of \citet{Goncalves2013}), which is about 2.0 s of wall-clock time on our machine.
+A preprint of the same article \citep{Goncalves2012pre} reports lower totals, 7253 bins on classes 1 and 4--8 and 9772 on the eight classes, with 300 generations instead of 200
+and a mean time to the best solution of 33.4~s on the same processor (10.9~s scaled, wall-clock); we compare with the published article, and give the preprint totals where they matter.
 
 \begin{table}[!htbp]
 \centering
@@ -76,7 +78,7 @@ Figure~\ref{fig:e-curve} and Table~\ref{tab:e-main} (Appendix~\ref{app:tables}) 
 from 14 to 40 s 2.7 ($p=0.045$) and from 40 to 100 s 2.7 more ($p=0.12$), so the curve flattens beyond 40 s. Compared with the totals of the literature (Table~\ref{tab:e-lit}), \cfgA{} with $T=14$ s (11.2 s on average) obtains 7254.3 bins,
 3.7 fewer than BRKGA, which needs between 13.6 and 54.5 s on our machine (Table~\ref{tab:e-scaled}); with $T=40$ s it equals the total of \citet{Mahvash2018} (7251.7 against 7252) and with $T=100$ s it is 3.0 bins below it.
 On classes 2 and 3 the order is different: with $T=100$ s \cfgA{} obtains 2518.3 bins, 0.7 below BRKGA and 4.3 above \citet{Mahvash2018}; on the eight classes it needs $T=100$ s to
-come within 1.3 bins of \citet{Mahvash2018} (9767.3 against 9766). Differences of this size are small compared with
+come within 1.3 bins of \citet{Mahvash2018} (9767.3 against 9766). Against the totals of the preprint of BRKGA (7253 and 9772), \cfgA{} is 1.3 bins above with $T=14$ s, 1.3 below with $T=40$ s and 4.0 below with $T=100$ s on classes 1 and 4--8, and 4.7 below on the eight classes with $T=100$ s. Differences of this size are small compared with
 what machines and the numbers of runs can change, so we read them as a tie.
 The weaker result on classes 2 and 3 comes from the update rule. We compared the rule of \citet{Lim2012} with the multiplicative rule of an earlier version of the method (Section~\ref{sec:m-swo}),
 both with the same parameters ($T=20$ s, $\tau=0.005$ s, $K=10$, $\theta=0.95$, recombination of up to 60 s), on the generated instances of the development set, with two seeds, on a different machine.
@@ -173,7 +175,7 @@ These instances need 170 bins on average, and the lack of gain there is consiste
 
 
 With 70\% support on every box the covering model cannot be used, but the partitioning model can. Configuration \cfgB{} (Table~\ref{tab:params}) has $\kappa=1$ and $\tau=2$ s per bin (its tuning is described in Section~\ref{sec:m-params}). For $n\ge 500$ it obtains 722.7 bins over the 16 cells against 768.0 for LCGA (5.9\% fewer; below in 11 cells, equal in 5, above in none),
-in 25.8 s per instance against 608 s, about ten times faster after scaling by processor (Table~\ref{tab:e-ind}). On the 80 smaller instances it obtains 110.0 bins against 115.0 (4.3\% fewer; below in 2 cells, equal in 14), in 3.8 s against 19.9 s, and over the 32 cells our total is 5.7\% below (832.7 against 883.0).
+in 25.8 s per instance against 268 s for LCGA (608 s as reported, scaled to our machine by processor; Table~\ref{tab:e-scaled}), about ten times faster (Table~\ref{tab:e-ind}). On the 80 smaller instances it obtains 110.0 bins against 115.0 (4.3\% fewer; below in 2 cells, equal in 14), in 3.8 s against 8.8 s (19.9 s as reported), and over the 32 cells our total is 5.7\% below (832.7 against 883.0).
 Three caveats apply. First, we could not verify that the instances are those of the article. Second, LCGA does not impose the support on every box (83\% of its boxes have 70\% support for $n\ge 500$). Third, LCGA allows a tolerance of 5 mm in the heights, whereas we require exact contact. In the last two respects our setting is the stricter one.
 
 \begin{table}[!htbp]
