@@ -1,7 +1,8 @@
 r"""Compara la configuracion B (seis rotaciones, sin apoyo) con HGA-L de Feng, Moon y Shin (2015) en las 315 instancias de Data_Large.
 HGA-L reporta el desperdicio medio (m3) por tamano; lo convertimos en contenedores medios con el volumen real de las cajas de cada instancia:
 contenedores = (desperdicio + volumen medio de las cajas) / volumen del contenedor del articulo (20 x 8 x 8 pies).
-uso: python an_data_large.py <runs.csv> <carpeta con L_*_*.txt (convert_data_large.py, en mm)>"""
+Con un tercer argumento escribe la tabla corta del paper (LaTeX) en ese archivo.
+uso: python an_data_large.py <runs.csv> <carpeta con L_*_*.txt (convert_data_large.py, en mm)> [tabla.tex]"""
 import csv
 import os
 import sys
@@ -12,7 +13,10 @@ VC_FT = 6.096 * 2.4384 * 2.4384          # m3, contenedor del articulo
 VC_US = 6.096 * 2.438 * 2.438            # m3, nuestro contenedor (mm enteros)
 
 
-def main(runs, inst):
+SHOW = (500, 1000, 2000, 3000, 4000, 5000)
+
+
+def main(runs, inst, tex=None):
     lit = {int(r["n"]): (float(r["waste_m3"]), float(r["time_min"]))
            for r in csv.DictReader(l for l in open(os.path.join(HERE, "literature", "feng2015_large.csv")) if not l.startswith("#"))}
     rows = list(csv.DictReader(open(runs)))
@@ -28,6 +32,7 @@ def main(runs, inst):
     print("Data_Large (Feng et al. 2015), config. B con seis rotaciones; %d corridas, %d invalidas" % (len(rows), len(bad)))
     print("%6s %4s %7s %7s %8s %7s %9s %9s %9s" % ("n", "inst", "LB", "B", "HGA-L", "B-HGA", "desp.B", "desp.HGA", "t B (s)") + "  t HGA (s)")
     tot = [0, 0, 0.0, 0, 0.0, 0.0]
+    trows = []
     for n in sorted(by):
         v = by[n]; k = len(v)
         lb = sum(x[1] for x in v) / k; b = sum(x[0] for x in v) / k; t = sum(x[2] for x in v) / k; vol = sum(x[3] for x in v) / k
@@ -35,12 +40,22 @@ def main(runs, inst):
         hb = (w + vol) / VC_FT
         wb = b * VC_US - vol
         print("%6d %4d %7.2f %7.2f %8.2f %+7.2f %9.1f %9.1f %9.1f %9.0f" % (n, k, lb, b, hb, b - hb, wb, w, t, tm * 60))
+        if n in SHOW:
+            trows.append("%d & %.1f & %.1f & %.1f & %.1f & %.0f\\\\" % (n, lb, b, hb, t, tm * 60))
         tot[0] += k; tot[1] += lb * k; tot[2] += hb * 15; tot[3] += b * k; tot[4] += t * k; tot[5] += tm * 60 * 15
     print("Total: LB %.0f, B %.0f, HGA-L %.1f (%.1f%% menos), t medio B %.1f s vs HGA-L %.0f s" %
           (tot[1], tot[3], tot[2], 100 * (1 - tot[3] / tot[2]), tot[4] / tot[0], tot[5] / tot[0]))
+    if tex:
+        trows += ["\\midrule", "All 21 sizes (sum, 315 instances) & %.0f & %.0f & %.1f & %.1f & %.0f\\\\" %
+                  (tot[1], tot[3], tot[2], tot[4] / tot[0], tot[5] / tot[0])]
+        with open(tex, "w") as f:
+            f.write("% Generado por tools/analysis/an_data_large.py; no editar a mano.\n"
+                    "\\begin{tabular}{@{}lrrrrr@{}}\n\\toprule\n"
+                    " & & \\multicolumn{2}{c}{Bins} & \\multicolumn{2}{c}{Time (s)}\\\\\n\\cmidrule(lr){3-4}\\cmidrule(lr){5-6}\n"
+                    "$n$ & LB & \\cfgB{} & HGA-L & \\cfgB{} & HGA-L\\\\\n\\midrule\n" + "\n".join(trows) + "\n\\bottomrule\n\\end{tabular}\n")
 
 
 if __name__ == "__main__":
     if len(sys.argv) < 3:
         sys.exit(__doc__)
-    main(sys.argv[1], sys.argv[2])
+    main(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)
