@@ -24,9 +24,9 @@ report the eight classes; we give both totals. With fixed orientation the three 
 since the loader fills the bin from the floor. We also use two sets generated with the distribution of the benchmark:
 a blind set of 128 instances (eight classes, four sizes, four instances each) and a set of 36 large instances
 ($n=500$ and $n=1000$, six classes, three instances per class and size; lower bound 5866 bins in total). A development set of 240 generated instances of classes 1 and 4--8, disjoint from all of these,
-was used to tune the parameters (Section~\ref{sec:m-params}), and 80 generated instances of classes 2 and 3, with the same generator and seeds of the same form, were used only to compare the two update rules below. The industrial instances are 160 files with the classes, sizes and distribution of the generator of \citet{Elhedhli2019} (four
-classes, $n$ from 50 to 2000, five instances per cell), with a pallet of $1200\times 800\times 2055$ mm; their lower
-bounds agree with those of the article in 30 of the 32 cells, but we could not verify that the files are the instances of the article, so
+was used to tune the parameters (Section~\ref{sec:m-params}), and 80 generated instances of classes 2 and 3, with the same generator and seeds of the same form, were used only to compare the two update rules below. The industrial instances are the 160 files that the authors of \citet{Elhedhli2019} sent us on request (four
+classes, $n$ from 50 to 2000, five instances per cell), with the pallet of $1200\times 800\times 2055$ mm of the article; their lower
+bounds agree with those of the article in 30 of the 32 cells. The article reports means per cell and not results per instance, so
 we compare means per cell.
 
 \paragraph{Configurations.}
@@ -40,7 +40,7 @@ runs for about as long as \cfgA{}: 3.1 against 3.3 s for $T=4$ s, and 75 against
 The experiments ran on an Intel Core i5-14400 under Windows 11, four runs at a time, each with one thread; times are
 wall-clock and include the generation of blocks. Running four instances at a time does not change the times: on the first instance of each class and size (24 instances, seed~1), run with one process at a time, the mean times of \cfgA{} with $T=14$ s and $T=100$ s and of the control S with $T=100$ s are within 1.1\% of those of the runs with four processes (ratios 1.005, 1.011 and 1.000), and the totals differ by at most one bin. Each configuration is run with three seeds; we report the total
 number of bins over a set (mean and standard deviation over the seeds) and compare configurations by the two-sided Wilcoxon signed-rank test on the means per instance,
-without correction for multiplicity, so we interpret only the effects that repeat in several samples. The parameters of the configurations were chosen on instances that are not reported
+without correction for multiplicity. The tests are therefore exploratory: we interpret only the effects that repeat in several samples, and we read single $p$-values between 0.01 and 0.05 as indications rather than proofs. The parameters of the configurations were chosen on instances that are not reported
 (for \cfgB{}, on boxes resampled from those of the reported instances; see Section~\ref{sec:e-discussion}). The structure of the method
 was developed while looking at the original instances of classes 1 and 4--8. The blind set and the large instances served as a validation set: we used them to check that the tuned configuration and the update rule were not worse than the earlier version of the method, and no parameter was tuned on them. Classes 2 and 3 took no part in any decision and are the only test set.
 Every solution was checked by an independent program for containment, overlap, completeness and, in the industrial instances, support.
@@ -178,7 +178,7 @@ These instances need 170 bins on average, and the lack of gain there is consiste
 
 With 70\% support on every box the covering model cannot be used, but the partitioning model can. Configuration \cfgB{} (Table~\ref{tab:params}) has $\kappa=1$ and $\tau=2$ s per bin (its tuning is described in Section~\ref{sec:m-params}). For $n\ge 500$ it obtains 722.7 bins over the 16 cells against 768.0 for LCGA (5.9\% fewer; below in 11 cells, equal in 5, above in none),
 in 25.8 s per instance against 268 s for LCGA (608 s as reported, scaled to our machine by processor; Table~\ref{tab:e-scaled}), about ten times faster (Table~\ref{tab:e-ind}). On the 80 smaller instances it obtains 110.0 bins against 115.0 (4.3\% fewer; below in 2 cells, equal in 14), in 3.8 s against 8.8 s (19.9 s as reported), and over the 32 cells our total is 5.7\% below (832.7 against 883.0).
-Three caveats apply. First, we could not verify that the instances are those of the article. Second, LCGA does not impose the support on every box (83\% of its boxes have 70\% support for $n\ge 500$). Third, LCGA allows a tolerance of 5 mm in the heights, whereas we require exact contact. In the last two respects our setting is the stricter one.
+Three caveats apply. First, the article reports means per cell, so the comparison cannot be paired by instance. Second, LCGA does not impose the support on every box (83\% of its boxes have 70\% support for $n\ge 500$). Third, LCGA allows a tolerance of 5 mm in the heights, whereas we require exact contact. In the last two respects our setting is the stricter one.
 
 \begin{table}[!htbp]
 \centering
@@ -213,6 +213,8 @@ Mean support and boxes with at least 70\% support (``Boxes $\ge 70\%$''; support
 \label{sec:e-scale}
 
 The comparisons with the literature rely on totals from other machines and on an unknown number of runs, so we read differences of a few bins as ties.
-The method has four further limits. First, the recombination does not scale with our budgets: on the large instances with 500 and 1000 boxes the MILP ends without a proof in 80 to 82\% of the runs, and the total is not better than that of the loop alone. Second, with vertical support
+The method has four further limits. First, the recombination does not scale with our budgets: on the large instances with 500 and 1000 boxes the MILP ends without a proof in 80 to 82\% of the runs, and the total is not better than that of the loop alone.
+The method itself does scale: with $T=100$ s, \cfgA{} needs 6120.0 bins on the large instances, 4.3\% above the lower bound (5866), against 6.0\% on the original instances of classes 1 and 4--8 with the same bound (7249.0 against 6837);
+the gap per class goes from 1.8--1.9\% in class 4 to 12--14\% in class 5, as on the original instances (2.2\% and 13.2\%). We know of no published results on these classes with 500 or 1000 boxes, so this bound is the only reference. Second, with vertical support
 the partitioning model is applicable but did not improve any solution, so the industrial results come from the construction and the time spent in each bin. Third, without rotations \cfgA{} stays 4.3 bins above \citet{Mahvash2018} on classes 2 and 3 with $T=100$ s, and the update rule does not explain this by itself (Section~\ref{sec:e-mpv}). Fourth, the parameters of \cfgA{} and \cfgB{} were tuned with irace on instances that are not reported, but \cfgB{} was tuned on boxes resampled from those of the benchmark we compare with, and the structure of the method was developed on the original instances.
 To limit this risk, the effects that matter for the conclusions were also measured on classes 2 and 3 (the test set) and on the blind set (a validation set), and no parameter was tuned on either of them.

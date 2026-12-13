@@ -46,8 +46,8 @@ incumbent is already the best combination in the pool, so that no integer progra
   that a squeaky wheel loop learns with a parameter-free rule (Section~\ref{sec:method}). The method has a single time budget,
   and its remaining parameters are tuned once with irace for each type of benchmark. With fixed orientation it obtains on the
   benchmark of \citet{Martello2000} totals at the level of the best published ones: 7254.3 bins on classes 1 and 4--8 with
-  14~s per instance, below the 7258 of BRKGA \citep{Goncalves2013}, and 7249.0 with 100~s, against 7252 for the column
-  generation of \citet{Mahvash2018}. With rotations its total on the eight classes is 8991.7 bins against 9013. Its weak point
+  14~s per instance, against 7258 for BRKGA \citep{Goncalves2013}, and 7249.0 with 100~s, against 7252 for the column
+  generation of \citet{Mahvash2018}, and 9767.3 on the eight classes against 9766; we read these differences of a few bins as ties. With rotations its total on the eight classes is 8991.7 bins against 9013. Its weak point
   is classes 2 and 3 without rotations, 4.3 bins above \citet{Mahvash2018}, which the update rule does not explain by itself.
 \item \emph{Recombination of the bins of the search, as a saving of time.} Selecting among patterns produced by a single
   container algorithm goes back to \citet{Eley2003} and \citet{Che2011}; here the patterns are produced by the learning loop
