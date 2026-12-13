@@ -23,6 +23,8 @@ Vertical support is enforced inside the loader. On industrial instances in which
 supported, the method uses 5.9\% fewer bins than the column generation over layers of \citet{Elhedhli2019} for $n\ge 500$,
 in about a tenth of the time. A single run of the sequential BSG already uses 5.4\% fewer bins than that method, so most of the
 gain comes from the loader; the loop adds 0.5\%, and the partitioning recombination did not improve any run.
+The loader also scales: on the instances of \citet{Feng2015}, with up to 5000 boxes and rotations, the same configuration without the support
+requirement uses 26\% fewer containers than their hybrid genetic algorithm, and stays 7.1\% above the volume lower bound.
 
 \paragraph{Limitations.}
 The recombination can only choose among the patterns in the pool, so its value depends on the patterns that the loop produces.
