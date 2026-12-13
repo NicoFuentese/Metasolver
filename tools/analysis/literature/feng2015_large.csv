@@ -1,25 +1,26 @@
 # Feng, Moon y Shin (2015), "Hybrid genetic algorithms for the three-dimensional multiple container packing problem", FSMJ 27:451-477,
-# instancias grandes (Data_Large, 15 por tamano, contenedor 609 x 243 x 243). Promedio por instancia de LB y de contenedores de HGA-L, y tiempo medio (s).
-# Transcrito de la hoja "Thapatsuwan" de "Resultados finales" (Drive del proyecto MCLP de G. Tello); NO verificado contra el PDF del articulo.
-n,LB,HGA_L_bins,HGA_L_time
-100,1.0,1.0,60.6
-250,2.0,3.0,130.8
-500,4.0,5.0,406.2
-750,6.0,8.1,541.8
-1000,7.0,10.1,807.6
-1250,9.0,13.1,1033.2
-1500,11.0,15.1,1242.6
-1750,12.0,17.7,1554.0
-2000,14.0,20.2,1746.0
-2250,16.0,22.6,2140.2
-2500,17.0,25.2,2348.4
-2750,19.0,27.2,2994.6
-3000,21.0,30.2,3128.4
-3250,22.0,32.3,3592.8
-3500,24.0,35.1,3801.0
-3750,26.0,37.3,4176.6
-4000,27.0,40.1,4496.4
-4250,29.0,42.3,4849.8
-4500,31.0,45.2,5162.4
-4750,33.0,47.4,5487.0
-5000,34.0,50.3,5890.2
+# DOI 10.1007/s10696-013-9181-8, Tabla 5 (HGA-L): espacio desperdiciado medio (m3) sobre las 15 instancias de cada tamano (cinco corridas por instancia)
+# y tiempo de computo (min). Contenedor de 20 x 8 x 8 pies (~36.25 m3), seis rotaciones; Pentium 4 a 3.4 GHz, 1 GB de RAM.
+# El articulo no reporta numero de contenedores: desperdicio = contenedores x volumen del contenedor - volumen de las cajas.
+n,waste_m3,time_min
+100,12.46,1.01
+250,48.06,2.18
+500,60.09,6.77
+750,108.86,9.03
+1000,118.95,13.46
+1250,167.19,17.22
+1500,181.43,20.71
+1750,212.05,25.90
+2000,241.61,29.10
+2250,264.30,35.67
+2500,300.73,39.14
+2750,311.89,49.91
+3000,360.36,52.14
+3250,370.41,59.88
+3500,411.37,63.35
+3750,431.41,69.61
+4000,472.29,74.94
+4250,493.95,80.83
+4500,532.47,86.04
+4750,550.05,91.45
+5000,593.53,98.17

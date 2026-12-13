@@ -1,13 +1,14 @@
 r"""Convierte las instancias grandes de Feng, Moon y Shin (2015) (Data_Large: L_<n>/L_<n>_<k>.txt, n = 100, 250, ..., 5000, 15 por tamano)
-al formato de BSG_BPP: "n L W H" y una linea "l w h" por caja. Contenedor de 20 pies, 609 x 243 x 243 cm (el que usa el codigo de G. Tello,
-github.com/gtello79/MCLP_BinPackingProblem, benchs/Data_Large); los archivos originales traen solo las cajas, como "{l,w,h,}".
+al formato de BSG_BPP: "n L W H" y una linea "l w h" por caja, en mm. El articulo (seccion 4.2) usa un contenedor de 20 x 8 x 8 pies
+(6096 x 2438.4 x 2438.4 mm; usamos 6096 x 2438 x 2438, apenas mas chico) y permite las seis rotaciones; las cajas vienen en cm
+(los archivos originales traen solo las cajas, como "{a,b,c,}") y se multiplican por 10.
 Escribe L_<n>_<k>.txt.
 uso: python convert_data_large.py <carpeta Data_Large> <carpeta de salida>"""
 import os
 import re
 import sys
 
-CONT = (609, 243, 243)
+CONT = (6096, 2438, 2438)
 
 
 def main(src, dst):
@@ -26,7 +27,7 @@ def main(src, dst):
             with open(os.path.join(dst, fn), "w") as o:
                 o.write("%d %d %d %d\n" % ((n,) + CONT))
                 for b in boxes:
-                    o.write("%d %d %d\n" % tuple(b))
+                    o.write("%d %d %d\n" % tuple(10 * x for x in b))
             tot += 1
     print(tot, "instancias convertidas en", dst)
 
