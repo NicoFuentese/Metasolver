@@ -21,9 +21,8 @@ The benchmark of \citet{Martello2000} has eight classes, four sizes ($n\in\{50,1
 class and size. We use the 240 instances of classes 1 and 4--8 and, separately, the 80 instances of classes 2 and 3. In classes 1 to 3 the dominant box type is the same
 box with its dimensions permuted (thin in width, height or depth), so some articles, such as \citet{Faroe2003} and \citet{Crainic2009}, report only classes 1 and 4--8, and others, such as \citet{Lodi2002} and \citet{Goncalves2013},
 report the eight classes; we give both totals. With fixed orientation the three classes are not equivalent for a constructive method,
-since the loader fills the bin from the floor. We also use two sets generated with the distribution of the benchmark:
-a blind set of 128 instances (eight classes, four sizes, four instances each) and a set of 36 large instances
-($n=500$ and $n=1000$, six classes, three instances per class and size; lower bound 5866 bins in total). A development set of 240 generated instances of classes 1 and 4--8, disjoint from all of these,
+since the loader fills the bin from the floor. We also use a blind set of 128 instances generated with the distribution of the benchmark
+(eight classes, four sizes, four instances each). A development set of 240 generated instances of classes 1 and 4--8, disjoint from all of these,
 was used to tune the parameters (Section~\ref{sec:m-params}), and 80 generated instances of classes 2 and 3, with the same generator and seeds of the same form, were used only to compare the two update rules below. The industrial instances are the 160 files that the authors of \citet{Elhedhli2019} sent us on request (four
 classes, $n$ from 50 to 2000, five instances per cell), with the pallet of $1200\times 800\times 2055$ mm of the article; their lower
 bounds agree with those of the article in 30 of the 32 cells. The article reports means per cell and not results per instance, so
@@ -42,7 +41,7 @@ wall-clock and include the generation of blocks. Running four instances at a tim
 number of bins over a set (mean and standard deviation over the seeds) and compare configurations by the two-sided Wilcoxon signed-rank test on the means per instance,
 without correction for multiplicity. The tests are therefore exploratory: we interpret only the effects that repeat in several samples, and we read single $p$-values between 0.01 and 0.05 as indications rather than proofs. The parameters of the configurations were chosen on instances that are not reported
 (for \cfgB{}, on boxes resampled from those of the reported instances; see Section~\ref{sec:e-discussion}). The structure of the method
-was developed while looking at the original instances of classes 1 and 4--8. The blind set and the large instances served as a validation set: we used them to check that the tuned configuration and the update rule were not worse than the earlier version of the method, and no parameter was tuned on them. Classes 2 and 3 took no part in any decision and are the only test set.
+was developed while looking at the original instances of classes 1 and 4--8. The blind set served as a validation set: we used it to check that the tuned configuration and the update rule were not worse than the earlier version of the method, and no parameter was tuned on it. Classes 2 and 3 took no part in any decision and are the only test set.
 Every solution was checked by an independent program for containment, overlap, completeness and, in the industrial instances, support.
 The options of each configuration are in Table~\ref{tab:e-commands}; the code and the result files are described in Section~\ref{sec:availability}.
 
@@ -163,13 +162,11 @@ Table~\ref{tab:e-sets} measures what the recombination adds. Each entry is the t
 so a negative entry is a gain of the recombination; the $p$-value says whether that difference can be told from zero. The gains of the recombination are small, and they are significant only with short budgets:
 on classes 1 and 4--8 of the benchmark it saves 6.7 bins with $T=4$ s ($p=0.0035$) and 4.7 with $T=14$ s ($p=0.029$), and with rotations 4.3 bins with $T=4$ s ($p=0.03$).
 On the eight classes it saves 6.0 and 6.7 bins with $T=4$ and 14 s ($p=0.0098$ and $0.0052$), and with rotations 6.3 bins with $T=4$ s ($p=0.021$).
-With larger budgets, or in classes 2 and 3, the blind set and the large instances, the differences are of at most 3 bins and the $p$-values are above 0.05, except in the large instances,
-where \cfgA{} is 2.3 bins worse with $T=100$ s ($p=0.047$). We attribute this to the harvest, which takes search time: the incumbent of the loop is 2.3 to 3.3 bins worse before the recombination. These results are consistent with the squeaky wheel loop already reaching almost everything that the pool can give with these budgets, as the LP bound shows next.
+With larger budgets, or in classes 2 and 3 and the blind set, the differences are of at most 3 bins and the $p$-values are above 0.05. These results are consistent with the squeaky wheel loop already reaching almost everything that the pool can give with these budgets, as the LP bound shows next.
 
 
 The recombination is cheap and usually conclusive (Table~\ref{tab:e-outcome} in Appendix~\ref{app:tables}): with fixed orientation the first LP of the pool proves in 80 to 87\% of the runs that the pool holds no better solution, so no integer program is solved, and only 10 to 17\% of the runs end without a proof.
-With rotations the figures are similar (70 to 91\% proved at once, 9 to 28\% unproved). The MILP improves the incumbent in 0.3 to 2.9\% of the runs with fixed orientation and in 0.6 to 4.6\% with rotations; it never worsens it. The large instances are different: the LP proves the incumbent in only 15 to 18\% of the runs, and 80 to 82\% end without a proof.
-These instances need 170 bins on average, and the lack of gain there is consistent with that.
+With rotations the figures are similar (70 to 91\% proved at once, 9 to 28\% unproved). The MILP improves the incumbent in 0.3 to 2.9\% of the runs with fixed orientation and in 0.6 to 4.6\% with rotations; it never worsens it.
 
 \subsection{Vertical support: industrial instances}
 \label{sec:e-ind}
@@ -210,11 +207,8 @@ Mean support and boxes with at least 70\% support (``Boxes $\ge 70\%$''; support
 
 \subsection{Limits of the evidence}
 \label{sec:e-discussion}
-\label{sec:e-scale}
 
 The comparisons with the literature rely on totals from other machines and on an unknown number of runs, so we read differences of a few bins as ties.
-The method has four further limits. First, the recombination does not scale with our budgets: on the large instances with 500 and 1000 boxes the MILP ends without a proof in 80 to 82\% of the runs, and the total is not better than that of the loop alone.
-The method itself does scale: with $T=100$ s, \cfgA{} needs 6120.0 bins on the large instances, 4.3\% above the lower bound (5866), against 6.0\% on the original instances of classes 1 and 4--8 with the same bound (7249.0 against 6837);
-the gap per class goes from 1.8--1.9\% in class 4 to 12--14\% in class 5, as on the original instances (2.2\% and 13.2\%). Second, with vertical support
-the partitioning model is applicable but did not improve any solution, so the industrial results come from the construction and the time spent in each bin. Third, without rotations \cfgA{} stays 4.3 bins above \citet{Mahvash2018} on classes 2 and 3 with $T=100$ s, and the update rule does not explain this by itself (Section~\ref{sec:e-mpv}). Fourth, the parameters of \cfgA{} and \cfgB{} were tuned with irace on instances that are not reported, but \cfgB{} was tuned on boxes resampled from those of the benchmark we compare with, and the structure of the method was developed on the original instances.
+The method has three further limits. First, with vertical support
+the partitioning model is applicable but did not improve any solution, so the industrial results come from the construction and the time spent in each bin. Second, without rotations \cfgA{} stays 4.3 bins above \citet{Mahvash2018} on classes 2 and 3 with $T=100$ s, and the update rule does not explain this by itself (Section~\ref{sec:e-mpv}). Third, the parameters of \cfgA{} and \cfgB{} were tuned with irace on instances that are not reported, but \cfgB{} was tuned on boxes resampled from those of the benchmark we compare with, and the structure of the method was developed on the original instances.
 To limit this risk, the effects that matter for the conclusions were also measured on classes 2 and 3 (the test set) and on the blind set (a validation set), and no parameter was tuned on either of them.

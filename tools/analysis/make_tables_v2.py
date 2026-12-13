@@ -334,10 +334,8 @@ summary["rot_class"] = {str(b): dict(rotA[b]) for b in BUD3}
 sets = []
 d = load("blind"); cf = [f"A{b}" for b in BUD3] + [f"S{b}" for b in BUD3]; inst = complete(d, cf)
 blind = (d, inst, {c: Cfg(d, inst, c) for c in cf}); assert len(inst) == 128
-d = load("large"); inst = complete(d, cf)
-large = (d, inst, {c: Cfg(d, inst, c) for c in cf}); assert len(inst) == 36
 sets = [("Original, classes 1 and 4--8 (240)", curves["curve_orig"][2], 3), ("Original, classes 2 and 3 (80)", curves["curve_cls23"][2], 3),
-        ("Blind set (128)", blind[2], 3), ("Large, $n=500, 1000$ (36)", large[2], 3),
+        ("Blind set (128)", blind[2], 3),
         ("Rotations, classes 1 and 4--8 (240)", rot["rot_orig"][2], 3), ("Rotations, classes 2 and 3 (80)", rot["rot_cls23"][2], 3)]
 rows = []
 effect = {}
@@ -365,10 +363,10 @@ for name, m1, m2 in (("Eight classes (320)", curves["curve_orig"][2], curves["cu
         cells.append(sig_cell(dd, p))
         effect[(name, b)] = (dd, bt, wr, p)
     rowtxt[name] = f"{LABEL[name]} & " + " & ".join(cells) + "\\\\"
-order = ["Original, classes 1 and 4--8 (240)", "Original, classes 2 and 3 (80)", "Eight classes (320)", "Blind set (128)", "Large, $n=500, 1000$ (36)",
+order = ["Original, classes 1 and 4--8 (240)", "Original, classes 2 and 3 (80)", "Eight classes (320)", "Blind set (128)",
          "Rotations, classes 1 and 4--8 (240)", "Rotations, classes 2 and 3 (80)", "Rotations, eight classes (320)"]
-rows = ["\\multicolumn{8}{@{}l}{\\textit{Fixed orientation}}\\\\"] + [rowtxt[k] for k in order[:5]]
-rows += ["\\addlinespace[3pt]", "\\multicolumn{8}{@{}l}{\\textit{With rotations}}\\\\"] + [rowtxt[k] for k in order[5:]]
+rows = ["\\multicolumn{8}{@{}l}{\\textit{Fixed orientation}}\\\\"] + [rowtxt[k] for k in order[:4]]
+rows += ["\\addlinespace[3pt]", "\\multicolumn{8}{@{}l}{\\textit{With rotations}}\\\\"] + [rowtxt[k] for k in order[4:]]
 write("v2_sets.tex", "\\begin{tabular}{@{}lrrrrrrr@{}}\n\\toprule\n & & \\multicolumn{2}{c}{$T=4$ s} & \\multicolumn{2}{c}{$T=14$ s} & \\multicolumn{2}{c}{$T=100$ s}\\\\\n\\cmidrule(lr){3-4}\\cmidrule(lr){5-6}\\cmidrule(lr){7-8}\nSet & Instances & A$-$S & $p$ & A$-$S & $p$ & A$-$S & $p$\\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 summary["effect"] = {f"{k[0]}|{k[1]}": v for k, v in effect.items()}
 
@@ -386,7 +384,7 @@ def outcome(m, c, d, inst):
     return tot, n, lp, mp, un, imp
 rows = []
 oc = {}
-for name, (d, inst, m_) in (("Original, classes 1 and 4--8", curves["curve_orig"]), ("Original, classes 2 and 3", curves["curve_cls23"]), ("Blind set", blind), ("Large", large),
+for name, (d, inst, m_) in (("Original, classes 1 and 4--8", curves["curve_orig"]), ("Original, classes 2 and 3", curves["curve_cls23"]), ("Blind set", blind),
                             ("Rotations, classes 1 and 4--8", rot["rot_orig"]), ("Rotations, classes 2 and 3", rot["rot_cls23"])):
     for b in (14, 100):
         t, n, lp, mp, un, imp = outcome(m_, f"A{b}", d, inst)

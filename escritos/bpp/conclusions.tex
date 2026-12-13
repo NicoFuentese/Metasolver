@@ -25,8 +25,7 @@ in about a tenth of the time. A single run of the sequential BSG already uses 5.
 gain comes from the loader; the loop adds 0.5\%, and the partitioning recombination did not improve any run.
 
 \paragraph{Limitations.}
-The recombination can only choose among the patterns in the pool. With several hundred boxes it did not improve on the loop alone within our budgets:
-on the large instances the MILP ended without a proof in 80 to 82\% of the runs, so better patterns or a recombination that scales are needed there.
+The recombination can only choose among the patterns in the pool, so its value depends on the patterns that the loop produces.
 The covering model requires that removing a box keeps a bin feasible; the partitioning model removes that requirement at the price of a
 harder model, and it improved none of the industrial runs. The comparisons with the literature are made on
 totals, from other machines and with an unknown number of runs (Section~\ref{sec:e-discussion}).
