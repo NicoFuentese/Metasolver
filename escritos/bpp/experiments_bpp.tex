@@ -91,7 +91,7 @@ diff., better/worse and $p$ (Wilcoxon signed-rank test on the means per instance
 \end{table}
 
 Table~\ref{tab:e-ablation} adds the components one at a time with $T=14$ s. Guiding BSG by $v^{1.55}$ instead of the volume saves 189.0 bins in a single construction (better in 147 instances, worse in 8), and the squeaky wheel loop saves 120.7 more
-without worsening any instance. The recombination and the harvest are not distinguishable from zero with this budget: the recombination saves 3.0 bins ($p=0.22$; 7254.7 bins in total) and the harvest adds 1.3 ($p=0.42$; 7256.0 bins). The last row repeats configuration \cfgA{} with $T=14$ s, which has 7254.3 bins in Table~\ref{tab:e-scaled}: the difference of 1.7 bins is the variation between runs of the same configuration. The harvest enlarges the pool but also takes search time; we keep it because irace selected a non-zero harvest size for \cfgA{}.
+without worsening any instance. The recombination and the harvest are not distinguishable from zero with this budget: the recombination saves 3.0 bins ($p=0.22$; 7254.7 bins in total) and the harvest changes the total by 0.3 bins ($p=1.0$; the last row is configuration \cfgA{} with $T=14$ s, the same runs as in Table~\ref{tab:e-scaled}). The harvest enlarges the pool but also takes search time; we keep it because irace selected a non-zero harvest size for \cfgA{}.
 The gains of the recombination are significant only with short budgets: measured against the squeaky wheel loop alone run for the same time, it saves 6.7 bins with $T=4$ s ($p=0.0035$) and 4.7 with $T=14$ s ($p=0.029$) on classes 1 and 4--8, and at most 3 bins, not significant, with larger budgets, in classes 2 and 3 and in the blind set (Table~\ref{tab:e-sets} in Appendix~\ref{app:tables}).
 It is cheap: in 80 to 87\% of the runs with fixed orientation the first LP of the pool proves that the pool holds no better solution, so no integer program is solved; the MILP improves the incumbent in at most 2.9\% of the runs and never worsens it (Table~\ref{tab:e-outcome}).
 
@@ -130,17 +130,17 @@ The loop saves 8.0 bins over the 160 instances (better in 9 instances, worse in 
 On the 80 smaller instances the construction alone needs 114.0 bins, against 110.0 for \cfgB{} and 115.0 for LCGA.
 
 \paragraph{The support requirement.}\label{sec:e-support}
-Table~\ref{tab:e-support} shows the cost of the support requirement and compares the support of our solutions with that of LCGA. Requiring 70\% support on every box costs 7.3 bins (0.9\%) with respect to no requirement ($p=0.002$), and without any requirement only 73.7\% of the boxes have 70\% support (mean support 78.5\%),
-so the requirement has to be imposed explicitly. Lowering it to 50\% saves 3.0 bins (not significant). Raising it is costly: 85\% adds 76.7 bins (9.2\%) and full support adds 702.3 (84\%), for a mean support of 94.5\% and 100\% instead of 90.0\%. With a requirement of 85\% \cfgB{} is below LCGA in none of the 16 cells with $n\ge 500$
+Table~\ref{tab:e-support} shows the cost of the support requirement and compares the support of our solutions with that of LCGA. Requiring 70\% support on every box costs 7.0 bins (0.8\%) with respect to no requirement ($p=0.002$), and without any requirement only 73.7\% of the boxes have 70\% support (mean support 78.5\%),
+so the requirement has to be imposed explicitly. Lowering it to 50\% saves 2.7 bins (not significant). Raising it is costly: 85\% adds 77.0 bins (9.2\%) and full support adds 702.7 (84\%), for a mean support of 94.5\% and 100\% instead of 90.0\%. With a requirement of 85\% \cfgB{} is below LCGA in none of the 16 cells with $n\ge 500$
 (equal in 9, above in 7), and with full support it is above in all 16.
 The solutions of LCGA have a mean support of 90.8\%, close to the 90.0\% of \cfgB{}, but only 78.2\% of their boxes have 70\% support (83.2\% for $n\ge 500$, and 100\% in no instance), a fraction between those of our solutions without requirement and with 50\%.
-With the requirement imposed on every box, \cfgB{} still uses 50 bins (6.0\%) fewer than LCGA.
+With the requirement imposed on every box, \cfgB{} still uses 50.3 bins (6.0\%) fewer than LCGA.
 
 \begin{table}[!htbp]
 \centering
 \small\setlength{\tabcolsep}{4pt}
 \caption{Cost of the support requirement with configuration \cfgB{} ($T=30$ s, 160 industrial instances, three seeds), and support of the solutions of LCGA. Bins: total over the 160 instances (mean and standard deviation over the seeds); change with respect to the requirement of 70\%, in bins and in percentage.
-Mean support and boxes with at least 70\% support (``Boxes $\ge 70\%$''; support of a box: fraction of its base that rests on other boxes or on the floor) are measured on the solutions of the first seed; time: mean per instance. The row of 70\% is a separate run of \cfgB{}, so it differs by 0.3 bins from the totals of Table~\ref{tab:e-ind}.
+Mean support and boxes with at least 70\% support (``Boxes $\ge 70\%$''; support of a box: fraction of its base that rests on other boxes or on the floor) are measured on the solutions of the first seed; time: mean per instance.
 $^\ddagger$Means over the 160 instances of the values that \citet{Elhedhli2019} report for each instance (their Tables A.1--A.4), with a tolerance of 5 mm in the heights; time scaled to our machine.}
 \label{tab:e-support}
 \resizebox{\textwidth}{!}{\input{tables/v2_support}}

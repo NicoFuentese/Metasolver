@@ -414,6 +414,9 @@ summary["outcome"] = {f"{k[0]}|{k[1]}": v for k, v in oc.items()}
 # ------------------------------------------------------------------ 5. componentes
 d = load("comp"); cfgs = ["ConsK1", "ConsKA", "Swo", "Recomb", "Harvest"]; inst = complete(d, cfgs); assert len(inst) == 240
 comp = {c: Cfg(d, inst, c) for c in cfgs}
+# la ultima fila es la configuracion A con T=14 s: se usan las corridas principales (curve_orig) para que coincida con las demas tablas
+assert all(i in curves["curve_orig"][0] for i in inst)
+comp["Harvest"] = Cfg(curves["curve_orig"][0], inst, "A14")
 steps = [("ConsK1", None, "Construction, $\\kappa=1$"), ("ConsKA", "ConsK1", "Construction, $\\kappa=1.55$ ($\\kappa$ of A)"),
          ("Swo", "ConsKA", "+ squeaky wheel loop (limit 11.3 s)"), ("Recomb", "Swo", "+ recombination ($T=14$ s)"), ("Harvest", "Recomb", "+ harvest (= A, $T=14$ s)")]
 rows = []
@@ -503,6 +506,9 @@ summary["ind"] = dict(big=(sb, sl, cntbig, tbig, st.mean(lt[k] for k in big)), s
 
 d = load("ind_support"); cfg = ["None", "A50", "A70", "A85", "Full"]; inst = complete(d, cfg); assert len(inst) == 160
 sup = {c: Cfg(d, inst, c) for c in cfg}
+# la fila del 70 % es la configuracion B: se usan las corridas principales (ind_B) para que coincida con las demas tablas
+dB = load("ind_B"); assert all(i in dB for i in inst)
+sup["A70"] = Cfg(dB, inst, "B")
 labels = {"None": "No requirement", "A50": "50\\%", "A70": "70\\% (B)", "A85": "85\\%", "Full": "Full support"}
 # apoyo real (semilla 1): archivo analisis_ind_apoyo_real.txt
 real = {}
