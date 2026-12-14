@@ -178,9 +178,7 @@ A single construction leaves a few bins with little load, usually the last ones,
 types that end up there depend on the profits. Squeaky wheel optimisation \citep{Joslin1999} repeats
 a construction, analyses the result and raises the priority of the troublesome elements.
 Here the elements are the box types, and the troublesome ones are those whose boxes ended up in poorly
-filled bins. We use the update rule of \citet{Lim2012}, which has no parameters. An earlier version of the method multiplied the weights of the types
-in the least loaded bins by a constant and added noise, with three parameters; with the other parameters fixed, the two rules tied on a development set
-with the eight classes of \citet{Martello2000} (Section~\ref{sec:e-mpv}), so we keep the simpler one. Algorithm~\ref{alg:swo} describes the loop.
+filled bins. We use the update rule of \citet{Lim2012}, which has no parameters. Algorithm~\ref{alg:swo} describes the loop.
 
 Let $\omega_t$ be a weight of type $t$, initially one, so that the profit used in a construction is
 $\omega_t\,p_t$ with $p_t$ from \eqref{eq:profit}. Let $S$ be the solution of the last construction. The load $\ell\in S$

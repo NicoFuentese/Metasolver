@@ -79,7 +79,7 @@ from 14 to 40 s 2.7 ($p=0.045$) and from 40 to 100 s 2.7 more ($p=0.12$), so the
 On classes 2 and 3 the order is different: with $T=100$ s \cfgA{} obtains 2518.3 bins, 0.7 below BRKGA and 4.3 above \citet{Mahvash2018}; on the eight classes it needs $T=100$ s to
 come within 1.3 bins of \citet{Mahvash2018} (9767.3 against 9766). Against the totals of the preprint of BRKGA (7253 and 9772), \cfgA{} is 1.3 bins above with $T=14$ s, 1.3 below with $T=40$ s and 4.0 below with $T=100$ s on classes 1 and 4--8, and 4.7 below on the eight classes with $T=100$ s. Differences of this size are small compared with
 what machines and the numbers of runs can change, so we read them as a tie.
-We examined whether the weaker result on classes 2 and 3 comes from the update rule. We compared the rule of \citet{Lim2012} with the multiplicative rule of an earlier version of the method (Section~\ref{sec:m-swo}),
+We examined whether the weaker result on classes 2 and 3 comes from the update rule. We compared the rule of \citet{Lim2012} with a multiplicative rule that multiplies the weights of the types in the least loaded bins by a constant and adds noise (three parameters),
 both with the same parameters ($T=20$ s, $\tau=0.005$ s, $K=10$, $\theta=0.95$, recombination of up to 60 s), with two seeds.
 On the 80 original instances of classes 2 and 3 the multiplicative rule obtains 2514.5 bins and the rule of \citet{Lim2012} 2515.5 (1.0 bin; worse in 2 instances, better in none, $p=0.16$).
 On the generated instances of the development set, the multiplicative rule saves 3.0 bins in classes 2 and 3 (better in 5 instances, worse in 3, $p=0.13$); in classes 1 and 4--8
