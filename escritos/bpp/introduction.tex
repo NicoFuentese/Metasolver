@@ -7,9 +7,11 @@ hold a set of rectangular boxes \citep{Martello2000}. It appears whenever goods 
 containers, trucks or pallets, and in practice it comes with constraints such as the vertical support
 of the boxes \citep{Bortfeldt2013}. The problem is strongly NP-hard, exact methods solve only small
 instances, and the benchmark of \citet{Martello2000} has served for more than two decades as the test bed
-of heuristics.
+of heuristics. Its instances have at most 200 boxes and, on average, about four boxes per bin. A pallet or a container
+usually holds many more: the industrial instances of \citet{Elhedhli2019} and the large instances of \citet{Feng2015}
+have up to 2000 and 5000 boxes, and more than a hundred boxes per bin.
 
-Two families of heuristics dominate this benchmark. Metaheuristics such as guided local search
+Two families of heuristics dominate the benchmark of \citet{Martello2000}. Metaheuristics such as guided local search
 \citep{Faroe2003}, tabu search \citep{Crainic2009}, GRASP with variable neighbourhood descent
 \citep{Parreno2010} and the biased random key genetic algorithm (BRKGA) of \citet{Goncalves2013} search
 over complete solutions. Column generation methods \citep{Mahvash2018,Elhedhli2019} build bins as
@@ -21,8 +23,11 @@ a constructive single container algorithm and selects among them with a set cove
 \citep{Eley2003,Che2011}, as \citet{Monaci2006} did for two-dimensional bin packing. To our knowledge, this approach has not been
 evaluated on the benchmark of \citet{Martello2000}.
 
-This paper shows that a strong single container loader, used as a constructive heuristic, is enough to reach the
-level of the best published results, and measures what a recombination of its bins adds. A strong algorithm for the single
+With four boxes per bin, the difficulty lies in deciding which boxes share a bin, and loading one bin is easy. With a hundred
+boxes per bin, the difficulty moves to the load of each bin, which is the single container loading problem, for which specialised
+algorithms exist \citep{Fanslau2010,Zhu2012,Araya2017}. This paper builds a bin packing method on one of these algorithms and shows
+that it is competitive with the best published results when the bins hold few boxes and clearly better when they hold many.
+A strong algorithm for the single
 container loading problem maximises the volume loaded into one container, but when it loads the bins one at a time it tends
 to fill the first bins well and to leave the large boxes, which are the hardest to combine, for the last ones. We load each bin
 with BSG, a beam search for the single container loading problem \citep{Araya2014,Araya2017}, and guide it with a profit per box
@@ -46,24 +51,25 @@ incumbent is already the best combination in the pool, so that no integer progra
   that a squeaky wheel loop learns with the parameter-free rule of \citet{Lim2012} (Section~\ref{sec:method}).
   \citet{Lim2012} designed this loop for container loading, with their own construction heuristic, and evaluated it on container loading instances;
   we pair it with a beam search loader and initial profits $v^\kappa$, and, to our knowledge, it had not been applied to the 3D-BPP.
-  On classes 1 and 4--8 the loop saves 120.7 bins over a single construction (better in 124 instances, worse in none; Section~\ref{sec:e-ablation}). The method has a single time budget,
-  and its remaining parameters are tuned once with irace for each type of benchmark. With fixed orientation it obtains on the
-  benchmark of \citet{Martello2000} totals at the level of the best published ones: 7254.3 bins on classes 1 and 4--8 with
+  The method has a single time budget, and its remaining parameters are tuned once with irace for each type of benchmark.
+\item \emph{Results at the level of the best published ones on the classical benchmark.} With fixed orientation the method obtains on the
+  benchmark of \citet{Martello2000} 7254.3 bins on classes 1 and 4--8 with
   14~s per instance, against 7258 for BRKGA \citep{Goncalves2013}, and 7249.0 with 100~s, against 7252 for the column
   generation of \citet{Mahvash2018}, and 9767.3 on the eight classes against 9766; we read these differences of a few bins as ties. With rotations its total on the eight classes is 8991.7 bins against 9013. Its weak point
-  is classes 2 and 3 without rotations, 4.3 bins above \citet{Mahvash2018}, which the update rule does not explain by itself.
-\item \emph{Recombination of the bins of the search, as a saving of time.} Selecting among patterns produced by a single
+  is classes 2 and 3 without rotations, 4.3 bins above \citet{Mahvash2018}, which the update rule does not explain by itself (Section~\ref{sec:e-mpv}).
+\item \emph{Better results when the bins hold many boxes, with vertical support enforced inside the loader.} On the industrial instances of \citet{Elhedhli2019}, in which
+  every box must have 70\% of its base supported, the method uses 5.9\% fewer bins than their column generation over layers
+  for $n\ge 500$, and is about ten times faster after scaling by processor speed; on the 151 instances that can be paired it is better in 49 and worse in 1
+  (Section~\ref{sec:e-ind}). On the instances of \citet{Feng2015}, with up to 5000 boxes, rotations and no
+  support requirement, the same configuration uses 26\% fewer containers than their hybrid genetic algorithm (Section~\ref{sec:e-large}).
+\item \emph{A measure of what each component adds.} On classes 1 and 4--8 the profits $v^\kappa$ save 189.0 bins in a single construction and the loop
+  saves 120.7 more (better in 124 instances, worse in none; Section~\ref{sec:e-ablation}). On the industrial instances a single run of the sequential BSG
+  already uses 5.4\% fewer bins than the column generation over layers, and the loop adds 0.5\% (Section~\ref{sec:e-ind-comp}).
+  The recombination acts as a saving of search time. Selecting among patterns produced by a single
   container algorithm goes back to \citet{Eley2003} and \citet{Che2011}; here the patterns are produced by the learning loop
   itself, and the LP of the pool gives a stopping rule and a reduced-cost fixing. Against the loop alone run for the same time,
-  the recombination saves 6.7 bins with 4~s and 4.7 with 14~s on classes 1 and 4--8, and with 14~s (11.2~s on average) it comes within
-  1.3 bins of what the loop alone obtains with 40~s (30.2~s); with longer budgets the difference is within the variation, and in most runs the LP proves that the pool,
-  and not the recombination, limits the result (Section~\ref{sec:e-ablation}).
-\item \emph{Vertical support inside the loader.} On industrial instances with the distribution of \citet{Elhedhli2019}, in which
-  every box must have 70\% of its base supported, the method uses 5.9\% fewer bins than their column generation over layers
-  for $n\ge 500$, and is about ten times faster after scaling by processor speed. A single run of the sequential BSG already uses
-  5.4\% fewer bins than that method, so the gain comes from the loader; the loop adds 0.5\%, and the partitioning recombination is
-  applicable but brings no gain (Section~\ref{sec:e-ind-comp}). On the instances of \citet{Feng2015}, with up to 5000 boxes, rotations and no
-  support requirement, the same configuration uses 26\% fewer containers than their hybrid genetic algorithm (Section~\ref{sec:e-large}).
+  it saves 6.7 bins with 4~s and 4.7 with 14~s on classes 1 and 4--8; with longer budgets and on the industrial instances it brings no gain, and in most runs the LP proves that the pool,
+  and not the recombination, limits the result.
 \item \emph{A controlled evaluation.} We use matched-time controls and paired tests, and report results on instances that were
   not used to tune the method, among them a test set that took no part in any decision.
 \end{itemize}

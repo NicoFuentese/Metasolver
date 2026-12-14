@@ -45,21 +45,20 @@ Nicol\'as Fuentes\\[2pt]
 \maketitle
 
 \begin{abstract}
-We show that a strong algorithm for the single container loading problem, used as a constructive heuristic, is enough to
-obtain results at the level of the best published ones for the three-dimensional bin packing problem. A beam search loads
+Heuristics for the three-dimensional bin packing problem are usually compared on the benchmark of Martello, Pisinger and Vigo,
+whose instances have at most 200 boxes and about four boxes per bin. Pallets and containers usually hold more than a hundred boxes,
+and there the result depends on how well each bin is loaded. We propose a method built on a strong algorithm for the single
+container loading problem. A beam search loads
 the bins one at a time, guided by profits per box type that a squeaky wheel loop learns from one construction to the next with a
 parameter-free update rule; when the boxes need vertical support, it is enforced inside the beam search. The bins built
 during the search form a pool of patterns that a set covering model recombines at the end (a set partitioning model, under
-vertical support), and the LP relaxation of the pool certifies in most runs that the pool holds nothing better.
-On the benchmark of Martello, Pisinger and Vigo with fixed orientation, the method ties the best published totals: 7254.3 bins on classes 1 and 4--8
+vertical support). On the classical benchmark with fixed orientation the method ties the best published totals: 7254.3 bins on classes 1 and 4--8
 with 14~s per instance and 7249.0 with 100~s, against 7258 for a biased random key genetic algorithm and 7252 for a column
-generation method, and 9767.3 on the eight classes against 9766, with classes 2 and 3, the test set, as its weak point (2518.3 against 2514).
-With rotations it obtains 8991.7 bins on the eight classes, 0.24\% below the 9013 of the column generation. Profits and the learning loop
-explain most of the result. The recombination acts as a saving of search time: with short budgets it saves 4 to 7 bins, and with
-14~s it comes within 1.3 bins of what the loop alone obtains with 40~s; with longer budgets it is neutral. On industrial instances in which
-70\% of the base of every box must be supported, the method uses 5.9\% fewer bins than a column generation over layers for
-500 boxes or more, in about a tenth of the time, and a single run of the sequential beam search already uses 5.4\% fewer.
-On published instances with up to 5000 boxes, rotations and no support requirement, it uses 26\% fewer containers than a hybrid genetic algorithm.
+generation method, and 9767.3 on the eight classes against 9766. With rotations it uses 0.24\% fewer bins than the column generation on the eight classes.
+On instances with more than a hundred boxes per bin it is clearly better than the published results. On industrial instances with up to 2000 boxes, in which
+70\% of the base of every box must be supported, it uses 5.9\% fewer bins than a column generation over layers for
+500 boxes or more, in about a tenth of the time. On instances with up to 5000 boxes, rotations and no support requirement, it uses 26\% fewer containers than a hybrid genetic algorithm.
+An ablation shows that the profits and the learning loop explain most of the result, and that the recombination helps only with short time budgets.
 \end{abstract}
 
 \noindent\textbf{Keywords:} three-dimensional bin packing; set covering; squeaky wheel optimisation;

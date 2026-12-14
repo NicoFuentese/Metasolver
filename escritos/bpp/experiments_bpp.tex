@@ -20,13 +20,13 @@ The benchmark of \citet{Martello2000} has eight classes, four sizes ($n\in\{50,1
 class and size. We use the 240 instances of classes 1 and 4--8 and, separately, the 80 instances of classes 2 and 3. In classes 1 to 3 the dominant box type is the same
 box with its dimensions permuted (thin in width, height or depth), so some articles, such as \citet{Faroe2003} and \citet{Crainic2009}, report only classes 1 and 4--8, and others, such as \citet{Lodi2002} and \citet{Goncalves2013},
 report the eight classes; we give both totals. With fixed orientation the three classes are not equivalent for a constructive method,
-since the loader fills the bin from the floor. We also use a blind set of 128 instances generated with the distribution of the benchmark
+since the loader fills the bin from the floor. The bins of this benchmark hold few boxes: 4.1 per bin on average in the best published solutions, from 1.7 in class 4 to 8.6 in class 7. We also use a blind set of 128 instances generated with the distribution of the benchmark
 (eight classes, four sizes, four instances each). A development set of 240 generated instances of classes 1 and 4--8, disjoint from all of these,
 was used to tune the parameters (Section~\ref{sec:m-params}), and 80 generated instances of classes 2 and 3, with the same generator and seeds of the same form, were used only to compare the two update rules below. The industrial instances are the 160 files that the authors of \citet{Elhedhli2019} sent us on request (four
 classes, $n$ from 50 to 2000, five instances per cell), with the pallet of $1200\times 800\times 2055$ mm of the article; their lower
 bounds agree with those that the article reports instance by instance (its Tables A.1--A.4) in 151 of the 160 instances; since the correspondence
 is not certain for the other nine, we compare means per cell, and pair the instances only where the bounds agree. Finally, the 315 instances of \citet{Feng2015} have $n$ from 100 to 5000, a container of $20\times8\times8$ ft, six orientations
-and no support requirement (Section~\ref{sec:e-large}).
+and no support requirement (Section~\ref{sec:e-large}). In these two sets the bins hold many boxes: 132 and 136 per bin on average in our solutions.
 
 \paragraph{Configurations.}
 We use configuration~\cfgA{} for the benchmark of \citet{Martello2000} and \cfgB{} for the industrial instances (Table~\ref{tab:params}; Section~\ref{sec:m-params}).
