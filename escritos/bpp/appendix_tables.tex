@@ -2,7 +2,46 @@
 \section{Additional tables}
 \label{app:tables}
 
-This appendix collects the tables that support Section~\ref{sec:experiments-bpp}: the totals of \cfgA{} and of the squeaky wheel loop alone with fixed orientation (Table~\ref{tab:e-main}), the processors of the methods of the literature (Table~\ref{tab:e-machines}), the totals with rotations (Table~\ref{tab:e-rot}), the options of each configuration (Table~\ref{tab:e-commands}) and how the recombination ends (Table~\ref{tab:e-outcome}). The results by class and size are in Appendix~\ref{app:cells}.
+This appendix collects the figure and tables that support Section~\ref{sec:experiments-bpp}: the curve of quality against time (Figure~\ref{fig:e-curve}), the totals by class against the literature (Table~\ref{tab:e-lit}), the bins saved by the recombination in each set (Table~\ref{tab:e-sets}), the totals of \cfgA{} and of the squeaky wheel loop alone with fixed orientation (Table~\ref{tab:e-main}), the processors of the methods of the literature (Table~\ref{tab:e-machines}), the totals with rotations (Table~\ref{tab:e-rot}), the options of each configuration (Table~\ref{tab:e-commands}) and how the recombination ends (Table~\ref{tab:e-outcome}). The results by class and size are in Appendix~\ref{app:cells}.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.92\textwidth,height=6.2cm,xmode=log,xmin=1,xmax=150,ymin=7244,ymax=7290,ytick={7250,7260,7270,7280,7290},
+  xlabel={Mean time per instance (s)},ylabel={Total bins, classes 1 and 4--8},grid=major,
+  legend style={font=\footnotesize,at={(0.5,-0.24)},anchor=north,legend columns=2},tick label style={font=\footnotesize}]
+\input{tables/v2_fig_curve}
+\addplot[dashed,no marks,domain=1:150] {7252};
+\addlegendentry{Mahvash et al. (7252)}
+\addplot[dotted,no marks,domain=1:150] {7258};
+\addlegendentry{BRKGA (7258)}
+\end{axis}
+\end{tikzpicture}
+\caption{Total bins against mean time per instance on the 240 original instances (mean of three seeds; bars: standard deviation). Circles: \cfgA{} with $T=2$, 4, 14, 40 and 100 s. Triangles: the squeaky wheel loop alone with
+a time limit of $0.81\,T$, the mean time of \cfgA{}. Square, diamond, pentagon and star: BRKGA, space defragmentation, GVND and LCGA, with the times scaled to our machine (Table~\ref{tab:e-scaled}). The bar of BRKGA goes from its scaled wall-clock time to four times that time, the time of one core if the speed-up of its parallel implementation were linear.
+The horizontal lines are the totals of \citet{Mahvash2018}, whose time with fixed orientation is not reported (107 to 137 s scaled from their times with rotations, Table~\ref{tab:e-scaled}), and of BRKGA.}
+\label{fig:e-curve}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\small\setlength{\tabcolsep}{4pt}
+\caption{Total bins per class (sum of the four sizes, ten instances each), with fixed orientation (upper panel) and with rotations (lower panel). Published values: GVND \citep{Parreno2010}, BRKGA \citep{Goncalves2013}, SD \citep{Zhu2012SD} and \citet{Mahvash2018} (Mahvash CG in the lower panel); \cfgA{}: mean over three seeds.
+``Equal time'': $T$ is the scaled wall-clock time that BRKGA needs for its 200 generations in each class and size. The best value of each row and panel is in bold. $^\dagger$Mean time per instance, scaled to our machine (Table~\ref{tab:e-scaled}); mean of the runs for \cfgA{}.
+$^\ast$From the scaled wall-clock time of BRKGA to four times that time (one core, linear speed-up). $^\ddagger$CPU time reported by \citet{Mahvash2018}, from the smallest to the largest size (Intel 2.2 GHz, not scaled).}
+\label{tab:e-lit}
+\resizebox{\textwidth}{!}{\input{tables/v2_lit}}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\small\setlength{\tabcolsep}{4pt}
+\caption{Bins saved by the recombination: difference between the total of \cfgA{} and that of the squeaky wheel loop alone with the same time (A$-$S), for each set of instances and budget $T$; a negative value means that the recombination helps.
+$p$: Wilcoxon signed-rank test on the means per instance (three seeds); in bold, $p<0.05$. The sets are described in Section~\ref{sec:e-setup}.}
+\label{tab:e-sets}
+\input{tables/v2_sets}
+\end{table}
+
 
 \begin{table}[!htbp]
 \centering

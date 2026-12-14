@@ -57,7 +57,7 @@ incumbent is already the best combination in the pool, so that no integer progra
   itself, and the LP of the pool gives a stopping rule and a reduced-cost fixing. Against the loop alone run for the same time,
   the recombination saves 6.7 bins with 4~s and 4.7 with 14~s on classes 1 and 4--8, and with 14~s (11.2~s on average) it comes within
   1.3 bins of what the loop alone obtains with 40~s (30.2~s); with longer budgets the difference is within the variation, and in most runs the LP proves that the pool,
-  and not the recombination, limits the result (Sections~\ref{sec:e-ablation} and \ref{sec:e-recomb}).
+  and not the recombination, limits the result (Section~\ref{sec:e-ablation}).
 \item \emph{Vertical support inside the loader.} On industrial instances with the distribution of \citet{Elhedhli2019}, in which
   every box must have 70\% of its base supported, the method uses 5.9\% fewer bins than their column generation over layers
   for $n\ge 500$, and is about ten times faster after scaling by processor speed. A single run of the sequential BSG already uses
