@@ -206,7 +206,7 @@ summary["scaled_times"] = {k: scaled(t, k) for k, t in (("BRKGA", t_brkga), ("GV
 summary["brkga_core_time"] = t_brkga_core
 
 # tabla compacta: totales de las clases 1 y 4-8 y tiempo por instancia escalado a nuestra maquina
-rows = [f"Mahvash et al. \\citep{{Mahvash2018}} & 7252 & not reported\\\\",
+rows = [f"Mahvash et al. \\citep{{Mahvash2018}} & 7252 & not reported$^\\ddagger$\\\\",
         f"BRKGA \\citep{{Goncalves2013}} & 7258 & {rng_b}$^\\ast$\\\\",
         f"Space defragmentation \\citep{{Zhu2012SD}} & 7269 & {fnum(scaled(30.0, 'SD'))}\\\\",
         f"LCGA \\citep{{Elhedhli2019}} & 7284 & {fnum(scaled(3.17, 'LCGA'))}\\\\",

@@ -65,7 +65,7 @@ and a mean time to the best solution of 33.4~s on the same processor (10.9~s sca
 \centering
 \small\setlength{\tabcolsep}{6pt}
 \caption{Totals of the literature on classes 1 and 4--8 (fixed orientation) and time per instance scaled to our machine by the rule of three on the PassMark single-thread rating ($t\,R/3741$); GVND and SD: time limits, BRKGA and LCGA: mean times.
-Ours: \cfgA{}, mean over three seeds, with the mean time of the runs on our machine. $^\ast$BRKGA evaluates its population in parallel: the range goes from its scaled wall-clock time to four times that time (one core, assuming a linear speed-up on the four cores of its processor).}
+Ours: \cfgA{}, mean over three seeds, with the mean time of the runs on our machine. $^\ast$BRKGA evaluates its population in parallel: the range goes from its scaled wall-clock time to four times that time (one core, assuming a linear speed-up on the four cores of its processor). $^\ddagger$Not reported with fixed orientation; with rotations, on the same instances, the same method takes from 8 s per instance with 50 boxes to 877 s with 200 (Intel 2.2 GHz, not scaled).}
 \label{tab:e-scaled}
 \input{tables/v2_scaled}
 \end{table}
@@ -74,25 +74,13 @@ Ours: \cfgA{}, mean over three seeds, with the mean time of the runs on our mach
 \label{sec:e-mpv}
 
 
-Figure~\ref{fig:e-curve} and Table~\ref{tab:e-main} (Appendix~\ref{app:tables}) show how the result improves with the budget. On classes 1 and 4--8, raising $T$ from 2 to 4 s saves 9.7 bins ($p=10^{-4}$), from 4 to 14 s 7.7 ($p=0.0012$),
-from 14 to 40 s 2.7 ($p=0.045$) and from 40 to 100 s 2.7 more ($p=0.12$), so the curve flattens beyond 40 s. Compared with the totals of the literature (Table~\ref{tab:e-lit}), \cfgA{} with $T=14$ s (11.2 s on average) obtains 7254.3 bins,
-3.7 fewer than BRKGA, which needs between 13.6 and 54.5 s on our machine (Table~\ref{tab:e-scaled}); with $T=40$ s it equals the total of \citet{Mahvash2018} (7251.7 against 7252) and with $T=100$ s it is 3.0 bins below it.
-On classes 2 and 3 the order is different: with $T=100$ s \cfgA{} obtains 2518.3 bins, 0.7 below BRKGA and 4.3 above \citet{Mahvash2018}; on the eight classes it needs $T=100$ s to
-come within 1.3 bins of \citet{Mahvash2018} (9767.3 against 9766). Against the totals of the preprint of BRKGA (7253 and 9772), \cfgA{} is 1.3 bins above with $T=14$ s, 1.3 below with $T=40$ s and 4.0 below with $T=100$ s on classes 1 and 4--8, and 4.7 below on the eight classes with $T=100$ s. Differences of this size are small compared with
-what machines and the numbers of runs can change, so we read them as a tie.
-We examined whether the weaker result on classes 2 and 3 comes from the update rule. We compared the rule of \citet{Lim2012} with a multiplicative rule that multiplies the weights of the types in the least loaded bins by a constant and adds noise (three parameters),
-both with the same parameters ($T=20$ s, $\tau=0.005$ s, $K=10$, $\theta=0.95$, recombination of up to 60 s), with two seeds.
-On the 80 original instances of classes 2 and 3 the multiplicative rule obtains 2514.5 bins and the rule of \citet{Lim2012} 2515.5 (1.0 bin; worse in 2 instances, better in none, $p=0.16$).
-On the generated instances of the development set, the multiplicative rule saves 3.0 bins in classes 2 and 3 (better in 5 instances, worse in 3, $p=0.13$); in classes 1 and 4--8
-it uses 2.5 more (6 and 12, $p=0.64$), and on the eight classes the two rules tie (0.5 bins, $p=0.63$). None of these differences is significant.
-The difference between the rules on the original instances is smaller than the 4.3 bins by which \cfgA{} is above \citet{Mahvash2018}, so the rule does not explain the weaker result by itself,
-and we did not isolate the other causes. We keep the rule of \citet{Lim2012} because it has no parameters.
-
-Table~\ref{tab:e-lit} gives the totals by class, with \cfgA{} run at the scaled wall-clock time of BRKGA (column ``equal time''), with $T=40$ s, whose mean time (31.7 s) is below that of one core of BRKGA, and with $T=100$ s. The cells by size are in Appendix~\ref{app:cells}.
-At equal time \cfgA{} obtains $7254.7\pm 0.6$ bins on classes 1 and 4--8, 3.3 below BRKGA, and it is below BRKGA in 10 of the 24 cells, equal in 9 and above in 5 (against \citet{Mahvash2018}: 2, 14 and 8);
-on classes 2 and 3 it is 3.0 bins above BRKGA (2522.0 against 2519), so on the eight classes it ties BRKGA (9776.7 against 9777; 10, 14 and 8 of 32 cells) and is below GVND in 16 cells and above in 2.
-Within the time of one core of BRKGA, \cfgA{} with $T=40$ s obtains 7251.7 bins on classes 1 and 4--8, 6.3 below BRKGA and level with \citet{Mahvash2018} (7252), and 9770.7 on the eight classes, 6.3 below BRKGA (9777).
-The time to the best solution that \citet{Goncalves2013} report, scaled, is 2.0 s on classes 1 and 4--8; with that budget \cfgA{} obtains 7281.7 bins, 23.7 above BRKGA. This is not a fair comparison, since BRKGA cannot know when it has found its best solution; we use the time of its 200 generations.
+Figure~\ref{fig:e-curve} and Table~\ref{tab:e-main} (Appendix~\ref{app:tables}) show how the result improves with the budget: on classes 1 and 4--8 each step of $T$ up to 14 s saves several bins ($p\le 0.0012$),
+and the curve flattens beyond 40 s. With $T=14$ s (11.2 s on average) \cfgA{} obtains 7254.3 bins, 3.7 fewer than BRKGA, which needs between 13.6 and 54.5 s on our machine (Table~\ref{tab:e-scaled});
+with $T=40$ s it equals the total of \citet{Mahvash2018} (7251.7 against 7252) and with $T=100$ s it is 3.0 bins below it. On classes 2 and 3, with $T=100$ s, it is 0.7 bins below BRKGA and 4.3 above \citet{Mahvash2018},
+so on the eight classes it comes within 1.3 bins of them (9767.3 against 9766). At the scaled time of BRKGA (Table~\ref{tab:e-lit}, column ``equal time'') it ties BRKGA on the eight classes (9776.7 against 9777).
+Differences of a few bins are small compared with what machines and numbers of runs can change, so we read these results as ties with the best published methods.
+The gap on classes 2 and 3 does not come from the update rule alone: a multiplicative rule with three parameters saves only 1.0 bin there ($p=0.16$; two seeds, $T=20$ s) and ties the rule of \citet{Lim2012} on the generated instances of the eight classes,
+so we keep the rule without parameters. The cells by size are in Appendix~\ref{app:cells}.
 
 \begin{figure}[!htbp]
 \centering
@@ -127,10 +115,9 @@ $^\ast$From the scaled wall-clock time of BRKGA to four times that time (one cor
 \label{sec:e-rot}
 
 
-With rotations only the generation of blocks changes. On the eight classes (lower panel of Table~\ref{tab:e-lit}) \cfgA{} obtains 9013.7 bins with $T=4$ s, 9007.0 with $T=14$ s and 8991.7 with $T=100$ s, against 9013 for \citet{Mahvash2018}. It ties them with $T=4$ s (3.2 s on average) and is 6.0 and 21.3
-bins below (0.24\%) with $T=14$ and 100 s (11.1 and 77.8 s on average). The margin is clear in classes 1 and 4--8 (9.3, 12.7 and 21.0 bins below the 6854 of \citet{Mahvash2018}) and absent in classes 2 and 3, where $T=14$ s is 6.7 bins above and $T=100$ s ties (2158.7 against 2159).
-The times of \citet{Mahvash2018} grow from 8 s per instance with 50 boxes to 877 s with 200, whereas \cfgA{} takes 9.6 to 12.5 s with $T=14$ s and 68 to 89 s with $T=100$ s over the same sizes: with $T=14$ s it is faster from 100 boxes on, and with $T=100$ s it is as fast at 100 boxes and 3.5 to 10 times faster at 150 and 200, although the machines are different.
-BRKGA with rotations is not shown because, in three cells, its average is below the lower bound that \citet{Mahvash2018} report. The recombination helps less than without rotations (Section~\ref{sec:e-recomb}).
+With rotations only the generation of blocks changes. On the eight classes (lower panel of Table~\ref{tab:e-lit}) \cfgA{} ties \citet{Mahvash2018} with $T=4$ s (9013.7 against 9013)
+and is 21.3 bins below with $T=100$ s (8991.7); the margin comes from classes 1 and 4--8, and classes 2 and 3 tie. Their time grows from 8 s per instance with 50 boxes to 877 s with 200,
+while \cfgA{} with $T=100$ s takes 68 to 89 s. BRKGA is not shown because, in three cells, its average is below the lower bound that \citet{Mahvash2018} report.
 
 \subsection{Contribution of the components}
 \label{sec:e-ablation}
