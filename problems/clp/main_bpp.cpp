@@ -58,9 +58,10 @@ static vector< vector<int> > type_items;
  * instancias de Martello, Pisinger y Vigo (2000) tienen varias instancias, cada una precedida
  * por una linea de tres numeros (la primera es el numero de la instancia): se lee la
  * instancia inst (desde 1). Las cajas identicas se agrupan en tipos. Con rot, las cajas se
- * pueden rotar en las 6 orientaciones; si no, la orientacion es fija.
+ * pueden rotar en las 6 orientaciones; con rot_z, solo en torno al eje vertical (la altura
+ * queda vertical); si no, la orientacion es fija.
  */
-static vector<int> read_instance(const string& file, bool rot, int inst){
+static vector<int> read_instance(const string& file, bool rot, bool rot_z, int inst){
 	ifstream in(file.c_str());
 	if(!in){
 		cerr << "No se pudo abrir el archivo " << file << endl;
@@ -90,7 +91,7 @@ static vector<int> read_instance(const string& file, bool rot, int inst){
 		if(!type.count(d)){
 			int t=clpState::types.size();
 			type[d]=t;
-			clpState::types.push_back(new BoxShape(t, t, d[0], d[1], d[2], rot, rot, rot));
+			clpState::types.push_back(new BoxShape(t, t, d[0], d[1], d[2], rot, rot, rot || rot_z));
 			left.push_back(0);
 			type_items.push_back(vector<int>());
 		}
@@ -691,6 +692,7 @@ int main(int argc, char** argv){
 	args::ValueFlag<double> _maxtime(parser, "double", "Timelimit of the search in each bin in the construction (seconds, without the block generation). Default: 0.02", {'t', "timelimit"});
 	args::ValueFlag<double> _improve_time(parser, "double", "Timelimit of BSG in the improvement phase, relative to -t. Default: 1", {"improve_time"});
 	args::ValueFlag<double> _budget(parser, "double", "Total time budget in seconds, recombination included: the search uses --budget_frac of it and the recombination (needs HiGHS) the rest, at least 0.5 s. Replaces -T and --milp", {"budget"});
+	args::ValueFlag<double> _tau_frac(parser, "double", "Caps the time per bin (-t) at this fraction of the search time divided by the lower bound on the number of bins, so that one construction takes about that fraction of the search time on any size", {"tau_frac"});
 	args::ValueFlag<double> _budget_frac(parser, "double", "With --budget: fraction of the budget for the search. Default: 0.8", {"budget_frac"});
 	args::ValueFlag<double> _total_time(parser, "double", "Total timelimit (seconds). Default: 60", {'T', "total_time"});
 	args::ValueFlag<double> _alpha(parser, "double", "Alpha parameter. Default: 2.4407", {"alpha"});
@@ -721,6 +723,7 @@ int main(int argc, char** argv){
 	args::ValueFlag<string> _support(parser, "string", "Vertical support: none, full (the whole base of every box rests on the floor or on flat tops), corners (the four bottom corners rest on boxes or on the floor, as in BSG_ULD) or area (at least min_overlap, by default 0.7, of the base rests on boxes). Default: none", {"support"});
 	args::ValueFlag<double> _min_overlap(parser, "double", "With --support area: minimum proportion of the base of every box that rests on boxes. With --support corners: a box is also supported if this proportion of its base rests on boxes (BSG_ULD). Default: 0.7 with area, 0 otherwise", {"min_overlap"});
 	args::Flag _rot(parser, "rot", "The boxes can be rotated (6 orientations). Default: fixed orientation", {"rot"});
+	args::Flag _rot_z(parser, "rot_z", "The boxes can be rotated only about the vertical axis (2 orientations)", {"rot_z"});
 	args::Flag _corner_anchor(parser, "corner_anchor", "Anchor each space at its closest corner of the bin (default: at the origin)", {"corner_anchor"});
 	args::Flag _scratch(parser, "scratch", "Insertion of boxes also with a reload from scratch of each bin", {"scratch"});
 	args::Flag _no_ruin(parser, "no_ruin", "Ablation: insertion of boxes without ruin and recreate", {"no_ruin"});
@@ -795,12 +798,13 @@ int main(int argc, char** argv){
 	double begin_time=wall_time();
 	auto elapsed=[&](){ return wall_time()-begin_time; };
 
-	vector<int> left=read_instance(_file.Get(), _rot, (_inst)? _inst.Get() : 1);
+	vector<int> left=read_instance(_file.Get(), _rot, _rot_z, (_inst)? _inst.Get() : 1);
 	const vector<int> total=left;
 	bin.type=0; bin.max_weight=HUGE_VAL; bin.cost=1;
 	bin.dev[0]=bin.L; bin.dev[1]=bin.W; bin.dev[2]=bin.H;
 	bin.volume=(double) bin.L*bin.W*bin.H;
 	int lb=lower_bound(left);
+	if(_tau_frac) P.time=min(P.time, _tau_frac.Get()*total_time/max(lb, 1));
 	double kappa=(_kappa)? _kappa.Get() : 2.0;
 	vector<double> base_profit;
 	for(const BoxShape* b : clpState::types)

@@ -165,9 +165,7 @@ for name, cls in groups:
     tbr = st.mean([float(gon[k]["BRKGA_T200"]) for k in ks]); tbr_at = st.mean([float(gon[k]["BRKGA_aT"]) for k in ks])
     brk[name] = dict(a=a, sd=sds, bt=bt, ta=ta, br=br, mv=mv, gv=gv, cb=cb, cm=cm, cg=cg, a_at=a_at, t_at=t_at, cb_at=cb_at, sd_at=sds_at, tbr=tbr, tbr_at=tbr_at)
     rows.append(f"{name} & {pm(a, sds)} & {fnum(ta)} & {fnum(br, 0)} & {fnum(mv, 0)} & {fnum(gv, 0)} & {cb} & {cm} & {cg}\\\\")
-write("v2_brkga.tex", "\\begin{tabular}{@{}lrrrrrccc@{}}\n\\toprule\n & \\multicolumn{2}{c}{A with $T=$ time of BRKGA} & \\multicolumn{3}{c}{Published totals} & \\multicolumn{3}{c}{Cells: A below/equal/above}\\\\\n"
-      "\\cmidrule(lr){2-3}\\cmidrule(lr){4-6}\\cmidrule(lr){7-9}\n & Bins & Time (s) & BRKGA & Mahvash & GVND & BRKGA & Mahvash & GVND\\\\\n\\midrule\n"
-      + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+pass  # (tabla v2_brkga.tex retirada del articulo)
 summary["brkga"] = brk
 
 # tabla por celda (apendice)
@@ -207,11 +205,28 @@ with open(os.path.join(HERE, "literature", "mahvash_table1.csv"), newline="") as
 mah_cpu = [float(r["CPU"]) for r in mah_t1 if r["class"] in "145678"]
 mah_mean = sum(mah_cpu) / len(mah_cpu)
 mah_rng = f"{mah_mean * MAH_PM[0] / PM['ours']:.0f}--{mah_mean * MAH_PM[1] / PM['ours']:.0f}"
+mah_mean8 = sum(float(r["CPU"]) for r in mah_t1) / len(mah_t1)
+mah_rng8 = f"{mah_mean8 * MAH_PM[0] / PM['ours']:.0f}--{mah_mean8 * MAH_PM[1] / PM['ours']:.0f}"
 mah_size = {n: sum(float(r["CPU"]) for r in mah_t1 if r["n"] == str(n)) / 8 for n in (50, 200)}
 summary["mahvash_rot"] = {"mean_cpu_cl1458": mah_mean, "scaled_range": mah_rng,
                           "size50": [mah_size[50] * x / PM["ours"] for x in MAH_PM], "size200": [mah_size[200] * x / PM["ours"] for x in MAH_PM]}
 mach[-1] = ("Mahvash et al. \\citep{Mahvash2018}", "Intel, 2.2 GHz (model not given)", None, None,
             f"not reported; {mah_mean:.0f} s, mean with rotations$^\\ddagger$", mah_rng + " s$^\\ddagger$")
+# HGA-L (Feng et al. 2015): Pentium 4 de 3.4 GHz; tiempo medio de su Tabla 5 (21 tamanos); misma constante que tools/analysis/an_data_large.py
+PM["HGAL"] = 654.0
+with open(os.path.join(HERE, "literature", "feng2015_large.csv"), newline="") as fh:
+    t_hgal = st.mean(60 * float(r["time_min"]) for r in csv.DictReader(l for l in fh if not l.startswith("#")))
+mach.append(("HGA-L \\citep{Feng2015}", "Intel Pentium 4, 3.4 GHz", "HGAL", t_hgal, f"{t_hgal:.0f} s, mean, instances of Section~\\ref{{sec:e-large}}", f"{scaled(t_hgal, 'HGAL'):.0f} s"))
+# BRKGA/VND (Zudio et al. 2018), Tabla 2: bins y tiempo total medio por celda; procesador Intel Core i5 de 2.5 GHz (i5-2450M)
+PM["BRKGAVND"] = 1286.0
+with open(os.path.join(HERE, "literature", "zudio2018_table2.csv"), newline="") as fh:
+    zud = [r for r in csv.DictReader(l for l in fh if not l.startswith("#"))]
+zud_145 = round(sum(10 * float(r["z"]) for r in zud if int(r["class"]) in G145))
+zud_8 = round(sum(10 * float(r["z"]) for r in zud))
+assert (zud_145, zud_8) == (7253, 9771), (zud_145, zud_8)  # totales que el articulo da en su Tabla 2
+t_zud = st.mean(float(r["tt_s"]) for r in zud if int(r["class"]) in G145)
+mach.insert(2, ("BRKGA/VND \\citep{Zudio2018}", "Intel Core i5-2450M, 2.5 GHz", "BRKGAVND", t_zud, f"{t_zud:.0f} s, mean of 200 generations", fnum(scaled(t_zud, "BRKGAVND")) + " s"))
+summary["zudio"] = dict(total145=zud_145, total8=zud_8, time=t_zud, scaled=scaled(t_zud, "BRKGAVND"))
 rows = []
 for name, cpu, key, _, rep, sc in mach:
     rows.append(f"{name} & {cpu} & {'%d' % PM[key] if key else '1302--1678'} & {rep} & {sc}\\\\")
@@ -240,8 +255,8 @@ COLS = ("GVND", "SD", "BRKGA", "Mahvash", "Aeq", "A40", "A100")
 def lrow(label, cls):
     vals = [sum(lit[c][k] for c in cls) for k in COLS]
     best = min(vals)
-    def f(v): return fnum(v, 0 if abs(v - round(v)) < 1e-9 else 1)
-    return label + " & " + " & ".join(("\\textbf{%s}" % f(v) if abs(v - best) < 0.05 else f(v)) for v in vals) + "\\\\"
+    def f(v, i): return fnum(v, 1 if i >= 4 else 0)
+    return label + " & " + " & ".join(("\\textbf{%s}" % f(v, i) if abs(v - best) < 0.05 else f(v, i)) for i, v in enumerate(vals)) + "\\\\"
 rows = [lrow(str(c), (c,)) for c in CLASSES]
 rows.append("\\midrule")
 rows += [lrow("Classes 1, 4--8", G145), lrow("Classes 2, 3", (2, 3)), lrow("Eight classes", CLASSES)]
@@ -275,24 +290,26 @@ for b in BUD3:
         rows.append(f"{'A' if kind == 'A' else 'Squeaky wheel alone'}, $T={b}$ s & {pm(o.total, o.sd)} & {pm(q.total, q.sd)} & {fnum(o.total + q.total)} & {fnum(t)} s\\\\")
     rows.append("\\addlinespace[2pt]")
 rows[-1] = "\\midrule"
-rows.append(lit_row("Mahvash et al. (CG)", litsum(mah1, "CG", G145), litsum(mah1, "CG", (2, 3)), litsum(mah1, "CG", CLASSES), "8 to 877 s per size"))
-rows.append(lit_row("BRKGA$^\\dagger$", litsum(mah1, "BRKGA", G145), litsum(mah1, "BRKGA", (2, 3)), litsum(mah1, "BRKGA", CLASSES), "---"))
+rows.append(lit_row("Mahvash et al. (CG)", litsum(mah1, "CG", G145), litsum(mah1, "CG", (2, 3)), litsum(mah1, "CG", CLASSES), mah_rng8 + " s$^\\ddagger$"))
+rows.append(lit_row("BRKGA$^\\S$", litsum(mah1, "BRKGA", G145), litsum(mah1, "BRKGA", (2, 3)), litsum(mah1, "BRKGA", CLASSES), "---"))
 write("v2_rot.tex", "\\begin{tabular}{@{}lrrrl@{}}\n\\toprule\nConfiguration & Classes 1, 4--8 & Classes 2, 3 & Eight classes & Time per instance\\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 summary["rot"] = {p: {c: (rot[p][2][c].total, rot[p][2][c].sd, rot[p][2][c].t) for c in rot[p][2]} for p in rot}
 
-# tabla compacta: totales de las clases 1 y 4-8, con orientacion fija y con rotaciones, y tiempo por instancia escalado a nuestra maquina
-mah_rot145 = litsum(mah1, "CG", G145)
-rows = [f"Mahvash et al. \\citep{{Mahvash2018}} & 7252 & not reported & {fnum(mah_rot145, 0)} & {mah_rng}$^\\ddagger$\\\\",
-        f"BRKGA \\citep{{Goncalves2013}} & 7258 & {rng_b}$^\\ast$ & --- & ---\\\\",
-        f"Space defragmentation \\citep{{Zhu2012SD}} & 7269 & {fnum(scaled(30.0, 'SD'))} & --- & ---\\\\",
-        f"LCGA \\citep{{Elhedhli2019}} & 7284 & {fnum(scaled(3.17, 'LCGA'))} & --- & ---\\\\",
-        f"GVND \\citep{{Parreno2010}} & 7286 & {fnum(scaled(150.0, 'GVND'))} & --- & ---\\\\",
+# tabla compacta: totales de las clases 1 y 4-8 y de las ocho clases, con orientacion fija y con rotaciones, y tiempo por instancia escalado
+def lit8(k): return fnum(sum(lit[c][k] for c in CLASSES), 0)
+rows = [f"\\citet{{Mahvash2018}} & 7252 & {lit8('Mahvash')} & --- & {fnum(litsum(mah1, 'CG', G145), 0)} & {fnum(litsum(mah1, 'CG', CLASSES), 0)} & {mah_rng}$^\\ddagger$\\\\",
+        f"BRKGA/VND \\citep{{Zudio2018}} & {zud_145} & {zud_8} & {fnum(scaled(t_zud, 'BRKGAVND'))} & --- & --- & ---\\\\",
+        f"BRKGA \\citep{{Goncalves2013}} & 7258 & {lit8('BRKGA')} & {rng_b}$^\\ast$ & --- & --- & ---\\\\",
+        f"SD \\citep{{Zhu2012SD}} & 7269 & {lit8('SD')} & {fnum(scaled(30.0, 'SD'))} & --- & --- & ---\\\\",
+        f"LCGA \\citep{{Elhedhli2019}} & 7284 & --- & {fnum(scaled(3.17, 'LCGA'))} & --- & --- & ---\\\\",
+        f"GVND \\citep{{Parreno2010}} & 7286 & {lit8('GVND')} & {fnum(scaled(150.0, 'GVND'))} & --- & --- & ---\\\\",
         "\\midrule"]
 for b in (14, 100):
-    a_ = curves["curve_orig"][2][f"A{b}"]; r_ = rot["rot_orig"][2][f"A{b}"]
-    rows.append(f"A, $T={b}$ s (ours) & {pm(a_.total, a_.sd)} & {fnum(a_.t)} & {pm(r_.total, r_.sd)} & {fnum(r_.t)}\\\\")
-write("v2_scaled.tex", "\\begin{tabular}{@{}lrrrr@{}}\n\\toprule\n & \\multicolumn{2}{c}{Fixed orientation} & \\multicolumn{2}{c}{Rotations}\\\\\n\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}\n"
-      "Method & Bins & Time (s) & Bins & Time (s)\\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+    a_ = curves["curve_orig"][2][f"A{b}"]; a2 = curves["curve_cls23"][2][f"A{b}"]
+    r_ = rot["rot_orig"][2][f"A{b}"]; r2 = rot["rot_cls23"][2][f"A{b}"]
+    rows.append(f"\\cfgA{{}}, $T={b}$ s (ours) & {pm(a_.total, a_.sd)} & {fnum(a_.total + a2.total)} & {fnum(a_.t)} & {pm(r_.total, r_.sd)} & {fnum(r_.total + r2.total)} & {fnum(r_.t)}\\\\")
+write("v2_scaled.tex", "\\begin{tabular}{@{}lrrrrrr@{}}\n\\toprule\n & \\multicolumn{3}{c}{Fixed orientation} & \\multicolumn{3}{c}{Rotations}\\\\\n\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}\n"
+      "Method & Cl.~1, 4--8 & Cl.~1--8 & Time (s) & Cl.~1, 4--8 & Cl.~1--8 & Time (s)\\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 
 # comparacion por celda con Mahvash CG (rotacion): conteos y tiempos por n
 rotcells = {}
@@ -323,12 +340,12 @@ for prefix in ("rot_orig", "rot_cls23"):
     for b in BUD3:
         for c, v in per_class_cfg(rot[prefix][2][f"A{b}"]).items(): rotA[b][c] += v
 rotCG = {c: sum(10 * float(mah1[(c, n)]["CG"]) for n in NS) for c in CLASSES}
-def fmt1(v): return fnum(v, 0 if abs(v - round(v)) < 1e-9 else 1)
+def fmt1(v, i=0): return fnum(v, 1 if i >= 4 else 0)
 def panel_row(label, cls, cols):
     vals = [None if col is None else sum(col[c] for c in cls) for col in cols]
     real = [v for v in vals if v is not None]
     best = min(real)
-    return label + " & " + " & ".join("" if v is None else ("\\textbf{%s}" % fmt1(v) if abs(v - best) < 0.05 else fmt1(v)) for v in vals) + "\\\\"
+    return label + " & " + " & ".join("" if v is None else ("\\textbf{%s}" % fmt1(v, i) if abs(v - best) < 0.05 else fmt1(v, i)) for i, v in enumerate(vals)) + "\\\\"
 fixed_cols = [{c: lit[c][k] for c in CLASSES} for k in COLS]
 rot_cols = [None, None, None, rotCG, rotA[4], rotA[14], rotA[100]]
 rows = ["\\multicolumn{8}{@{}l}{\\textit{Fixed orientation}}\\\\"]
@@ -343,7 +360,7 @@ rows += [panel_row(str(c), (c,), rot_cols) for c in CLASSES]
 rows.append("\\addlinespace[2pt]")
 rows += [panel_row("Classes 1, 4--8", G145, rot_cols), panel_row("Classes 2, 3", (2, 3), rot_cols), panel_row("Eight classes", CLASSES, rot_cols)]
 rt = [(rot["rot_orig"][2][f"A{b}"].t * 240 + rot["rot_cls23"][2][f"A{b}"].t * 80) / 320 for b in BUD3]
-rows.append("Time per instance (s)$^\\ddagger$ & & & & %s--%s & %s & %s & %s\\\\" % ((fnum(tn[50][0], 0), fnum(tn[200][0], 0)) + tuple(fnum(x) for x in rt)))
+rows.append("Time per instance (s)$^\\ddagger$ & & & & %s & %s & %s & %s\\\\" % ((mah_rng8,) + tuple(fnum(x) for x in rt)))
 write("v2_lit.tex", "\\begin{tabular}{@{}lrrrrrrr@{}}\n\\toprule\n & \\multicolumn{4}{c}{Published} & \\multicolumn{3}{c}{A (ours)}\\\\\n\\cmidrule(lr){2-5}\\cmidrule(lr){6-8}\n"
       "Class & GVND & SD & BRKGA & Mahvash & equal time & $T=40$ s & $T=100$ s\\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 summary["rot_class"] = {str(b): dict(rotA[b]) for b in BUD3}
@@ -414,8 +431,13 @@ summary["outcome"] = {f"{k[0]}|{k[1]}": v for k, v in oc.items()}
 # ------------------------------------------------------------------ 5. componentes
 d = load("comp"); cfgs = ["ConsK1", "ConsKA", "Swo", "Recomb", "Harvest"]; inst = complete(d, cfgs); assert len(inst) == 240
 comp = {c: Cfg(d, inst, c) for c in cfgs}
+# la ultima fila es la configuracion A con T=14 s: se usan las corridas principales (curve_orig) para que coincida con las demas tablas
+assert all(i in curves["curve_orig"][0] for i in inst)
+comp["Harvest"] = Cfg(curves["curve_orig"][0], inst, "A14")
+# la fila del bucle solo es el control S con T=14 s de las corridas principales (misma configuracion y limite de tiempo)
+comp["Swo"] = Cfg(curves["curve_orig"][0], inst, "S14")
 steps = [("ConsK1", None, "Construction, $\\kappa=1$"), ("ConsKA", "ConsK1", "Construction, $\\kappa=1.55$ ($\\kappa$ of A)"),
-         ("Swo", "ConsKA", "+ squeaky wheel loop (limit 11.3 s)"), ("Recomb", "Swo", "+ recombination ($T=14$ s)"), ("Harvest", "Recomb", "+ harvest (= A, $T=14$ s)")]
+         ("Swo", "ConsKA", "+ squeaky wheel loop (control S, $T=14$ s)"), ("Recomb", "Swo", "+ recombination ($T=14$ s)"), ("Harvest", "Recomb", "+ harvest (= A, $T=14$ s)")]
 rows = []
 for c, ref, label in steps:
     a = comp[c]
@@ -444,7 +466,7 @@ for kind, label, N in (("orig", "Original, classes 1 and 4--8 (240)", 240), ("bl
         val[(kind, b)] = (cu.total, a.total, dd, bt, wr, p, ds, ps)
         rows.append(f"{label if b == 4 else ''} & {b} & {pm(cu.total, cu.sd)} & {pm(a.total, a.sd)} & {fdiff(dd)} & {bt}/{wr} & {fp(p)} & {fdiff(ds)}\\\\")
     rows.append("\\addlinespace[2pt]")
-write("v2_val.tex", "\\begin{tabular}{@{}lrrrrrrr@{}}\n\\toprule\nSample & $T$ (s) & Previous & A & Diff. & Better/worse & $p$ & Diff. before recomb.\\\\\n\\midrule\n" + "\n".join(rows[:-1]) + "\n\\bottomrule\n\\end{tabular}\n")
+pass  # (tabla v2_val.tex retirada del articulo)
 summary["val"] = {f"{k[0]}|{k[1]}": v for k, v in val.items()}
 
 # ------------------------------------------------------------------ 7. industrial
@@ -503,6 +525,9 @@ summary["ind"] = dict(big=(sb, sl, cntbig, tbig, st.mean(lt[k] for k in big)), s
 
 d = load("ind_support"); cfg = ["None", "A50", "A70", "A85", "Full"]; inst = complete(d, cfg); assert len(inst) == 160
 sup = {c: Cfg(d, inst, c) for c in cfg}
+# la fila del 70 % es la configuracion B: se usan las corridas principales (ind_B) para que coincida con las demas tablas
+dB = load("ind_B"); assert all(i in dB for i in inst)
+sup["A70"] = Cfg(dB, inst, "B")
 labels = {"None": "No requirement", "A50": "50\\%", "A70": "70\\% (B)", "A85": "85\\%", "Full": "Full support"}
 # apoyo real (semilla 1): archivo analisis_ind_apoyo_real.txt
 real = {}
@@ -525,7 +550,7 @@ for c in cfg:
 allk = list(Lcg.keys()); assert len(allk) == 32
 lcga_tot = sum(5 * lc[k] for k in allk); lcga_d = lcga_tot - sup["A70"].total
 rows.append("\\midrule")
-rows.append(f"LCGA \\citep{{Elhedhli2019}}, as reported$^\\ddagger$ & {fnum(lcga_tot)} & {fdiff(lcga_d)} ({fdiff(100.0 * lcga_d / sup['A70'].total)}\\%) & "
+rows.append(f"LCGA \\citep{{Elhedhli2019}}, as reported$^\\S$ & {fnum(lcga_tot)} & {fdiff(lcga_d)} ({fdiff(100.0 * lcga_d / sup['A70'].total)}\\%) & "
             f"{fnum(st.mean(ls[k] for k in allk))} & {fnum(st.mean(li[k] for k in allk))} & {fnum(scaled(st.mean(lt[k] for k in allk), 'LCGA'))}\\\\")
 summary["support_lcga_all"] = (lcga_tot, st.mean(ls[k] for k in allk), st.mean(li[k] for k in allk))
 write("v2_support.tex", "\\begin{tabular}{@{}lrrrrr@{}}\n\\toprule\nSupport required & Bins & Change vs.\\ 70\\% & Mean support (\\%) & Boxes $\\ge 70\\%$ (\\%) & Time (s)\\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")

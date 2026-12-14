@@ -7,8 +7,8 @@
 Exact methods do not reach the sizes of the benchmark, so the comparisons in the literature are made between heuristics:
 the tabu searches of \citet{Lodi2002} (TS3 below) and \citet{Crainic2009} (TS2PACK), the guided local search of \citet{Faroe2003},
 GRASP with variable neighbourhood descent (GVND) of \citet{Parreno2010}, the constructive heuristics of \citet{Crainic2008} based on extreme points,
-and the biased random key genetic algorithm (BRKGA) of \citet{Goncalves2013}. Among these methods, BRKGA reports the lowest totals, with the
-exception of the column generation of \citet{Mahvash2018} discussed below.
+and the biased random key genetic algorithm (BRKGA) of \citet{Goncalves2013}, which \citet{Zudio2018} combine with a variable neighbourhood descent (BRKGA/VND).
+Among these methods, BRKGA and BRKGA/VND report the lowest totals, with the exception of the column generation of \citet{Mahvash2018} discussed below.
 \citet{Zhu2012SD} introduced space defragmentation, and \citet{Feng2015} two hybrid genetic algorithms. The totals of the latter
 (7246 bins on classes~1 and 4--8 without rotations) come from ten instances per class and size that the authors generated with different random seeds,
 so they cannot be compared directly with totals computed on the original instances.
@@ -48,7 +48,7 @@ factor of every type is increased by one minus the average volume utilisation of
 its boxes, the unloaded boxes being counted in an assumed extra container. They evaluate their method on the 47 instances of
 \citet{Ivancic1989} and on 2800 generated instances, not on the benchmark of
 \citet{Martello2000}. Our loop uses their update rule, with two differences: the profits start from
-$v^\kappa$ with $\kappa>1$ instead of the volume, and the loader is BSG. \citet{Burke2011} applied squeaky wheel optimisation to two-dimensional strip packing.
+$v^\kappa$ with $\kappa\ge 1$ (the volume when $\kappa=1$), and the loader is BSG. \citet{Burke2011} applied squeaky wheel optimisation to two-dimensional strip packing.
 
 \paragraph{Pools of loads for multiple containers.}
 \citet{Eley2003} uses a single container algorithm, a greedy heuristic inside a tree search, to produce alternative loading patterns:
@@ -67,3 +67,16 @@ next; the LP of the pool as a stopping rule and for fixing columns; and an evalu
 homogeneous layers that are stacked into blocks, and a genetic algorithm packs the remaining items; on the single container instances BR1--BR7 they compare it with BSG.
 \citet{Gzara2020} extend the layer-based column generation of \citet{Elhedhli2019} to vertical support, load bearing, planogram sequencing and weight
 limits.
+\citet{Tresca2022} build layers and then pallets with two mixed integer programs, under stability, load bearing and weight constraints. They use instances
+regenerated with the generator of \citet{Gzara2020} (100 to 2000 boxes, with another pallet) and report aggregated results, so their figures cannot be compared with results on the
+instance files of \citet{Elhedhli2019}. \citet{deCarvalho2022} address mixed-case palletization with support on industry data that are not public.
+\citet{DellAmico2021} and \citet{Calzavara2025} treat pallet loading problems from practice with further constraints.
+These methods build the pallets from layers. \citet{Croci2026} do not precompute layers: they propose a beam search over a constructive heuristic that fills horizontal planes,
+which yields compact layers when the boxes allow it and other structures otherwise. Their problem requires 70\% support and adds load bearing, a weight limit per pallet and rotations about the vertical axis.
+On instances created with the generator of \citet{Gzara2020} (100 to 2000 boxes) they report 22\% fewer pallets than the column generation of \citet{Gzara2020} and 26\% fewer than \citet{Tresca2022},
+each method on its own generated instances; their instances are public. Our method is also a beam search without layers. It differs in that BSG places blocks of boxes, the profits of the box types are learned
+from one construction to the next, and the bins are recombined at the end; it does not handle load bearing or weight limits.
+
+A separate line of work treats the online problem, in which the boxes arrive one at a time and each is placed without knowing the following ones, mostly with deep
+reinforcement learning \citep{Zhao2021,Pan2023}; \citet{Ali2022} review the offline and online approaches. These methods report the space utilisation
+of the bins and not the number of bins for a set of boxes known in advance, so their results are not comparable with ours.
