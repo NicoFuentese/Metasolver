@@ -25,7 +25,7 @@ if (-not (Test-Path $EXE)) {
 if (-not (Test-Path $EXE)) { Log "FALLO: no se pudo compilar (ver build.log)"; exit 1 }
 $help = (& $EXE --help) -join "`n"
 if ($help -notmatch "rot_z") { Log "FALLO: el ejecutable no tiene --rot_z (rama desactualizada?)"; exit 1 }
-if ($help -notmatch "budget") { Log "FALLO: el ejecutable no tiene --budget (compilado sin HiGHS?)"; exit 1 }
+if ($help -notmatch "--milp") { Log "FALLO: el ejecutable no tiene --milp (compilado sin HiGHS)"; exit 1 }
 $env:BPP_EXE = $EXE
 $env:BPP_OUT = $R
 (Get-FileHash $EXE -Algorithm MD5).Hash + "  " + (git rev-parse --short HEAD) | Set-Content "$R\version.txt"
