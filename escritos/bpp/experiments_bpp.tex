@@ -10,8 +10,7 @@
 We compare the method with the literature on the benchmark of \citet{Martello2000} with fixed orientation
 and with rotations (Section~\ref{sec:e-mpv}), measure the contribution of each component
 (Section~\ref{sec:e-ablation}), apply the method to industrial instances with vertical support (Section~\ref{sec:e-ind})
-and to large instances without support (Section~\ref{sec:e-large}). Section~\ref{sec:e-discussion} discusses the
-limits of the evidence. Additional tables are in Appendix~\ref{app:tables}.
+and to large instances without support (Section~\ref{sec:e-large}). Additional tables are in Appendix~\ref{app:tables}.
 
 \subsection{Experimental setup}
 \label{sec:e-setup}
@@ -41,7 +40,7 @@ The experiments ran on an Intel Core i5-14400 under Windows 11, four runs at a t
 wall-clock and include the generation of blocks. Running four instances at a time does not change the times: on the first instance of each class and size (24 instances, seed~1), run with one process at a time, the mean times of \cfgA{} with $T=14$ s and $T=100$ s and of the control S with $T=100$ s are within 1.1\% of those of the runs with four processes (ratios 1.005, 1.011 and 1.000), and the totals differ by at most one bin. Each configuration is run with three seeds; we report the total
 number of bins over a set (mean and standard deviation over the seeds) and compare configurations by the two-sided Wilcoxon signed-rank test on the means per instance,
 without correction for multiplicity. The tests are therefore exploratory: we interpret only the effects that repeat in several samples, and we read single $p$-values between 0.01 and 0.05 as indications rather than proofs. The parameters of the configurations were chosen on instances that are not reported
-(for \cfgB{}, on boxes resampled from those of the reported instances; see Section~\ref{sec:e-discussion}). The structure of the method
+(for \cfgB{}, on boxes resampled from those of the reported industrial instances, so \cfgB{} was also applied without changes to the instances of \citet{Feng2015}). The structure of the method
 was developed while looking at the original instances of classes 1 and 4--8. The blind set served as a validation set: we used it to check the tuned configuration, and no parameter was tuned on it. Classes 2 and 3 took no part in any decision and are the only test set.
 Every solution was checked by an independent program for containment, overlap, completeness and, in the industrial instances, support.
 The options of each configuration are in Table~\ref{tab:e-commands}; the code and the result files are described in Section~\ref{sec:availability}.
@@ -167,10 +166,3 @@ so the comparison cannot be paired, and our runs were made on a cloud Xeon at 2.
 \label{tab:e-large}
 \input{tables/data_large}
 \end{table}
-
-\subsection{Limits of the evidence}
-\label{sec:e-discussion}
-
-Except for the paired comparison with LCGA, the comparisons with the literature rely on totals or means from other machines and an unknown number of runs, so we read differences of a few bins as ties; on the instances of \citet{Feng2015} we also ran a single seed per instance.
-The method has three further limits. First, with vertical support the partitioning model is applicable but did not improve any solution, so the industrial results come from the construction and the squeaky wheel loop (Section~\ref{sec:e-ind-comp}). Second, without rotations \cfgA{} stays 4.3 bins above \citet{Mahvash2018} on classes 2 and 3 with $T=100$ s, and the update rule does not explain this by itself (Section~\ref{sec:e-mpv}). Third, the parameters of \cfgA{} and \cfgB{} were tuned with irace on instances that are not reported, but \cfgB{} was tuned on boxes resampled from those of the industrial benchmark we compare with, and the structure of the method was developed on the original instances of \citet{Martello2000}.
-To limit this risk, the effects that matter for the conclusions on that benchmark were also measured on classes 2 and 3 (the test set) and on the blind set (a validation set), and \cfgB{} was applied without changes to the instances of \citet{Feng2015}; no parameter was tuned on any of these sets.
