@@ -41,7 +41,7 @@ wall-clock and include the generation of blocks. Running four instances at a tim
 number of bins over a set (mean and standard deviation over the seeds) and compare configurations by the two-sided Wilcoxon signed-rank test on the means per instance,
 without correction for multiplicity. The tests are therefore exploratory: we interpret only the effects that repeat in several samples, and we read single $p$-values between 0.01 and 0.05 as indications rather than proofs. The parameters of the configurations were chosen on instances that are not reported
 (for \cfgB{}, on boxes resampled from those of the reported instances; see Section~\ref{sec:e-discussion}). The structure of the method
-was developed while looking at the original instances of classes 1 and 4--8. The blind set served as a validation set: we used it to check that the tuned configuration and the update rule were not worse than the earlier version of the method, and no parameter was tuned on it. Classes 2 and 3 took no part in any decision and are the only test set.
+was developed while looking at the original instances of classes 1 and 4--8. The blind set served as a validation set: we used it to check the tuned configuration, and no parameter was tuned on it. Classes 2 and 3 took no part in any decision and are the only test set.
 Every solution was checked by an independent program for containment, overlap, completeness and, in the industrial instances, support.
 The options of each configuration are in Table~\ref{tab:e-commands}; the code and the result files are described in Section~\ref{sec:availability}.
 
