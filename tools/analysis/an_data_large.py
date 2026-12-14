@@ -2,7 +2,7 @@ r"""Compara la configuracion B (seis rotaciones, sin apoyo) con HGA-L de Feng, M
 HGA-L reporta el desperdicio medio (m3) por tamano; lo convertimos en contenedores medios con el volumen real de las cajas de cada instancia:
 contenedores = (desperdicio + volumen medio de las cajas) / volumen del contenedor del articulo (20 x 8 x 8 pies).
 Con un tercer argumento escribe la tabla corta del paper (LaTeX) en ese archivo.
-uso: python an_data_large.py <runs.csv> <carpeta con L_*_*.txt (convert_data_large.py, en mm)> [tabla.tex]"""
+uso: python an_data_large.py <runs.csv o CSV de run_campaign.py> <carpeta con L_*_*.txt (convert_data_large.py, en mm)> [tabla.tex]"""
 import csv
 import os
 import sys
@@ -23,6 +23,9 @@ def main(runs, inst, tex=None):
     lit = {int(r["n"]): (float(r["waste_m3"]), float(r["time_min"]))
            for r in csv.DictReader(l for l in open(os.path.join(HERE, "literature", "feng2015_large.csv")) if not l.startswith("#"))}
     rows = list(csv.DictReader(open(runs)))
+    if rows and "B_bins" in rows[0]:  # formato de tools/runners/run_campaign.py (corrida del i5)
+        rows = [dict(instance=r["instance"], lb=r["lb"], bins=r["B_bins"], time=r["B_time"],
+                     valid=r["B_bins"] if r["B_valid"] == "True" else "") for r in rows]
     bad = [r for r in rows if r["valid"] != r["bins"]]
     by = defaultdict(list)
     for r in rows:
