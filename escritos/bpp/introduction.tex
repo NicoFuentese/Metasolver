@@ -43,7 +43,10 @@ incumbent is already the best combination in the pool, so that no integer progra
 \paragraph{Contributions.}
 \begin{itemize}
 \item \emph{A single container loader as a bin packing heuristic.} BSG fills the bins one at a time with priorities per box type
-  that a squeaky wheel loop learns with the parameter-free rule of \citet{Lim2012} (Section~\ref{sec:method}). The method has a single time budget,
+  that a squeaky wheel loop learns with the parameter-free rule of \citet{Lim2012} (Section~\ref{sec:method}).
+  \citet{Lim2012} designed this loop for container loading, with their own construction heuristic, and evaluated it on container loading instances;
+  we pair it with a beam search loader and initial profits $v^\kappa$, and, to our knowledge, it had not been applied to the 3D-BPP.
+  On classes 1 and 4--8 the loop saves 120.7 bins over a single construction (better in 124 instances, worse in none; Section~\ref{sec:e-ablation}). The method has a single time budget,
   and its remaining parameters are tuned once with irace for each type of benchmark. With fixed orientation it obtains on the
   benchmark of \citet{Martello2000} totals at the level of the best published ones: 7254.3 bins on classes 1 and 4--8 with
   14~s per instance, against 7258 for BRKGA \citep{Goncalves2013}, and 7249.0 with 100~s, against 7252 for the column
