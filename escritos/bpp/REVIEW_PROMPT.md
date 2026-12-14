@@ -30,7 +30,7 @@ El objetivo es que el paper quede **consistente, sin redundancias y bien escrito
 - Señala cada idea que se explica dos veces. Indica dónde conviene dejarla y qué frase se elimina en el otro lugar. Mira en especial:
   - la descripción de las instancias en la Sección 3 frente a la 5.1;
   - el criterio de soporte en la Sección 3 frente a 5.3;
-  - el escalado de tiempos, en 5.1, la Tabla 2, la Tabla 11 del apéndice y el pie de la Figura;
+  - el escalado de tiempos, en 5.1, la Tabla 2, la tabla de procesadores del apéndice y el pie de la Figura;
   - el reparto 0.8 T del presupuesto;
   - las contribuciones de la introducción frente a las conclusiones y el resumen.
 - Las tablas del apéndice solo se citan para ver el detalle; el texto principal no debe analizar resultados que solo están en el apéndice.
