@@ -692,6 +692,7 @@ int main(int argc, char** argv){
 	args::ValueFlag<double> _maxtime(parser, "double", "Timelimit of the search in each bin in the construction (seconds, without the block generation). Default: 0.02", {'t', "timelimit"});
 	args::ValueFlag<double> _improve_time(parser, "double", "Timelimit of BSG in the improvement phase, relative to -t. Default: 1", {"improve_time"});
 	args::ValueFlag<double> _budget(parser, "double", "Total time budget in seconds, recombination included: the search uses --budget_frac of it and the recombination (needs HiGHS) the rest, at least 0.5 s. Replaces -T and --milp", {"budget"});
+	args::ValueFlag<double> _tau_frac(parser, "double", "Caps the time per bin (-t) at this fraction of the search time divided by the lower bound on the number of bins, so that one construction takes about that fraction of the search time on any size", {"tau_frac"});
 	args::ValueFlag<double> _budget_frac(parser, "double", "With --budget: fraction of the budget for the search. Default: 0.8", {"budget_frac"});
 	args::ValueFlag<double> _total_time(parser, "double", "Total timelimit (seconds). Default: 60", {'T', "total_time"});
 	args::ValueFlag<double> _alpha(parser, "double", "Alpha parameter. Default: 2.4407", {"alpha"});
@@ -803,6 +804,7 @@ int main(int argc, char** argv){
 	bin.dev[0]=bin.L; bin.dev[1]=bin.W; bin.dev[2]=bin.H;
 	bin.volume=(double) bin.L*bin.W*bin.H;
 	int lb=lower_bound(left);
+	if(_tau_frac) P.time=min(P.time, _tau_frac.Get()*total_time/max(lb, 1));
 	double kappa=(_kappa)? _kappa.Get() : 2.0;
 	vector<double> base_profit;
 	for(const BoxShape* b : clpState::types)
