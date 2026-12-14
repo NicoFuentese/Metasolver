@@ -482,6 +482,18 @@ small = [(c, n) for c in (1, 2, 3, 4) for n in NS]
 ssm = sum(5 * st.mean(cellb[k]) for k in small); sls = sum(5 * lc[k] for k in small)
 cntbig = cnt([st.mean(cellb[k]) - lc[k] for k in big]); cntsmall = cnt([st.mean(cellb[k]) - lc[k] for k in small])
 tbig = st.mean([indB.time[k] for k, i in enumerate(inst) if int(i[1:].split("_")[1]) >= 500]); tsmall = st.mean([indB.time[k] for k, i in enumerate(inst) if int(i[1:].split("_")[1]) < 500])
+# prueba pareada frente a LCGA en las instancias cuya cota coincide con la de las Tablas A.1-A.4 (la correspondencia de las demas no es segura)
+Lrow = {(int(r["class"]), int(r["n"]), int(r["inst"])): r for v in Lcg.values() for r in v}
+pa, pl, pbig = [], [], []
+for k, i in enumerate(inst):
+    c_, n_, j_ = map(int, i[1:].split("_")); r = Lrow[(c_, n_, j_)]
+    if abs(float(d[i][0]["lb"]) - float(r["lb_L2"])) < 1e-9:
+        pa.append(indB.bins[k]); pl.append(float(r["bins"])); pbig.append(n_ >= 500)
+def pair_stats(sel):
+    a_ = [x for x, s_ in zip(pa, sel) if s_]; b_ = [x for x, s_ in zip(pl, sel) if s_]
+    return dict(n=len(a_), ours=sum(a_), lcga=sum(b_), better=sum(x < y - 1e-9 for x, y in zip(a_, b_)), worse=sum(x > y + 1e-9 for x, y in zip(a_, b_)), p=wil([x - y for x, y in zip(a_, b_)]))
+summary["ind_paired"] = {"all": pair_stats([True] * len(pa)), "big": pair_stats(pbig)}
+print("pareada vs LCGA:", summary["ind_paired"])
 summary["ind"] = dict(big=(sb, sl, cntbig, tbig, st.mean(lt[k] for k in big)), small=(ssm, sls, cntsmall, tsmall, st.mean(lt[k] for k in small)), total=(sb + ssm, sl + sls),
                       seeds=indB.seed, support_lcga=(st.mean(ls[k] for k in big), st.mean(li[k] for k in big)), mimp=sum("improved 1" in t for ms in indB.milp for t in ms))
 
