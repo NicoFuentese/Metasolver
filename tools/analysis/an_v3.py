@@ -112,6 +112,22 @@ if sing and base:
             cnt = collections.Counter("lower" if st.mean(m[i] for i in cells[k]) - LC[k] < -0.05 else ("higher" if st.mean(m[i] for i in cells[k]) - LC[k] > 0.05 else "equal") for k in ks)
             print("   %-7s %-7s: %.1f vs LCGA %.1f (%+.1f%%); celdas lower/equal/higher %d/%d/%d (%d celdas)" % (
                 lab, g, 5 * tot, 5 * lc, 100 * (tot / lc - 1), cnt["lower"], cnt["equal"], cnt["higher"], len(ks)))
+    # tabla del articulo: contribucion del bucle en las instancias industriales (escritos/bpp/tables/v3_ind_comp.tex)
+    lc_big = sum(5 * LC[k] for k in LC if k[1] >= 500); lc_small = sum(5 * LC[k] for k in LC if k[1] < 500)
+    def sd_all(runs, cfg): return float(np.std(per_seed(runs, cfg, ins), ddof=1))
+    dif, (bet, wor), p = paired(mB, mS, ins)
+    def fp(x): return ("$%.1f\\cdot 10^{%d}$" % (x / 10 ** int(np.floor(np.log10(x))), int(np.floor(np.log10(x))))) if x < 0.001 else ("%.2g" % x)
+    rows = ["Construction (parameters of \\cfgB{}) & %.1f & %.1f & $%.1f\\pm %.1f$ & %.1f & & &\\\\" % (
+                sum(mS[i] for i in big), sum(mS[i] for i in small), sum(mS[i] for i in ins), sd_all(sing, "Single"), mean_time(sing, "Single", ins)),
+            "+ squeaky wheel loop (= \\cfgB{}) & %.1f & %.1f & $%.1f\\pm %.1f$ & %.1f & $%+.1f$ & %d/%d & %s\\\\" % (
+                sum(mB[i] for i in big), sum(mB[i] for i in small), sum(mB[i] for i in ins), sd_all(base, "B"), mean_time(base, "B", ins),
+                dif, bet, wor, fp(p)),
+            "\\midrule",
+            "LCGA \\citep{Elhedhli2019} & %.1f & %.1f & %.1f & & & &\\\\" % (lc_big, lc_small, lc_big + lc_small)]
+    tex = ("% Generado por tools/analysis/an_v3.py; no editar a mano.\n\\begin{tabular}{@{}lrrrrrrr@{}}\n\\toprule\n"
+           "Configuration & $n\\ge 500$ & $n<500$ & All & Time (s) & Diff. & Better/worse & $p$\\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+    with open(os.path.join(REPO, "escritos", "bpp", "tables", "v3_ind_comp.tex"), "w") as fh:
+        fh.write(tex)
     # MILP: cuantas corridas de Single mejoran con la recombinacion
     imp = sum(1 for _, d, _ in sing for i in ins if d[i]["Single"]["swo"] > d[i]["Single"]["bins"])
     print("   la recombinacion mejora %d de %d corridas de Single" % (imp, len(sing) * len(ins)))

@@ -477,7 +477,7 @@ rows.append("Sum, all sizes (160 instances) & " + two(sb + ss, sl + ssl) + "\\\\
 rows.append("\\midrule")
 rows.append("Time per instance, $n\\ge 500$ (s)$^\\dagger$ & \\multicolumn{4}{c}{" + fnum(t_ours) + "} & \\multicolumn{4}{c}{" + fnum(scaled(t_lcga, "LCGA"), 0) + "}\\\\")
 summary["ind_table"] = dict(sum_big=(sb, sl), sum_small=(ss, ssl), sum_all=(sb + ss, sl + ssl), time=(t_ours, t_lcga, scaled(t_lcga, "LCGA")))
-write("v2_ind.tex", "\\begin{tabular}{@{}lrrrrrrrr@{}}\n\\toprule\n & \\multicolumn{4}{c}{Ours (B)} & \\multicolumn{4}{c}{LCGA}\\\\\n\\cmidrule(lr){2-5}\\cmidrule(lr){6-9}\nClass & 500 & 1000 & 1500 & 2000 & 500 & 1000 & 1500 & 2000\\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+write("v2_ind.tex", "\\begin{tabular}{@{}lrrrrrrrr@{}}\n\\toprule\n & \\multicolumn{4}{c}{Ours (B)} & \\multicolumn{4}{c}{LCGA}\\\\\n\\cmidrule(lr){2-5}\\cmidrule(lr){6-9}\nClass & $n=500$ & 1000 & 1500 & 2000 & $n=500$ & 1000 & 1500 & 2000\\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 small = [(c, n) for c in (1, 2, 3, 4) for n in NS]
 ssm = sum(5 * st.mean(cellb[k]) for k in small); sls = sum(5 * lc[k] for k in small)
 cntbig = cnt([st.mean(cellb[k]) - lc[k] for k in big]); cntsmall = cnt([st.mean(cellb[k]) - lc[k] for k in small])
@@ -506,6 +506,12 @@ for c in cfg:
     chg = "---" if c == "A70" else f"{fdiff(dd)} ({fdiff(rel)}\\%)"
     lab = labels[c].replace(" (B)", " (configuration B)")
     rows.append(f"{lab} & {pm(a.total, a.sd)} & {chg} & {rtxt} & {fnum(a.t)}\\\\")
+allk = list(Lcg.keys()); assert len(allk) == 32
+lcga_tot = sum(5 * lc[k] for k in allk); lcga_d = lcga_tot - sup["A70"].total
+rows.append("\\midrule")
+rows.append(f"LCGA \\citep{{Elhedhli2019}}, as reported$^\\ddagger$ & {fnum(lcga_tot)} & {fdiff(lcga_d)} ({fdiff(100.0 * lcga_d / sup['A70'].total)}\\%) & "
+            f"{fnum(st.mean(ls[k] for k in allk))} & {fnum(st.mean(li[k] for k in allk))} & {fnum(scaled(st.mean(lt[k] for k in allk), 'LCGA'))}\\\\")
+summary["support_lcga_all"] = (lcga_tot, st.mean(ls[k] for k in allk), st.mean(li[k] for k in allk))
 write("v2_support.tex", "\\begin{tabular}{@{}lrrrrr@{}}\n\\toprule\nSupport required & Bins & Change vs.\\ 70\\% & Mean support (\\%) & Boxes $\\ge 70\\%$ (\\%) & Time (s)\\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 cntsup = {c: cnt([st.mean([sup[c].bins[k] for k, i in enumerate(inst) if key == tuple(map(int, i[1:].split("_")[:2]))]) - lc[key] for key in big]) for c in cfg}
 summary["support"] = {c: (sup[c].total, sup[c].sd, cntsup[c], diff(sup[c], sup["A70"])) for c in cfg}

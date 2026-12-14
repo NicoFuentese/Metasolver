@@ -41,18 +41,18 @@ def main(runs, inst, tex=None):
         wb = b * VC_US - vol
         print("%6d %4d %7.2f %7.2f %8.2f %+7.2f %9.1f %9.1f %9.1f %9.0f" % (n, k, lb, b, hb, b - hb, wb, w, t, tm * 60))
         if n in SHOW:
-            trows.append("%d & %.1f & %.1f & %.1f & %.1f & %.0f\\\\" % (n, lb, b, hb, t, tm * 60))
+            trows.append("%d & %.1f & %s & %.1f & %.1f & %.0f\\\\" % (n, lb, ("\\textbf{%.1f}" if b < hb - 1e-9 else "%.1f") % b, t, hb, tm * 60))
         tot[0] += k; tot[1] += lb * k; tot[2] += hb * 15; tot[3] += b * k; tot[4] += t * k; tot[5] += tm * 60 * 15
     print("Total: LB %.0f, B %.0f, HGA-L %.1f (%.1f%% menos), t medio B %.1f s vs HGA-L %.0f s" %
           (tot[1], tot[3], tot[2], 100 * (1 - tot[3] / tot[2]), tot[4] / tot[0], tot[5] / tot[0]))
     if tex:
-        trows += ["\\midrule", "All 21 sizes (sum, 315 instances) & %.0f & %.0f & %.1f & %.1f & %.0f\\\\" %
-                  (tot[1], tot[3], tot[2], tot[4] / tot[0], tot[5] / tot[0])]
+        trows += ["\\midrule", "Sum, all 21 sizes (315 instances) & %.0f & %.0f & & %.1f &\\\\" % (tot[1], tot[3], tot[2]),
+                  "\\midrule", "Time per instance, all sizes (s)$^\\dagger$ & & & %.1f & & %.0f\\\\" % (tot[4] / tot[0], tot[5] / tot[0])]
         with open(tex, "w") as f:
             f.write("% Generado por tools/analysis/an_data_large.py; no editar a mano.\n"
                     "\\begin{tabular}{@{}lrrrrr@{}}\n\\toprule\n"
-                    " & & \\multicolumn{2}{c}{Bins} & \\multicolumn{2}{c}{Time (s)}\\\\\n\\cmidrule(lr){3-4}\\cmidrule(lr){5-6}\n"
-                    "$n$ & LB & \\cfgB{} & HGA-L & \\cfgB{} & HGA-L\\\\\n\\midrule\n" + "\n".join(trows) + "\n\\bottomrule\n\\end{tabular}\n")
+                    " & & \\multicolumn{2}{c}{Ours (B)} & \\multicolumn{2}{c}{HGA-L}\\\\\n\\cmidrule(lr){3-4}\\cmidrule(lr){5-6}\n"
+                    "$n$ & LB & Containers & Time (s) & Containers & Time (s)\\\\\n\\midrule\n" + "\n".join(trows) + "\n\\bottomrule\n\\end{tabular}\n")
 
 
 if __name__ == "__main__":

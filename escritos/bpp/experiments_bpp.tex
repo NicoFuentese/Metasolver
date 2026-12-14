@@ -25,8 +25,8 @@ since the loader fills the bin from the floor. We also use a blind set of 128 in
 (eight classes, four sizes, four instances each). A development set of 240 generated instances of classes 1 and 4--8, disjoint from all of these,
 was used to tune the parameters (Section~\ref{sec:m-params}), and 80 generated instances of classes 2 and 3, with the same generator and seeds of the same form, were used only to compare the two update rules below. The industrial instances are the 160 files that the authors of \citet{Elhedhli2019} sent us on request (four
 classes, $n$ from 50 to 2000, five instances per cell), with the pallet of $1200\times 800\times 2055$ mm of the article; their lower
-bounds agree with those of the article in 30 of the 32 cells. The article reports means per cell and not results per instance, so
-we compare means per cell. Finally, the 315 instances of \citet{Feng2015} have $n$ from 100 to 5000, a container of $20\times8\times8$ ft, six orientations
+bounds agree with those that the article reports instance by instance (its Tables A.1--A.4) in 151 of the 160 instances; since the correspondence
+is not certain for the other nine, we compare means per cell. Finally, the 315 instances of \citet{Feng2015} have $n$ from 100 to 5000, a container of $20\times8\times8$ ft, six orientations
 and no support requirement (Section~\ref{sec:e-large}).
 
 \paragraph{Configurations.}
@@ -70,7 +70,7 @@ Ours: \cfgA{}, mean over three seeds, with the mean time of the runs on our mach
 \input{tables/v2_scaled}
 \end{table}
 
-\subsection{Comparison with the literature}
+\subsection{Benchmark of Martello et al.: comparison with the literature}
 \label{sec:e-mpv}\label{sec:e-rot}
 
 Table~\ref{tab:e-scaled} compares \cfgA{} with the published totals on classes 1 and 4--8 with fixed orientation. With $T=14$ s (11.2 s on average) \cfgA{} obtains 7254.3 bins, 3.7 fewer than BRKGA,
@@ -80,7 +80,7 @@ and ties the rule of \citet{Lim2012} on the generated instances of the eight cla
 and with 200 boxes it takes 89 s per instance, against 305 to 393 s for theirs once scaled. Differences of a few bins are small compared with what machines and numbers of runs can change, so we read these results as ties with the best published methods.
 The results by class, the curve of quality against time and the cells by size are in Appendices~\ref{app:tables} and~\ref{app:cells} (Figure~\ref{fig:e-curve}, Tables~\ref{tab:e-lit} and~\ref{tab:e-cells}).
 
-\subsection{Contribution of the components}
+\subsection{Benchmark of Martello et al.: contribution of the components}
 \label{sec:e-recomb}
 \label{sec:e-ablation}
 
@@ -99,39 +99,55 @@ The gains of the recombination are significant only with short budgets: measured
 It is cheap: in 80 to 87\% of the runs with fixed orientation the first LP of the pool proves that the pool holds no better solution, so no integer program is solved; the MILP improves the incumbent in at most 2.9\% of the runs and never worsens it (Table~\ref{tab:e-outcome}).
 
 
-\subsection{Vertical support: industrial instances}
+\subsection{Industrial instances: comparison with LCGA}
 \label{sec:e-ind}
 
 
 
 With 70\% support on every box the covering model cannot be used, but the partitioning model can. Configuration \cfgB{} (Table~\ref{tab:params}) has $\kappa=1$ and $\tau=2$ s per bin (its tuning is described in Section~\ref{sec:m-params}). For $n\ge 500$ it obtains 722.7 bins over the 16 cells against 768.0 for LCGA (5.9\% fewer; below in 11 cells, equal in 5, above in none),
 in 25.8 s per instance against 268 s for LCGA (608 s as reported, scaled to our machine by processor; Table~\ref{tab:e-scaled}), about ten times faster (Table~\ref{tab:e-ind}). On the 80 smaller instances it obtains 110.0 bins against 115.0 (4.3\% fewer; below in 2 cells, equal in 14), in 3.8 s against 8.8 s (19.9 s as reported), and over the 32 cells our total is 5.7\% below (832.7 against 883.0).
-Three caveats apply. First, the article reports means per cell, so the comparison cannot be paired by instance. Second, LCGA does not impose the support on every box (83\% of its boxes have 70\% support for $n\ge 500$). Third, LCGA allows a tolerance of 5 mm in the heights, whereas we require exact contact. In the last two respects our setting is the stricter one.
+Two caveats apply. First, LCGA does not impose the support on every box (Section~\ref{sec:e-support}). Second, it allows a tolerance of 5 mm in the heights, whereas we require exact contact. In both respects our setting is the stricter one.
 
 \begin{table}[!htbp]
 \centering
 \small\setlength{\tabcolsep}{4pt}
-\caption{Industrial instances: mean number of bins per cell (five instances) for each class and number of boxes $n$, and sums over the instances; ours is configuration \cfgB{} (mean of three seeds) and LCGA is \citet{Elhedhli2019}. The four classes are those of the instance generator of \citet{Elhedhli2019}, which differ in the distribution of the volumes of the boxes.
+\caption{Industrial instances: mean number of bins per instance in each cell (five instances) of class and number of boxes $n$, shown for $n\ge 500$; the sums are totals over the instances, and those for $n<500$ cover the cells of 50 to 200 boxes; ours is configuration \cfgB{} (mean of three seeds) and LCGA is \citet{Elhedhli2019}. The four classes are those of the instance generator of \citet{Elhedhli2019}, which differ in the distribution of the volumes of the boxes.
 The lower value of each pair of cells is in bold. $^\dagger$Mean time per instance, with the time of LCGA scaled to our machine (Table~\ref{tab:e-scaled}; 608 s as reported).}
 \label{tab:e-ind}
 \input{tables/v2_ind}
 \end{table}
 
-The partitioning recombination did not improve any of the 480 runs of \cfgB{}: in 285 of them the incumbent already met the lower bound, and in the other 195 the first LP proved that the pool held nothing better, so the results come from the construction with the time per bin that irace chose.
-To separate the construction from the squeaky wheel loop, we also ran a single construction with the same parameters as \cfgB{} (one run of the sequential BSG with $\tau=2$ s per bin, plus the recombination of its pool)
-on the 160 instances, with three seeds. For $n\ge 500$ it needs 726.7 bins against 722.7 for \cfgB{}, and over the 160 instances it takes 10.3 s per instance against 14.8 s. The loop therefore saves 4.0 bins for $n\ge 500$ (worse in 5 instances, better in none, $p=0.039$)
-and 8.0 over the 160 instances (worse in 9, better in none, $p=0.005$), but most of the advantage over LCGA comes from the construction: a single sequential BSG run already needs 5.4\% fewer bins than LCGA for $n\ge 500$ (726.7 against 768.0; below in 11 cells, equal in 5, above in none).
-On the 80 smaller instances the single construction needs 114.0 bins, against 110.0 for \cfgB{} and 115.0 for LCGA. The recombination did not improve any of the 480 runs of the single construction either.
-
-Table~\ref{tab:e-support} shows the cost of the support requirement. Requiring 70\% support on every box costs 7.3 bins (0.9\%) with respect to no requirement ($p=0.002$), and without any requirement only 73.7\% of the boxes have 70\% support (mean support 78.5\%),
-so the requirement has to be imposed explicitly. Lowering it to 50\% saves 3.0 bins (not significant). Raising it is costly: 85\% adds 76.7 bins (9.2\%) and full support adds 702.3 (84\%), for a mean support of 94.5\% and 100\% instead of 90.0\%. With a requirement of 85\% \cfgB{} is below LCGA in none of the 16 cells with $n\ge 500$
-(equal in 9, above in 7), and with full support it is above in all 16.
+\subsection{Industrial instances: contribution of the components}
+\label{sec:e-ind-comp}
 
 \begin{table}[!htbp]
 \centering
 \small\setlength{\tabcolsep}{4pt}
-\caption{Cost of the support requirement with configuration \cfgB{} ($T=30$ s, 160 industrial instances, three seeds). Bins: total over the 160 instances (mean and standard deviation over the seeds); change with respect to the requirement of 70\%, in bins and in percentage.
-Mean support and boxes with at least 70\% support (``Boxes $\ge 70\%$''; support of a box: fraction of its base that rests on other boxes or on the floor) are measured on the solutions of the first seed; time: mean per instance. The row of 70\% is a separate run of \cfgB{}, so it differs by 0.3 bins from the totals of Table~\ref{tab:e-ind}.}
+\caption{Contribution of the squeaky wheel loop on the 160 industrial instances (70\% support, three seeds): total bins for $n\ge 500$, for $n<500$ and over all instances (mean and standard deviation over the seeds), and mean time per instance.
+The construction is one run of the sequential BSG with the parameters of \cfgB{} ($\kappa=1$, $\tau=2$ s per bin), plus the recombination of its pool. Diff., better/worse and $p$ (Wilcoxon signed-rank test on the means per instance) compare \cfgB{} with the construction. LCGA: sums of the means per cell of \citet{Elhedhli2019}.}
+\label{tab:e-ind-comp}
+\input{tables/v3_ind_comp}
+\end{table}
+
+Table~\ref{tab:e-ind-comp} separates the construction from the squeaky wheel loop. The recombination improved none of the 480 runs of \cfgB{}: in 285 the incumbent already met the lower bound, and in the other 195 the first LP proved that the pool held nothing better.
+The loop saves 8.0 bins over the 160 instances (better in 9 instances, worse in none, $p=0.005$), 4.0 of them for $n\ge 500$, but most of the advantage over LCGA comes from the construction: a single sequential BSG run already needs 5.4\% fewer bins than LCGA for $n\ge 500$ (726.7 against 768.0; below in 11 cells, equal in 5, above in none).
+On the 80 smaller instances the construction alone needs 114.0 bins, against 110.0 for \cfgB{} and 115.0 for LCGA.
+
+\subsection{Industrial instances: the support requirement}
+\label{sec:e-support}
+
+Table~\ref{tab:e-support} shows the cost of the support requirement and compares the support of our solutions with that of LCGA. Requiring 70\% support on every box costs 7.3 bins (0.9\%) with respect to no requirement ($p=0.002$), and without any requirement only 73.7\% of the boxes have 70\% support (mean support 78.5\%),
+so the requirement has to be imposed explicitly. Lowering it to 50\% saves 3.0 bins (not significant). Raising it is costly: 85\% adds 76.7 bins (9.2\%) and full support adds 702.3 (84\%), for a mean support of 94.5\% and 100\% instead of 90.0\%. With a requirement of 85\% \cfgB{} is below LCGA in none of the 16 cells with $n\ge 500$
+(equal in 9, above in 7), and with full support it is above in all 16.
+The solutions of LCGA have a mean support of 90.8\%, close to the 90.0\% of \cfgB{}, but only 78.2\% of their boxes have 70\% support (83.2\% for $n\ge 500$, and 100\% in no instance), a fraction between those of our solutions without requirement and with 50\%.
+With the requirement imposed on every box, \cfgB{} still uses 50 bins (6.0\%) fewer than LCGA.
+
+\begin{table}[!htbp]
+\centering
+\small\setlength{\tabcolsep}{4pt}
+\caption{Cost of the support requirement with configuration \cfgB{} ($T=30$ s, 160 industrial instances, three seeds), and support of the solutions of LCGA. Bins: total over the 160 instances (mean and standard deviation over the seeds); change with respect to the requirement of 70\%, in bins and in percentage.
+Mean support and boxes with at least 70\% support (``Boxes $\ge 70\%$''; support of a box: fraction of its base that rests on other boxes or on the floor) are measured on the solutions of the first seed; time: mean per instance. The row of 70\% is a separate run of \cfgB{}, so it differs by 0.3 bins from the totals of Table~\ref{tab:e-ind}.
+$^\ddagger$Means over the 160 instances of the values that \citet{Elhedhli2019} report for each instance (their Tables A.1--A.4), with a tolerance of 5 mm in the heights; time scaled to our machine.}
 \label{tab:e-support}
 \resizebox{\textwidth}{!}{\input{tables/v2_support}}
 \end{table}
@@ -151,8 +167,8 @@ so the comparison cannot be paired, and its times were measured on a Pentium~4 a
 \begin{table}[!htbp]
 \centering
 \small\setlength{\tabcolsep}{4pt}
-\caption{Instances of \citet{Feng2015} (six orientations, no support requirement): mean lower bound and mean containers over the 15 instances of each size, for \cfgB{} (one run per instance) and for HGA-L
-(its mean wasted volume converted into containers), and mean time per instance; last row: sums of containers over the 315 instances and mean times. Times of HGA-L as reported (Pentium~4, 3.4 GHz); times of \cfgB{} on a cloud Xeon at 2.1 GHz.}
+\caption{Instances of \citet{Feng2015} (six orientations, no support requirement): mean lower bound (LB) and mean containers over the 15 instances of each size, for \cfgB{} (one run per instance) and for HGA-L
+(its mean wasted volume converted into containers), and mean time per instance; the sums are totals over the 315 instances. The lower value of each pair is in bold. $^\dagger$Times of HGA-L as reported (Pentium~4, 3.4 GHz); times of \cfgB{} on a cloud Xeon at 2.1 GHz.}
 \label{tab:e-large}
 \input{tables/data_large}
 \end{table}
