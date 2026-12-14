@@ -198,15 +198,29 @@ mach = [("Ours", "Intel Core i5-14400", "ours", None, "---", "---"),
         ("Space defragmentation \\citep{Zhu2012SD}", "Intel Core i7-920, 2.66 GHz", "SD", 30.0, "30 s, CPU time limit", fnum(scaled(30.0, "SD")) + " s"),
         ("LCGA \\citep{Elhedhli2019}", "Intel Core i7-5500U, 2.4 GHz", "LCGA", 3.17, "3.17 s, mean", fnum(scaled(3.17, "LCGA")) + " s"),
         ("Mahvash et al. \\citep{Mahvash2018}", "Intel, 2.2 GHz (model not given)", None, None, "not reported with fixed orientation", "---")]
+# Mahvash et al. no dan el modelo del procesador (Intel, 2.2 GHz) ni tiempos sin rotacion. Como indicacion usamos su CPU con rotacion
+# (Tabla 1, clases 1 y 4-8) y escalamos con el rango de PassMark de dos Intel de 2.2 GHz anteriores al articulo:
+# Core i7-2670QM (1302) y Xeon E5-2650 v4 (1678).
+MAH_PM = (1302, 1678)
+with open(os.path.join(HERE, "literature", "mahvash_table1.csv"), newline="") as fh:
+    mah_t1 = list(csv.DictReader(fh))
+mah_cpu = [float(r["CPU"]) for r in mah_t1 if r["class"] in "145678"]
+mah_mean = sum(mah_cpu) / len(mah_cpu)
+mah_rng = f"{mah_mean * MAH_PM[0] / PM['ours']:.0f}--{mah_mean * MAH_PM[1] / PM['ours']:.0f}"
+mah_size = {n: sum(float(r["CPU"]) for r in mah_t1 if r["n"] == str(n)) / 8 for n in (50, 200)}
+summary["mahvash_rot"] = {"mean_cpu_cl1458": mah_mean, "scaled_range": mah_rng,
+                          "size50": [mah_size[50] * x / PM["ours"] for x in MAH_PM], "size200": [mah_size[200] * x / PM["ours"] for x in MAH_PM]}
+mach[-1] = ("Mahvash et al. \\citep{Mahvash2018}", "Intel, 2.2 GHz (model not given)", None, None,
+            f"not reported; {mah_mean:.0f} s, mean with rotations$^\\ddagger$", mah_rng + " s$^\\ddagger$")
 rows = []
 for name, cpu, key, _, rep, sc in mach:
-    rows.append(f"{name} & {cpu} & {'%d' % PM[key] if key else '---'} & {rep} & {sc}\\\\")
+    rows.append(f"{name} & {cpu} & {'%d' % PM[key] if key else '1302--1678'} & {rep} & {sc}\\\\")
 write("v2_machines.tex", "\\begin{tabular}{@{}llrll@{}}\n\\toprule\nMethod & Processor & PassMark & Reported time per instance & Scaled to our machine\\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 summary["scaled_times"] = {k: scaled(t, k) for k, t in (("BRKGA", t_brkga), ("GVND", 150.0), ("SD", 30.0), ("LCGA", 3.17))}
 summary["brkga_core_time"] = t_brkga_core
 
 # tabla compacta: totales de las clases 1 y 4-8 y tiempo por instancia escalado a nuestra maquina
-rows = [f"Mahvash et al. \\citep{{Mahvash2018}} & 7252 & not reported$^\\ddagger$\\\\",
+rows = [f"Mahvash et al. \\citep{{Mahvash2018}} & 7252 & {mah_rng}$^\\ddagger$\\\\",
         f"BRKGA \\citep{{Goncalves2013}} & 7258 & {rng_b}$^\\ast$\\\\",
         f"Space defragmentation \\citep{{Zhu2012SD}} & 7269 & {fnum(scaled(30.0, 'SD'))}\\\\",
         f"LCGA \\citep{{Elhedhli2019}} & 7284 & {fnum(scaled(3.17, 'LCGA'))}\\\\",

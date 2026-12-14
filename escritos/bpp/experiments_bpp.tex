@@ -53,7 +53,7 @@ results per instance are not published, so the comparison is by totals and witho
 The methods ran on different processors, so we scale their times to our machine with a rule of three on the single-thread rating of PassMark \citep{PassMark},
 a public score of the speed of one thread of a processor: a time $t$ measured on a processor of rating $R$ is reported as $t\,R/3741$ seconds,
 where 3741 is the rating of our processor (Table~\ref{tab:e-scaled}; the processors, ratings and reported times are in Table~\ref{tab:e-machines} of Appendix~\ref{app:tables}).
-The scaling is approximate. The times of GVND and SD are time limits and not means, and \citet{Mahvash2018} report no time with fixed orientation and do not give the model of their processor, so their time is not scaled.
+The scaling is approximate. The times of GVND and SD are time limits and not means, and \citet{Mahvash2018} report no time with fixed orientation and do not give the model of their processor; as an indication we scale their mean time with rotations with the ratings of two Intel processors of 2.2 GHz, which gives 107 to 137 s.
 BRKGA evaluates its population in parallel with OpenMP, with an almost linear speed-up with the number of cores (Section~2.4 of \citet{Goncalves2013}), on a four-core processor,
 so its reported time is wall-clock time. We therefore give a range for BRKGA, from the scaled wall-clock time to four times that time,
 which is what one core would need if the speed-up were linear; the article does not say how many threads were used.
@@ -65,7 +65,7 @@ and a mean time to the best solution of 33.4~s on the same processor (10.9~s sca
 \centering
 \small\setlength{\tabcolsep}{6pt}
 \caption{Totals of the literature on classes 1 and 4--8 (fixed orientation) and time per instance scaled to our machine by the rule of three on the PassMark single-thread rating ($t\,R/3741$); GVND and SD: time limits, BRKGA and LCGA: mean times.
-Ours: \cfgA{}, mean over three seeds, with the mean time of the runs on our machine. $^\ast$BRKGA evaluates its population in parallel: the range goes from its scaled wall-clock time to four times that time (one core, assuming a linear speed-up on the four cores of its processor). $^\ddagger$Not reported with fixed orientation; with rotations, on the same instances, the same method takes from 8 s per instance with 50 boxes to 877 s with 200 (Intel 2.2 GHz, not scaled).}
+Ours: \cfgA{}, mean over three seeds, with the mean time of the runs on our machine. $^\ast$BRKGA evaluates its population in parallel: the range goes from its scaled wall-clock time to four times that time (one core, assuming a linear speed-up on the four cores of its processor). $^\ddagger$Range obtained from the mean CPU time that \citet{Mahvash2018} report with rotations on classes 1 and 4--8 (306 s; Intel, 2.2 GHz, model not given), scaled with the ratings of two Intel processors of 2.2 GHz, the Core i7-2670QM (1302) and the Xeon E5-2650 v4 (1678); it is an indication, since their time with fixed orientation is not reported.}
 \label{tab:e-scaled}
 \input{tables/v2_scaled}
 \end{table}
@@ -97,7 +97,7 @@ so we keep the rule without parameters. The cells by size are in Appendix~\ref{a
 \end{tikzpicture}
 \caption{Total bins against mean time per instance on the 240 original instances (mean of three seeds; bars: standard deviation). Circles: \cfgA{} with $T=2$, 4, 14, 40 and 100 s. Triangles: the squeaky wheel loop alone with
 a time limit of $0.81\,T$, the mean time of \cfgA{}. Square, diamond, pentagon and star: BRKGA, space defragmentation, GVND and LCGA, with the times scaled to our machine (Table~\ref{tab:e-scaled}). The bar of BRKGA goes from its scaled wall-clock time to four times that time, the time of one core if the speed-up of its parallel implementation were linear.
-The horizontal lines are the totals of \citet{Mahvash2018}, whose time is not reported, and of BRKGA.}
+The horizontal lines are the totals of \citet{Mahvash2018}, whose time with fixed orientation is not reported (107 to 137 s scaled from their times with rotations, Table~\ref{tab:e-scaled}), and of BRKGA.}
 \label{fig:e-curve}
 \end{figure}
 
@@ -116,7 +116,7 @@ $^\ast$From the scaled wall-clock time of BRKGA to four times that time (one cor
 
 
 With rotations only the generation of blocks changes. On the eight classes (lower panel of Table~\ref{tab:e-lit}) \cfgA{} ties \citet{Mahvash2018} with $T=4$ s (9013.7 against 9013)
-and is 21.3 bins below with $T=100$ s (8991.7); the margin comes from classes 1 and 4--8, and classes 2 and 3 tie. Their time grows from 8 s per instance with 50 boxes to 877 s with 200,
+and is 21.3 bins below with $T=100$ s (8991.7); the margin comes from classes 1 and 4--8, and classes 2 and 3 tie. Their time grows from 8 s per instance with 50 boxes to 877 s with 200 (about 3--4 s and 305--393 s scaled to our machine),
 while \cfgA{} with $T=100$ s takes 68 to 89 s. BRKGA is not shown because, in three cells, its average is below the lower bound that \citet{Mahvash2018} report.
 
 \subsection{Contribution of the components}
