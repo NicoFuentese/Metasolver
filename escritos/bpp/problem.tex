@@ -17,12 +17,8 @@ orientations. We consider both.
 \paragraph{Vertical support.}
 In practical loading every box above the floor must rest on the boxes below it. We use the criterion
 that \citet{Elhedhli2019} take from their industrial partner: at least 70\% of the area of the base of
-every box that is not on the floor must rest directly on the top faces of other boxes. In their method the
-criterion shapes the construction of layers (with a tolerance of 5~mm in the heights), but their main results do not enforce it as a
-constraint on every item. The percentage of items with at least 70\% of support is reported for each
-instance and averages 78\% (83\% for $n\ge 500$), and only two instances are
-solved with the criterion enforced. We require exact contact between the base of a box and the top faces below it, with no tolerance in the
-heights, and impose the criterion on every box that is not on the floor.
+every box that is not on the floor must rest directly on the top faces of other boxes. \citet{Elhedhli2019} use the criterion to build their layers but do not enforce it on every box (Section~\ref{sec:e-ind}).
+We impose it on every box that is not on the floor and require exact contact between the base of a box and the top faces below it, with no tolerance in the heights.
 
 \paragraph{Box types.}
 Many instances contain identical boxes. We group the boxes into $m$ types; type $t$ has dimensions
@@ -48,4 +44,4 @@ $\sum_{\mathcal{W}}v \le (\zeta D_c-\sum_{\mathcal{V}}s_c)\,D_aD_b$, which gives
 
 \paragraph{Instances.}
 We use the benchmark of \citet{Martello2000} (320 instances in eight classes, $n$ from 50 to 200), the industrial instances
-of \citet{Elhedhli2019}, with vertical support, and the large instances of \citet{Feng2015}; Section~\ref{sec:e-setup} describes them.
+of \citet{Elhedhli2019}, with vertical support, and the large instances of \citet{Feng2015}; Section~\ref{sec:e-setup} describes them. We say \emph{bin} throughout; the bins are pallets in the industrial instances and containers in those of \citet{Feng2015}.

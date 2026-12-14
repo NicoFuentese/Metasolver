@@ -1,17 +1,17 @@
 % Generado por tools/analysis/make_tables_v2.py; no editar a mano.
-\begin{tabular}{@{}lrrrr@{}}
+\begin{tabular}{@{}lrrrrrr@{}}
 \toprule
- & \multicolumn{2}{c}{Fixed orientation} & \multicolumn{2}{c}{Rotations}\\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}
-Method & Bins & Time (s) & Bins & Time (s)\\
+ & \multicolumn{3}{c}{Fixed orientation} & \multicolumn{3}{c}{Rotations}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Method & Cl.~1, 4--8 & Cl.~1--8 & Time (s) & Cl.~1, 4--8 & Cl.~1--8 & Time (s)\\
 \midrule
-Mahvash et al. \citep{Mahvash2018} & 7252 & not reported & 6854 & 107--137$^\ddagger$\\
-BRKGA \citep{Goncalves2013} & 7258 & 13.6--54.5$^\ast$ & --- & ---\\
-Space defragmentation \citep{Zhu2012SD} & 7269 & 9.7 & --- & ---\\
-LCGA \citep{Elhedhli2019} & 7284 & 1.4 & --- & ---\\
-GVND \citep{Parreno2010} & 7286 & 13.0 & --- & ---\\
+\citet{Mahvash2018} & 7252 & 9766 & --- & 6854 & 9013 & 107--137$^\ddagger$\\
+BRKGA \citep{Goncalves2013} & 7258 & 9777 & 13.6--54.5$^\ast$ & --- & --- & ---\\
+SD \citep{Zhu2012SD} & 7269 & 9795 & 9.7 & --- & --- & ---\\
+LCGA \citep{Elhedhli2019} & 7284 & --- & 1.4 & --- & --- & ---\\
+GVND \citep{Parreno2010} & 7286 & 9813 & 13.0 & --- & --- & ---\\
 \midrule
-A, $T=14$ s (ours) & $7254.3\pm 2.1$ & 11.2 & $6841.3\pm 0.6$ & 10.7\\
-A, $T=100$ s (ours) & $7249.0\pm 1.0$ & 79.6 & $6833.0\pm 3.0$ & 75.2\\
+\cfgA{}, $T=14$ s (ours) & $7254.3\pm 2.1$ & 9774.3 & 11.2 & $6841.3\pm 0.6$ & 9007.0 & 10.7\\
+\cfgA{}, $T=100$ s (ours) & $7249.0\pm 1.0$ & 9767.3 & 79.6 & $6833.0\pm 3.0$ & 8991.7 & 75.2\\
 \bottomrule
 \end{tabular}

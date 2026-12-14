@@ -34,7 +34,7 @@ iteration of the search can do, and its LP relaxation proves when the pool conta
 \node[box]  (inst)   at (1.4,5.3)  {Instance\\ $d_t,\ v_t,\ (L,W,H)$};
 \node[box]  (constr) at (7.0,5.3)  {Sequential construction\\ profits $p_t$};
 \node[box]  (swo)    at (12.9,5.3) {Squeaky wheel\\ update weights $\omega_t$};
-\node[box]  (bsg)    at (7.0,3.0)  {BSG loads one bin\\ ($\tau$ s per call)};
+\node[box]  (bsg)    at (7.0,3.0)  {BSG loads one bin\\ ($\tau$~s per call)};
 \node[pool] (pool)   at (1.4,3.0)  {Pattern pool $\mathcal{P}$\\ distinct bin loads};
 \draw[arr] (inst) -- (constr);
 \draw[arr] ([yshift=4pt]constr.east) -- node[lab,above]{solution $S$} ([yshift=4pt]swo.west);
@@ -236,7 +236,7 @@ $\upsilon\ge\theta\,\upsilon^*$ for the final value of $\upsilon^*$ are sorted b
 $K$ most loaded are added to the pool. To bound memory, when the candidates exceed $8K$ during the
 call only the $K$ most loaded are kept. The size $K$ and the threshold $\theta$ are tuned parameters (Table~\ref{tab:params}); configuration \cfgA{} keeps $K=8$ loads per call with $\theta=0.8947$, and \cfgB{} does not harvest. The harvested loads are produced under the same state as
 the load that BSG returns, with the same unplaced boxes, so they are valid columns for the covering
-model, although the construction does not use them. The loads of the final solution are also added to the pool before the recombination.
+model, although the construction does not use them.
 
 \begin{figure}[!htbp]
 \centering
@@ -323,7 +323,7 @@ Algorithm~\ref{alg:recombine} starts from the incumbent $S^*$ of the search and 
 solution with at most $U=|S^*|-1$ bins. The patterns of $S^*$ are added to the pool, and the LP is
 solved. If $\lceil z\rceil\ge|S^*|$, part (i) shows that the pool holds no better solution and
 the procedure stops, so that the MILP is not needed
-(Section~\ref{sec:e-recomb} reports in which fraction of the runs this happens). Otherwise, the
+(Section~\ref{sec:e-ablation} reports in which fraction of the runs this happens). Otherwise, the
 columns with $r_j>U-z$ are removed by part (ii), and the MILP is solved on the remaining columns
 plus the columns of $S^*$, which are kept so that $S^*$ gives a feasible starting point for the
 solver. The MILP returns an integer vector $x$, from which the repair step builds a solution. If
@@ -365,9 +365,9 @@ partitioning model is used instead (Section~\ref{sec:m-ext}).
 \label{sec:m-overall}
 
 Algorithm~\ref{alg:overall} puts the two phases together under a single time budget $T$. Phase 1 runs the squeaky wheel loop with a search time limit
-$T_{\mathrm{s}}=0.8\,T$, which builds the incumbent and fills the pool; Phase 2 receives the rest of the budget, $T_{\mathrm{milp}}=\max\{0.5,\,T-t\}$ seconds, where $t$ is the
+$T_{\mathrm{s}}=0.8\,T$, which builds the incumbent and fills the pool; Phase 2 receives the rest of the budget, $T_{\mathrm{milp}}=\max\{0.5,\,T-t_{\mathrm{e}}\}$ seconds, where $t_{\mathrm{e}}$ is the
 time elapsed at the end of Phase 1. The search stops earlier when the lower bound is reached, and the recombination as soon as the pool bound proves that the pool holds nothing better, so the runs usually end before $T$
-(on average at 81\% of $T$ in the experiments of Section~\ref{sec:e-mpv}). The result is checked box by box before it is reported.
+(on average at 81\% of $T$ in the experiments of Section~\ref{sec:e-mpv}). A construction in progress is not interrupted, so a run exceeds $T$ when a single construction takes longer than the search limit (Section~\ref{sec:e-large}). The result is checked box by box before it is reported.
 
 \begin{algorithm}[!htbp]
 \caption{$\textsc{BSG-BPP}$: overall method}
@@ -377,7 +377,7 @@ time elapsed at the end of Phase 1. The search stops earlier when the lower boun
 \Ensure a solution $S$
 \State $(S^*,\mathcal{P})\gets\textsc{SqueakyWheel}(0.8\,T)$ \Comment{Algorithm~\ref{alg:swo}, harvest with $K$ and $\theta$}
 \If{$|S^*|>\mathrm{LB}$}
-  \State $S\gets\textsc{Recombine}(S^*,\mathcal{P},\max\{0.5,\,T-t\})$ \Comment{Algorithm~\ref{alg:recombine}; $t$: time elapsed}
+  \State $S\gets\textsc{Recombine}(S^*,\mathcal{P},\max\{0.5,\,T-t_{\mathrm{e}}\})$ \Comment{Algorithm~\ref{alg:recombine}; $t_{\mathrm{e}}$: time elapsed}
 \Else
   \State $S\gets S^*$
 \EndIf
@@ -425,7 +425,7 @@ box of its bottom layer has at least 70\% of its base area resting directly on t
 faces of the boxes below. The check is made when a block is placed, so every load that BSG returns,
 and every harvested load, satisfies it. The recombination uses the partitioning model, so that no
 box is removed from a load. The rest of the method is unchanged.
-Configuration \cfgB{} runs the whole pipeline on the industrial instances, with the squeaky wheel loop and the partitioning recombination but without harvest; the recombination did not improve any run there (Section~\ref{sec:e-ind-comp}).
+Configuration \cfgB{} runs the whole pipeline on the industrial instances, with the squeaky wheel loop and the partitioning recombination but without harvest (Section~\ref{sec:e-ind}).
 
 \subsection{Parameters and configurations}
 \label{sec:m-params}
@@ -440,7 +440,7 @@ and does not harvest.
 \small\setlength{\tabcolsep}{5pt}
 \caption{Parameters of the method: range explored by irace, and the values of configurations \cfgA{} and \cfgB{}. $\kappa$: profit exponent; $\tau$: BSG time per bin; $K$, $\theta$: size and threshold of the harvest ($K=0$: no harvest);
 $\alpha,\beta,\gamma,q$: parameters of the evaluation function of BSG; $f_{\min}$, $N_{\max}$: minimum fill fraction and maximum number of blocks. The parameters of the evaluation function were tuned only for \cfgA{}. The time budget $T$ is the only
-parameter that the user chooses; the search takes $0.8\,T$. The minimum support of 70\% is part of the problem (Section~\ref{sec:problem}).}
+parameter that the user chooses. The minimum support of 70\% is part of the problem (Section~\ref{sec:problem}).}
 \label{tab:params}
 \begin{tabular}{@{}llrrr@{}}
 \toprule
@@ -462,15 +462,15 @@ Maximum number of blocks & $N_{\max}$ & $[500,20000]$ & 997 & 500\\
 
 \paragraph{Parameter tuning.}
 We tuned the parameters with irace \citep{LopezIbanez2016}, with the number of bins as cost. For \cfgA{} the training set is a development set of 240 generated instances with the distribution of the benchmark
-of \citet{Martello2000}, disjoint from all the instances reported in Section~\ref{sec:experiments-bpp}; each run has a time budget $T=10$ s, irace used 5000 runs, and the initial configuration was
-the one that we used before tuning ($\kappa=2$, $\tau=0.005$ s, $K=10$, $\theta=0.95$, the parameters of BSG tuned for the container loading problem, $f_{\min}=0.98$ and $N_{\max}=500$).
+of \citet{Martello2000}, disjoint from all the instances reported in Section~\ref{sec:experiments-bpp}; each run has a time budget $T=10$~s, irace used 5000 runs, and the initial configuration given to irace was
+$\kappa=2$, $\tau=0.005$~s, $K=10$, $\theta=0.95$, the parameters of BSG tuned for the container loading problem, $f_{\min}=0.98$ and $N_{\max}=500$.
 For \cfgB{} the training set has 64 instances, two per class and size ($n$ from 50 to 2000), built by drawing with replacement the boxes of the instances of the same class of the benchmark of \citet{Elhedhli2019}; they have the distribution of the
-instances of Section~\ref{sec:e-ind} but are not independent of them. Each run has $T=30$ s, imposes 70\% support and uses the partitioning recombination, with the parameters of the evaluation function fixed to those of \cfgA{};
-irace used 952 runs. The initial configuration was the one that we had set by hand ($\kappa=1$, $\tau=2$ s, no harvest, $f_{\min}=0.98$, $N_{\max}=500$) and it ranked first in the final comparison,
-so \cfgB{} is that configuration; the four elite configurations agree on only one value, a time per bin of about 2 s.
+instances of Section~\ref{sec:e-ind} but are not independent of them. Each run has $T=30$~s, imposes 70\% support and uses the partitioning recombination, with the parameters of the evaluation function fixed to those of \cfgA{};
+irace used 952 runs. The initial configuration ($\kappa=1$, $\tau=2$~s, no harvest, $f_{\min}=0.98$, $N_{\max}=500$) ranked first in the final comparison,
+so \cfgB{} is that configuration; the four elite configurations agree on only one value, a time per bin of about 2~s.
 
 \paragraph{Implementation.}
 The method is implemented in C++ on top of the
 Metasolver framework, with HiGHS 1.15.1 \citep{Huangfu2018} as the LP and MILP solver; the recombination is
-compiled only when HiGHS is available. The implementation is available in the repository of the project (Section~\ref{sec:availability}).
+compiled only when HiGHS is available. The implementation is available in the repository of the project (see ``Data and code availability'').
 

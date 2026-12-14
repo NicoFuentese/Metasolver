@@ -4,29 +4,28 @@
 
 We built a method for the three-dimensional bin packing problem on a strong algorithm for the single container loading problem,
 used as a constructive heuristic. On the benchmark of \citet{Martello2000}, with about four boxes per bin, it reaches the level of the best published results;
-on instances with more than a hundred boxes per bin it is clearly better than them.
+on two sets of instances with more than a hundred boxes per bin it improves on the published results.
 
-Two simple ingredients make the
-difference: guiding BSG by profits $v^{\kappa}$ instead of the volume, which saves 2.5\% of the bins in a single construction,
+On the classical benchmark two ingredients explain the result: guiding BSG by profits $v^{\kappa}$ instead of the volume, which saves 2.5\% of the bins in a single construction,
 and learning those profits with a squeaky wheel loop with the parameter-free update rule of \citet{Lim2012}, which saves a
-further 121 bins on classes 1 and 4--8 of the benchmark of \citet{Martello2000}. With 14~s per instance the method obtains
+further 119.3 bins on classes 1 and 4--8 of the benchmark of \citet{Martello2000}. With 14~s per instance the method obtains
 7254.3 bins on those classes, against 7258 for BRKGA \citep{Goncalves2013}, and with 100~s it obtains 7249.0, against 7252 for
 the column generation of \citet{Mahvash2018}, and 9767.3 on the eight classes against 9766: ties, given that the totals come from different machines and numbers of runs; with rotations it obtains 8991.7 bins on the eight classes, against 9013.
-Its weak point is classes 2 and 3 without rotations (2518.3 bins with 100~s against 2514), a loss that the update rule
-does not explain by itself (Section~\ref{sec:e-mpv}).
+Its weak point is classes 2 and 3 without rotations (2518.3 bins with 100~s against 2514), a loss that seems to come from the parameters, tuned on instances of the other classes,
+and not from the update rule (Section~\ref{sec:e-mpv}).
 
 The advantage appears when the bins hold many boxes, where the quality of each load matters most. On the industrial instances of \citet{Elhedhli2019}, in which every box must have 70\% of its base
 supported, the method uses 5.9\% fewer bins than their column generation over layers for $n\ge 500$,
 in about a tenth of the time, and on the 151 instances that can be paired it is better in 49 and worse in 1. Vertical support is enforced inside the loader, on every box,
-whereas only 78\% of the boxes of the solutions of that method have 70\% support. A single run of the sequential BSG already uses 5.4\% fewer bins than that method, so most of the
+whereas only 78\% of the boxes of the solutions of that method have 70\% support. For $n\ge 500$ a single run of the sequential BSG already uses 5.4\% fewer bins than that method, so most of the
 gain comes from the loader; the loop adds 0.5\%.
 On the instances of \citet{Feng2015}, with up to 5000 boxes and rotations, the same configuration without the support
 requirement uses 26\% fewer containers than their hybrid genetic algorithm, and stays 7.1\% above the volume lower bound.
 
 The bins that the loop builds and discards can be recombined with a set covering model, together with the
-loads that the loader explores and discards. This recombination acts as a saving of search time: with short budgets it saves 4 to 7 bins over the
-loop alone run for the same time on the benchmark of \citet{Martello2000}. With longer
-budgets, and on the industrial instances, it brings no gain, and the LP relaxation of the pool explains why: in 80 to 87\% of the runs it
+loads that the loader explores and discards. This recombination is a substitute for search time: on classes 1 and 4--8 of the benchmark of \citet{Martello2000} it saves 6.7 bins with 4~s and 4.7 with 14~s over the
+loop alone run for the same time. With longer
+budgets, and on the industrial instances, it brings no gain, and the LP relaxation of the pool explains why: in 80 to 87\% of the runs on that benchmark with fixed orientation the incumbent is at the lower bound or the LP
 proves, without solving an integer program, that the pool holds no better combination, so the pool and not the recombination
 limits the result.
 

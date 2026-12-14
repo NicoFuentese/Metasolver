@@ -48,7 +48,7 @@ factor of every type is increased by one minus the average volume utilisation of
 its boxes, the unloaded boxes being counted in an assumed extra container. They evaluate their method on the 47 instances of
 \citet{Ivancic1989} and on 2800 generated instances, not on the benchmark of
 \citet{Martello2000}. Our loop uses their update rule, with two differences: the profits start from
-$v^\kappa$ with $\kappa>1$ instead of the volume, and the loader is BSG. \citet{Burke2011} applied squeaky wheel optimisation to two-dimensional strip packing.
+$v^\kappa$ with $\kappa\ge 1$ (the volume when $\kappa=1$), and the loader is BSG. \citet{Burke2011} applied squeaky wheel optimisation to two-dimensional strip packing.
 
 \paragraph{Pools of loads for multiple containers.}
 \citet{Eley2003} uses a single container algorithm, a greedy heuristic inside a tree search, to produce alternative loading patterns:
@@ -67,3 +67,13 @@ next; the LP of the pool as a stopping rule and for fixing columns; and an evalu
 homogeneous layers that are stacked into blocks, and a genetic algorithm packs the remaining items; on the single container instances BR1--BR7 they compare it with BSG.
 \citet{Gzara2020} extend the layer-based column generation of \citet{Elhedhli2019} to vertical support, load bearing, planogram sequencing and weight
 limits.
+\citet{Tresca2022} build layers and then pallets with two mixed integer programs, under stability, load bearing and weight constraints. They use instances
+regenerated with the generator of \citet{Gzara2020} (100 to 2000 boxes, with another pallet) and report aggregated results, so their figures cannot be compared with results on the
+instance files of \citet{Elhedhli2019}. \citet{deCarvalho2022} address mixed-case palletization with support on industry data that are not public.
+\citet{Croci2026} propose a beam search over a constructive heuristic that builds compact layers when it can, for the distributor's pallet loading
+problem with static stability and load bearing constraints; \citet{DellAmico2021} and \citet{Calzavara2025} treat pallet loading problems from practice with further constraints.
+Most of these methods build the pallets from layers. Ours builds them from blocks placed by BSG, without layers, and treats support as a condition on each placement.
+
+A separate line of work treats the online problem, in which the boxes arrive one at a time and each is placed without knowing the following ones, mostly with deep
+reinforcement learning \citep{Zhao2021,Pan2023}; \citet{Ali2022} review the offline and online approaches. These methods report the space utilisation
+of the bins and not the number of bins for a set of boxes known in advance, so their results are not comparable with ours.

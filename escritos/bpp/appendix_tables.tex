@@ -17,9 +17,9 @@ This appendix collects the figure and tables that support Section~\ref{sec:exper
 \addlegendentry{BRKGA (7258)}
 \end{axis}
 \end{tikzpicture}
-\caption{Total bins against mean time per instance on the 240 original instances (mean of three seeds; bars: standard deviation). Circles: \cfgA{} with $T=2$, 4, 14, 40 and 100 s. Triangles: the squeaky wheel loop alone with
+\caption{Total bins against mean time per instance on the 240 original instances (mean of three seeds; bars: standard deviation). Circles: \cfgA{} with $T=2$, 4, 14, 40 and 100~s. Triangles: the squeaky wheel loop alone with
 a time limit of $0.81\,T$, the mean time of \cfgA{}. Square, diamond, pentagon and star: BRKGA, space defragmentation, GVND and LCGA, with the times scaled to our machine (Table~\ref{tab:e-scaled}). The bar of BRKGA goes from its scaled wall-clock time to four times that time, the time of one core if the speed-up of its parallel implementation were linear.
-The horizontal lines are the totals of \citet{Mahvash2018}, whose time with fixed orientation is not reported (107 to 137 s scaled from their times with rotations, Table~\ref{tab:e-scaled}), and of BRKGA.}
+The horizontal lines are the totals of \citet{Mahvash2018}, whose time with fixed orientation is not reported (107 to 137~s scaled from their times with rotations, Table~\ref{tab:e-scaled}), and of BRKGA.}
 \label{fig:e-curve}
 \end{figure}
 
@@ -27,8 +27,8 @@ The horizontal lines are the totals of \citet{Mahvash2018}, whose time with fixe
 \centering
 \small\setlength{\tabcolsep}{4pt}
 \caption{Total bins per class (sum of the four sizes, ten instances each), with fixed orientation (upper panel) and with rotations (lower panel). Published values: GVND \citep{Parreno2010}, BRKGA \citep{Goncalves2013}, SD \citep{Zhu2012SD} and \citet{Mahvash2018} (Mahvash CG in the lower panel); \cfgA{}: mean over three seeds.
-``Equal time'': $T$ is the scaled wall-clock time that BRKGA needs for its 200 generations in each class and size. The best value of each row and panel is in bold. $^\dagger$Mean time per instance, scaled to our machine (Table~\ref{tab:e-scaled}); mean of the runs for \cfgA{}.
-$^\ast$From the scaled wall-clock time of BRKGA to four times that time (one core, linear speed-up). $^\ddagger$CPU time reported by \citet{Mahvash2018}, from the smallest to the largest size (Intel 2.2 GHz, not scaled).}
+``Equal time'': $T$ is the scaled wall-clock time that BRKGA needs for its 200 generations in each class and size. The best value of each row and panel is in bold. $^\dagger$Time per instance: for the published methods, the time on classes 1 and 4--8 scaled to our machine (Table~\ref{tab:e-machines}; \citet{Mahvash2018} report none with fixed orientation); for \cfgA{}, the mean of the runs on the eight classes.
+$^\ast$From the scaled wall-clock time of BRKGA to four times that time (one core, linear speed-up). $^\ddagger$Mean time per instance on the eight classes; for \citet{Mahvash2018}, their CPU time scaled as in Table~\ref{tab:e-machines}.}
 \label{tab:e-lit}
 \resizebox{\textwidth}{!}{\input{tables/v2_lit}}
 \end{table}
@@ -54,7 +54,7 @@ $p$: Wilcoxon signed-rank test on the means per instance (three seeds); in bold,
 \begin{table}[!htbp]
 \centering
 \small\setlength{\tabcolsep}{4pt}
-\caption{Processors of the methods of the literature, PassMark single-thread rating $R$, times reported with fixed orientation (classes 1 and 4--8) and times scaled to our machine ($t\,R/3741$). $^\ast$BRKGA evaluates its population in parallel (OpenMP, four cores): its reported time is wall-clock, and the range goes from the scaled time to four times that time (one core, linear speed-up). $^\ddagger$Range obtained from the mean CPU time that \citet{Mahvash2018} report with rotations on classes 1 and 4--8 (306 s; Intel, 2.2 GHz, model not given), scaled with the ratings of two Intel processors of 2.2 GHz, the Core i7-2670QM (1302) and the Xeon E5-2650 v4 (1678); it is an indication, since their time with fixed orientation is not reported.}
+\caption{Processors of the methods of the literature, PassMark single-thread rating $R$, times reported with fixed orientation (classes 1 and 4--8; for HGA-L, on the instances of Section~\ref{sec:e-large}) and times scaled to our machine ($t\,R/3741$). $^\ast$BRKGA evaluates its population in parallel (OpenMP, four cores): its reported time is wall-clock, and the range goes from the scaled time to four times that time (one core, linear speed-up). $^\ddagger$Range obtained from the mean CPU time that \citet{Mahvash2018} report with rotations on classes 1 and 4--8 (306~s; Intel, 2.2~GHz, model not given), scaled with the ratings of two Intel processors of 2.2~GHz, the Core i7-2670QM (1302) and the Xeon E5-2650 v4 (1678); it is an indication, since their time with fixed orientation is not reported.}
 \label{tab:e-machines}
 \resizebox{\textwidth}{!}{\input{tables/v2_machines}}
 \end{table}
@@ -62,7 +62,7 @@ $p$: Wilcoxon signed-rank test on the means per instance (three seeds); in bold,
 \begin{table}[!htbp]
 \centering
 \small\setlength{\tabcolsep}{4pt}
-\caption{Total bins with rotations of \cfgA{} and of the squeaky wheel loop alone, with $T=4$, 14 and 100 s, on classes 1 and 4--8 (240 instances) and 2 and 3 (80) (mean and standard deviation over three seeds); eight classes: sum of both; time: mean per instance. Mahvash et al.\ (CG): CPU time reported for each size (Intel 2.2 GHz, not scaled). $^\dagger$In three cells the average of BRKGA with rotations is below the lower bound that \citet{Mahvash2018} report, so we do not use it.}
+\caption{Total bins with rotations of \cfgA{} and of the squeaky wheel loop alone, with $T=4$, 14 and 100~s, on classes 1 and 4--8 (240 instances) and 2 and 3 (80) (mean and standard deviation over three seeds); eight classes: sum of both; time: mean per instance. $^\ddagger$CPU time that \citet{Mahvash2018} report on the eight classes, scaled as in Table~\ref{tab:e-machines}. $^\S$In three cells the average of BRKGA with rotations is below the lower bound that \citet{Mahvash2018} report, so we do not use it.}
 \label{tab:e-rot}
 \resizebox{\textwidth}{!}{\input{tables/v2_rot}}
 \end{table}
@@ -80,7 +80,8 @@ Configuration & Options\\
 \cfgA{} & \texttt{--budget $T$ --swo\_lim --kappa 1.5547 -t 0.0033 VCS --min\_fr 1.0 --max\_bl 997 --harvest 8 --harvest\_thr 0.8947}\\
 \cfgB{} & \texttt{--budget 30 --swo\_lim --support area --partition --kappa 1 -t 2 VCS --min\_fr 0.98 --max\_bl 500}\\
 Single construction & \cfgB{} with \texttt{--budget 30 --no\_swo --no\_improve}\\
-Rule comparison & \texttt{-T 20 -t 0.005 --harvest 10 --harvest\_thr 0.95 --milp 60} (Section~\ref{sec:e-mpv}), with the multiplicative rule (default) or with \texttt{--swo\_lim}\\
+Rule comparison & \texttt{-T 20 -t 0.005 --harvest 10 --harvest\_thr 0.95 --milp 60} (Section~\ref{sec:e-mpv}), with the multiplicative rule or with \texttt{--swo\_lim}\\
+Large instances & \cfgB{} with \texttt{--rot}, without \texttt{--support area --partition}\\
 Support criteria & \cfgB{} with \texttt{--support none}, \texttt{--min\_overlap 0.5}, \texttt{--min\_overlap 0.85} or \texttt{--support full}\\
 \bottomrule
 \end{tabular}

@@ -65,17 +65,16 @@ Nicol\'as Fuentes\\[2pt]
 \begin{abstract}
 Heuristics for the three-dimensional bin packing problem are usually compared on the benchmark of Martello, Pisinger and Vigo,
 whose instances have at most 200 boxes and about four boxes per bin. Pallets and containers usually hold more than a hundred boxes,
-and there the result depends on how well each bin is loaded. We propose a method built on a strong algorithm for the single
-container loading problem. A beam search loads
-the bins one at a time, guided by profits per box type that a squeaky wheel loop learns from one construction to the next with a
-parameter-free update rule; when the boxes need vertical support, it is enforced inside the beam search. The bins built
-during the search form a pool of patterns that a set covering model recombines at the end (a set partitioning model, under
-vertical support). On the classical benchmark with fixed orientation the method ties the best published totals: 7254.3 bins on classes 1 and 4--8
+and there the result depends on how well each bin is loaded. We propose a method that loads the bins one at a time with a beam search
+designed for the single container loading problem. The search is guided by profits per box type that a squeaky wheel loop learns
+from one construction to the next with a parameter-free update rule; vertical support, when required, is enforced inside the beam search.
+The bins built during the search form a pool of patterns that a set covering model (set partitioning under vertical support)
+recombines at the end. On the classical benchmark with fixed orientation the method ties the best published totals: 7254.3 bins on classes 1 and 4--8
 with 14~s per instance and 7249.0 with 100~s, against 7258 for a biased random key genetic algorithm and 7252 for a column
-generation method, and 9767.3 on the eight classes against 9766. With rotations it uses 0.24\% fewer bins than the column generation on the eight classes.
-On instances with more than a hundred boxes per bin it is clearly better than the published results. On industrial instances with up to 2000 boxes, in which
-70\% of the base of every box must be supported, it uses 5.9\% fewer bins than a column generation over layers for
-500 boxes or more, in about a tenth of the time. On instances with up to 5000 boxes, rotations and no support requirement, it uses 26\% fewer containers than a hybrid genetic algorithm.
+generation method; with rotations it uses 0.24\% fewer bins than the column generation on the eight classes.
+On industrial instances with up to 2000 boxes, in which 70\% of the base of every box must be supported, it uses 5.9\% fewer bins
+than a column generation over layers for 500 boxes or more, in about a tenth of the time. On instances with up to 5000 boxes, rotations
+and no support requirement, it uses 26\% fewer containers than a hybrid genetic algorithm.
 An ablation shows that the profits and the learning loop explain most of the result, and that the recombination helps only with short time budgets.
 \end{abstract}
 
@@ -97,9 +96,9 @@ beam search; vertical support.
 \input{availability}
 \clearpage
 \appendix
-\input{appendix_bpp}
-\clearpage
 \input{appendix_tables}
+\clearpage
+\input{appendix_bpp}
 \FloatBarrier
 \bibliographystyle{plainnat}
 \bibliography{references}
