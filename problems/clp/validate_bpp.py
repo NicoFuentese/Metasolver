@@ -2,10 +2,10 @@
 """
 Validador independiente de soluciones del 3D-BPP (no comparte codigo con BSG_BPP).
 Revisa: cada caja de la instancia cargada exactamente una vez, dimensiones de una orientacion
-permitida (fija, o las 6 con --rot), dentro del contenedor y sin intersecciones. Con --support f, ademas,
+permitida (fija, las 6 con --rot, o las 2 con la altura vertical con --rot_z), dentro del contenedor y sin intersecciones. Con --support f, ademas,
 que al menos la proporcion f del area de la base de cada caja que no esta en el piso se apoye directamente
 en las caras superiores de otras cajas del mismo contenedor (criterio de area, f=0.7 en el paper).
-uso: validate_bpp.py <instancia> <solucion> [--rot] [-i k] [--support f]
+uso: validate_bpp.py <instancia> <solucion> [--rot | --rot_z] [-i k] [--support f]
 (-i: instancia k, desde 1, en los archivos de Martello, Pisinger y Vigo con varias instancias)
 Imprime el numero de contenedores o termina con error.
 """
@@ -15,6 +15,7 @@ from itertools import permutations
 def main():
     inst, sol = sys.argv[1], sys.argv[2]
     rot = "--rot" in sys.argv
+    rot_z = "--rot_z" in sys.argv
     k = int(sys.argv[sys.argv.index("-i") + 1]) if "-i" in sys.argv else 1
     sup = float(sys.argv[sys.argv.index("--support") + 1]) if "--support" in sys.argv else None
     rows = [list(map(int, l.split())) for l in open(inst) if l.strip()]
@@ -31,7 +32,8 @@ def main():
         assert 0 <= item < n and not seen[item], f"item {item} repeated or invalid"
         seen[item] = True
         dims = (l, w, h)
-        allowed = set(permutations(boxes[item])) if rot else {boxes[item]}
+        bl, bw, bh = boxes[item]
+        allowed = set(permutations(boxes[item])) if rot else ({(bl, bw, bh), (bw, bl, bh)} if rot_z else {boxes[item]})
         assert dims in allowed, f"item {item}: invalid dimensions {dims}"
         assert x >= 0 and y >= 0 and z >= 0 and x + l <= L and y + w <= W and z + h <= H, f"item {item} outside the bin"
         bins.setdefault(b, []).append((x, y, z, x + l, y + w, z + h))

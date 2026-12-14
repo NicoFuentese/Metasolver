@@ -91,7 +91,7 @@ def run(jid, f, sargs, vargs, tag, args):
         with open(errlog, "a") as fh:
             fh.write("%s %s: %s %s\n" % (jid, tag, p.stdout[-300:].strip(), p.stderr[-300:].strip()))
         return None
-    extra = list(vargs) + (["--rot"] if "--rot" in args.split() else [])
+    extra = list(vargs) + (["--rot"] if "--rot" in args.split() else []) + (["--rot_z"] if "--rot_z" in args.split() else [])
     if a.kind == "industrial":
         if a.vsupport != "none": extra += ["--support", a.vsupport]
     elif "--support" in args.split(): extra += ["--support", "0.7"]
