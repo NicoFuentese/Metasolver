@@ -405,3 +405,84 @@ d2_500_c1_i3,3,4,4,24.76,True,milp cols 12 bins 4 improved 0 t_milp 0.00148392 l
 d2_500_c1_i4,4,4,4,8.45,True,milp cols 0 bins 4 improved 0 t_milp 0 lp -1 kept 0 lp_proof 0 proven 1 (at the lower bound)
 d2_500_c1_i5,4,4,4,8.33,True,milp cols 0 bins 4 improved 0 t_milp 0 lp -1 kept 0 lp_proof 0 proven 1 (at the lower bound)
 d2_500_c2_i1,3,4,4,26.39,True,milp cols 12 bins 4 improved 0 t_milp 0.00130459 lp 4 kept 0 lp_proof 1 proven 1
+d2_500_c2_i2,3,4,4,24.51,True,milp cols 12 bins 4 improved 0 t_milp 0.00134347 lp 4 kept 0 lp_proof 1 proven 1
+d2_500_c2_i3,3,4,4,26.75,True,milp cols 12 bins 4 improved 0 t_milp 0.00135205 lp 4 kept 0 lp_proof 1 proven 1
+d2_500_c2_i4,4,4,4,9.94,True,milp cols 0 bins 4 improved 0 t_milp 0 lp -1 kept 0 lp_proof 0 proven 1 (at the lower bound)
+d2_500_c2_i5,3,4,4,25.82,True,milp cols 12 bins 4 improved 0 t_milp 0.00138293 lp 4 kept 0 lp_proof 1 proven 1
+d2_500_c3_i1,3,3,3,6.33,True,milp cols 0 bins 3 improved 0 t_milp 0 lp -1 kept 0 lp_proof 0 proven 1 (at the lower bound)
+d2_500_c3_i2,3,3,3,6.20,True,milp cols 0 bins 3 improved 0 t_milp 0 lp -1 kept 0 lp_proof 0 proven 1 (at the lower bound)
+d2_500_c3_i3,3,3,3,6.25,True,milp cols 0 bins 3 improved 0 t_milp 0 lp -1 kept 0 lp_proof 0 proven 1 (at the lower bound)
+d2_500_c3_i4,3,3,3,6.22,True,milp cols 0 bins 3 improved 0 t_milp 0 lp -1 kept 0 lp_proof 0 proven 1 (at the lower bound)
+d2_500_c3_i5,3,3,3,6.18,True,milp cols 0 bins 3 improved 0 t_milp 0 lp -1 kept 0 lp_proof 0 proven 1 (at the lower bound)
+d2_500_c4_i1,3,3,3,6.19,True,milp cols 0 bins 3 improved 0 t_milp 0 lp -1 kept 0 lp_proof 0 proven 1 (at the lower bound)
+d2_500_c4_i2,3,3,3,6.18,True,milp cols 0 bins 3 improved 0 t_milp 0 lp -1 kept 0 lp_proof 0 proven 1 (at the lower bound)
+d2_500_c4_i3,3,3,3,6.36,True,milp cols 0 bins 3 improved 0 t_milp 0 lp -1 kept 0 lp_proof 0 proven 1 (at the lower bound)
+d2_500_c4_i4,3,3,3,6.31,True,milp cols 0 bins 3 improved 0 t_milp 0 lp -1 kept 0 lp_proof 0 proven 1 (at the lower bound)
+d2_500_c4_i5,3,3,3,6.33,True,milp cols 0 bins 3 improved 0 t_milp 0 lp -1 kept 0 lp_proof 0 proven 1 (at the lower bound)
+d3_1000_c1_i1,6,7,7,28.85,True,milp cols 14 bins 7 improved 0 t_milp 0.00132766 lp 7 kept 0 lp_proof 1 proven 1
+d3_1000_c1_i2,6,7,7,29.30,True,milp cols 14 bins 7 improved 0 t_milp 0.00129342 lp 7 kept 0 lp_proof 1 proven 1
+d3_1000_c1_i3,6,7,7,29.25,True,milp cols 14 bins 7 improved 0 t_milp 0.00123726 lp 7 kept 0 lp_proof 1 proven 1
+d3_1000_c1_i4,7,7,7,14.57,True,milp cols 0 bins 7 improved 0 t_milp 0 lp -1 kept 0 lp_proof 0 proven 1 (at the lower bound)
+d3_1000_c1_i5,6,7,7,28.59,True,milp cols 14 bins 7 improved 0 t_milp 0.00129362 lp 7 kept 0 lp_proof 1 proven 1
+d3_1000_c2_i1,6,7,7,28.71,True,milp cols 14 bins 7 improved 0 t_milp 0.001349 lp 7 kept 0 lp_proof 1 proven 1
+d3_1000_c2_i2,6,7,7,29.16,True,milp cols 14 bins 7 improved 0 t_milp 0.00129268 lp 7 kept 0 lp_proof 1 proven 1
+d3_1000_c2_i3,6,7,7,28.88,True,milp cols 14 bins 7 improved 0 t_milp 0.00129617 lp 7 kept 0 lp_proof 1 proven 1
+d3_1000_c2_i4,6,7,7,28.69,True,milp cols 14 bins 7 improved 0 t_milp 0.00129646 lp 7 kept 0 lp_proof 1 proven 1
+d3_1000_c2_i5,6,7,7,28.95,True,milp cols 14 bins 7 improved 0 t_milp 0.00137252 lp 7 kept 0 lp_proof 1 proven 1
+d3_1000_c3_i1,5,6,6,24.77,True,milp cols 12 bins 6 improved 0 t_milp 0.00130451 lp 6 kept 0 lp_proof 1 proven 1
+d3_1000_c3_i2,5,6,6,24.56,True,milp cols 12 bins 6 improved 0 t_milp 0.00131312 lp 6 kept 0 lp_proof 1 proven 1
+d3_1000_c3_i3,5,6,6,24.40,True,milp cols 12 bins 6 improved 0 t_milp 0.00131404 lp 6 kept 0 lp_proof 1 proven 1
+d3_1000_c3_i4,5,6,6,24.52,True,milp cols 12 bins 6 improved 0 t_milp 0.00125397 lp 6 kept 0 lp_proof 1 proven 1
+d3_1000_c3_i5,5,6,6,24.66,True,milp cols 12 bins 6 improved 0 t_milp 0.0012961 lp 6 kept 0 lp_proof 1 proven 1
+d3_1000_c4_i1,5,6,6,24.32,True,milp cols 12 bins 6 improved 0 t_milp 0.00126104 lp 6 kept 0 lp_proof 1 proven 1
+d3_1000_c4_i2,5,6,6,31.15,True,milp cols 18 bins 6 improved 0 t_milp 0.00216859 lp 6 kept 0 lp_proof 1 proven 1
+d3_1000_c4_i3,5,5,5,10.34,True,milp cols 0 bins 5 improved 0 t_milp 0 lp -1 kept 0 lp_proof 0 proven 1 (at the lower bound)
+d3_1000_c4_i4,5,6,6,33.32,True,milp cols 18 bins 6 improved 0 t_milp 0.0021177 lp 6 kept 0 lp_proof 1 proven 1
+d3_1000_c4_i5,5,6,6,24.16,True,milp cols 12 bins 6 improved 0 t_milp 0.00123275 lp 6 kept 0 lp_proof 1 proven 1
+d3_100_c1_i1,1,1,1,2.04,True,milp cols 0 bins 1 improved 0 t_milp 0 lp -1 kept 0 lp_proof 0 proven 1 (at the lower bound)
+d3_100_c1_i2,1,1,1,2.05,True,milp cols 0 bins 1 improved 0 t_milp 0 lp -1 kept 0 lp_proof 0 proven 1 (at the lower bound)
+d3_100_c1_i3,1,1,1,2.06,True,milp cols 0 bins 1 improved 0 t_milp 0 lp -1 kept 0 lp_proof 0 proven 1 (at the lower bound)
+d3_100_c1_i4,1,1,1,2.06,True,milp cols 0 bins 1 improved 0 t_milp 0 lp -1 kept 0 lp_proof 0 proven 1 (at the lower bound)
+d3_100_c1_i5,1,1,1,2.04,True,milp cols 0 bins 1 improved 0 t_milp 0 lp -1 kept 0 lp_proof 0 proven 1 (at the lower bound)
+d3_100_c2_i1,1,1,1,2.04,True,milp cols 0 bins 1 improved 0 t_milp 0 lp -1 kept 0 lp_proof 0 proven 1 (at the lower bound)
+d3_100_c2_i2,1,1,1,2.05,True,milp cols 0 bins 1 improved 0 t_milp 0 lp -1 kept 0 lp_proof 0 proven 1 (at the lower bound)
+d3_100_c2_i3,1,1,1,2.05,True,milp cols 0 bins 1 improved 0 t_milp 0 lp -1 kept 0 lp_proof 0 proven 1 (at the lower bound)
+d3_100_c2_i4,1,1,1,2.04,True,milp cols 0 bins 1 improved 0 t_milp 0 lp -1 kept 0 lp_proof 0 proven 1 (at the lower bound)
+d3_100_c2_i5,1,1,1,2.04,True,milp cols 0 bins 1 improved 0 t_milp 0 lp -1 kept 0 lp_proof 0 proven 1 (at the lower bound)
+d3_100_c3_i1,1,1,1,2.06,True,milp cols 0 bins 1 improved 0 t_milp 0 lp -1 kept 0 lp_proof 0 proven 1 (at the lower bound)
+d3_100_c3_i2,1,1,1,2.05,True,milp cols 0 bins 1 improved 0 t_milp 0 lp -1 kept 0 lp_proof 0 proven 1 (at the lower bound)
+d3_100_c3_i3,1,1,1,2.04,True,milp cols 0 bins 1 improved 0 t_milp 0 lp -1 kept 0 lp_proof 0 proven 1 (at the lower bound)
+d3_100_c3_i4,1,1,1,2.05,True,milp cols 0 bins 1 improved 0 t_milp 0 lp -1 kept 0 lp_proof 0 proven 1 (at the lower bound)
+d3_100_c3_i5,1,1,1,2.04,True,milp cols 0 bins 1 improved 0 t_milp 0 lp -1 kept 0 lp_proof 0 proven 1 (at the lower bound)
+d3_100_c4_i1,1,1,1,2.03,True,milp cols 0 bins 1 improved 0 t_milp 0 lp -1 kept 0 lp_proof 0 proven 1 (at the lower bound)
+d3_100_c4_i2,1,1,1,2.04,True,milp cols 0 bins 1 improved 0 t_milp 0 lp -1 kept 0 lp_proof 0 proven 1 (at the lower bound)
+d3_100_c4_i3,1,1,1,2.07,True,milp cols 0 bins 1 improved 0 t_milp 0 lp -1 kept 0 lp_proof 0 proven 1 (at the lower bound)
+d3_100_c4_i4,1,1,1,2.03,True,milp cols 0 bins 1 improved 0 t_milp 0 lp -1 kept 0 lp_proof 0 proven 1 (at the lower bound)
+d3_100_c4_i5,1,1,1,2.08,True,milp cols 0 bins 1 improved 0 t_milp 0 lp -1 kept 0 lp_proof 0 proven 1 (at the lower bound)
+d3_1500_c1_i1,9,11,11,41.25,True,milp cols 22 bins 11 improved 0 t_milp 0.00183113 lp 11 kept 0 lp_proof 1 proven 1
+d3_1500_c1_i2,9,11,11,41.35,True,milp cols 22 bins 11 improved 0 t_milp 0.00186436 lp 11 kept 0 lp_proof 1 proven 1
+d3_1500_c1_i3,9,10,10,41.35,True,milp cols 20 bins 10 improved 0 t_milp 0.00174333 lp 10 kept 0 lp_proof 1 proven 1
+d3_1500_c1_i4,10,11,11,41.64,True,milp cols 22 bins 11 improved 0 t_milp 0.00194155 lp 11 kept 0 lp_proof 1 proven 1
+d3_1500_c1_i5,9,11,11,41.21,True,milp cols 22 bins 11 improved 0 t_milp 0.00191413 lp 11 kept 0 lp_proof 1 proven 1
+d3_1500_c2_i1,9,10,10,41.27,True,milp cols 20 bins 10 improved 0 t_milp 0.0018197 lp 10 kept 0 lp_proof 1 proven 1
+d3_1500_c2_i2,9,11,11,41.22,True,milp cols 22 bins 11 improved 0 t_milp 0.00271082 lp 11 kept 0 lp_proof 1 proven 1
+d3_1500_c2_i3,9,10,10,41.26,True,milp cols 20 bins 10 improved 0 t_milp 0.00184647 lp 10 kept 0 lp_proof 1 proven 1
+d3_1500_c2_i4,9,10,10,41.80,True,milp cols 20 bins 10 improved 0 t_milp 0.001981 lp 10 kept 0 lp_proof 1 proven 1
+d3_1500_c2_i5,9,10,10,41.55,True,milp cols 20 bins 10 improved 0 t_milp 0.00187216 lp 10 kept 0 lp_proof 1 proven 1
+d3_1500_c3_i1,8,9,9,36.64,True,milp cols 18 bins 9 improved 0 t_milp 0.00188091 lp 9 kept 0 lp_proof 1 proven 1
+d3_1500_c3_i2,8,9,9,33.57,True,milp cols 18 bins 9 improved 0 t_milp 0.00191853 lp 9 kept 0 lp_proof 1 proven 1
+d3_1500_c3_i3,8,9,9,32.90,True,milp cols 18 bins 9 improved 0 t_milp 0.00182359 lp 9 kept 0 lp_proof 1 proven 1
+d3_1500_c3_i4,8,9,9,36.80,True,milp cols 18 bins 9 improved 0 t_milp 0.0018647 lp 9 kept 0 lp_proof 1 proven 1
+d3_1500_c3_i5,8,9,9,32.78,True,milp cols 18 bins 9 improved 0 t_milp 0.00188932 lp 9 kept 0 lp_proof 1 proven 1
+d3_1500_c4_i1,7,8,8,32.78,True,milp cols 16 bins 8 improved 0 t_milp 0.00184306 lp 8 kept 0 lp_proof 1 proven 1
+d3_1500_c4_i2,7,8,8,32.72,True,milp cols 16 bins 8 improved 0 t_milp 0.0018519 lp 8 kept 0 lp_proof 1 proven 1
+d3_1500_c4_i3,7,8,8,32.62,True,milp cols 16 bins 8 improved 0 t_milp 0.00178525 lp 8 kept 0 lp_proof 1 proven 1
+d3_1500_c4_i4,7,8,8,32.63,True,milp cols 16 bins 8 improved 0 t_milp 0.00182443 lp 8 kept 0 lp_proof 1 proven 1
+d3_1500_c4_i5,7,8,8,32.65,True,milp cols 16 bins 8 improved 0 t_milp 0.00172163 lp 8 kept 0 lp_proof 1 proven 1
+d3_150_c1_i1,1,2,2,24.73,True,milp cols 24 bins 2 improved 0 t_milp 0.00109807 lp 2 kept 0 lp_proof 1 proven 1
+d3_150_c1_i2,1,2,2,24.84,True,milp cols 24 bins 2 improved 0 t_milp 0.00120673 lp 2 kept 0 lp_proof 1 proven 1
+d3_150_c1_i3,1,2,2,24.77,True,milp cols 24 bins 2 improved 0 t_milp 0.00108863 lp 2 kept 0 lp_proof 1 proven 1
+d3_150_c1_i4,1,2,2,24.63,True,milp cols 24 bins 2 improved 0 t_milp 0.001093 lp 2 kept 0 lp_proof 1 proven 1
+d3_150_c1_i5,1,2,2,24.69,True,milp cols 24 bins 2 improved 0 t_milp 0.00116338 lp 2 kept 0 lp_proof 1 proven 1
+d3_150_c2_i1,1,1,1,2.05,True,milp cols 0 bins 1 improved 0 t_milp 0 lp -1 kept 0 lp_proof 0 proven 1 (at the lower bound)
+d3_150_c2_i2,1,1,1,12.27,True,milp cols 0 bins 1 improved 0 t_milp 0 lp -1 kept 0 lp_proof 0 proven 1 (at the lower bound)
