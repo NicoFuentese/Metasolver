@@ -32,7 +32,7 @@ and no support requirement (Section~\ref{sec:e-large}).
 \paragraph{Configurations.}
 We use configuration~\cfgA{} for the benchmark of \citet{Martello2000} and \cfgB{} for the industrial instances (Table~\ref{tab:params}; Section~\ref{sec:m-params}).
 The runs of \cfgA{} in Section~\ref{sec:e-mpv} differ only in the value of the time budget $T$. As a control we run the squeaky wheel loop alone (``S''): the same parameters
-as \cfgA{}, without the harvest or the recombination, with a time limit of $0.81\,T$, which is the mean fraction of $T$ that the runs of \cfgA{} take. S therefore
+as \cfgA{}, without the harvest or the recombination, with a time limit of $0.81\,T$, because the runs of \cfgA{} end on average at 81\% of $T$. S therefore
 runs for about as long as \cfgA{}: 3.1 against 3.3 s for $T=4$ s, and 75 against 80 s for $T=100$ s, on the original instances.
 
 
@@ -108,7 +108,7 @@ The time to the best solution that \citet{Goncalves2013} report, scaled, is 2.0 
 \end{axis}
 \end{tikzpicture}
 \caption{Total bins against mean time per instance on the 240 original instances (mean of three seeds; bars: standard deviation). Circles: \cfgA{} with $T=2$, 4, 14, 40 and 100 s. Triangles: the squeaky wheel loop alone with
-a time limit of $0.81\,T$. Square, diamond, pentagon and star: BRKGA, space defragmentation, GVND and LCGA, with the times scaled to our machine (Table~\ref{tab:e-scaled}). The bar of BRKGA goes from its scaled wall-clock time to four times that time, the time of one core if the speed-up of its parallel implementation were linear.
+a time limit of $0.81\,T$, the mean time of \cfgA{}. Square, diamond, pentagon and star: BRKGA, space defragmentation, GVND and LCGA, with the times scaled to our machine (Table~\ref{tab:e-scaled}). The bar of BRKGA goes from its scaled wall-clock time to four times that time, the time of one core if the speed-up of its parallel implementation were linear.
 The horizontal lines are the totals of \citet{Mahvash2018}, whose time is not reported, and of BRKGA.}
 \label{fig:e-curve}
 \end{figure}

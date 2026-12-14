@@ -366,8 +366,8 @@ partitioning model is used instead (Section~\ref{sec:m-ext}).
 
 Algorithm~\ref{alg:overall} puts the two phases together under a single time budget $T$. Phase 1 runs the squeaky wheel loop with a search time limit
 $T_{\mathrm{s}}=0.8\,T$, which builds the incumbent and fills the pool; Phase 2 receives the rest of the budget, $T_{\mathrm{milp}}=\max\{0.5,\,T-t\}$ seconds, where $t$ is the
-time elapsed at the end of Phase 1. The search stops earlier when the lower bound is reached, and the recombination as soon as the pool bound proves that the pool holds nothing better, so the runs usually take less than $T$
-(on average $0.81\,T$ in the experiments of Section~\ref{sec:e-mpv}). The result is checked box by box before it is reported.
+time elapsed at the end of Phase 1. The search stops earlier when the lower bound is reached, and the recombination as soon as the pool bound proves that the pool holds nothing better, so the runs usually end before $T$
+(on average at 81\% of $T$ in the experiments of Section~\ref{sec:e-mpv}). The result is checked box by box before it is reported.
 
 \begin{algorithm}[!htbp]
 \caption{$\textsc{BSG-BPP}$: overall method}
