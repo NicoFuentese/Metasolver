@@ -219,17 +219,7 @@ write("v2_machines.tex", "\\begin{tabular}{@{}llrll@{}}\n\\toprule\nMethod & Pro
 summary["scaled_times"] = {k: scaled(t, k) for k, t in (("BRKGA", t_brkga), ("GVND", 150.0), ("SD", 30.0), ("LCGA", 3.17))}
 summary["brkga_core_time"] = t_brkga_core
 
-# tabla compacta: totales de las clases 1 y 4-8 y tiempo por instancia escalado a nuestra maquina
-rows = [f"Mahvash et al. \\citep{{Mahvash2018}} & 7252 & {mah_rng}$^\\ddagger$\\\\",
-        f"BRKGA \\citep{{Goncalves2013}} & 7258 & {rng_b}$^\\ast$\\\\",
-        f"Space defragmentation \\citep{{Zhu2012SD}} & 7269 & {fnum(scaled(30.0, 'SD'))}\\\\",
-        f"LCGA \\citep{{Elhedhli2019}} & 7284 & {fnum(scaled(3.17, 'LCGA'))}\\\\",
-        f"GVND \\citep{{Parreno2010}} & 7286 & {fnum(scaled(150.0, 'GVND'))}\\\\",
-        "\\midrule"]
-for b in (14, 100):
-    a_ = curves["curve_orig"][2][f"A{b}"]
-    rows.append(f"A, $T={b}$ s (ours) & {pm(a_.total, a_.sd)} & {fnum(a_.t)}\\\\")
-write("v2_scaled.tex", "\\begin{tabular}{@{}lrr@{}}\n\\toprule\nMethod & Bins & Time per instance (s)\\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+# tabla compacta (v2_scaled.tex): se escribe despues de las rotaciones (seccion 3)
 
 # tabla por clase frente a la literatura (suma de los cuatro tamanos de cada clase)
 with open(os.path.join(HERE, "literature", "zhu2012_table3.csv"), newline="") as fh:
@@ -289,6 +279,20 @@ rows.append(lit_row("Mahvash et al. (CG)", litsum(mah1, "CG", G145), litsum(mah1
 rows.append(lit_row("BRKGA$^\\dagger$", litsum(mah1, "BRKGA", G145), litsum(mah1, "BRKGA", (2, 3)), litsum(mah1, "BRKGA", CLASSES), "---"))
 write("v2_rot.tex", "\\begin{tabular}{@{}lrrrl@{}}\n\\toprule\nConfiguration & Classes 1, 4--8 & Classes 2, 3 & Eight classes & Time per instance\\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 summary["rot"] = {p: {c: (rot[p][2][c].total, rot[p][2][c].sd, rot[p][2][c].t) for c in rot[p][2]} for p in rot}
+
+# tabla compacta: totales de las clases 1 y 4-8, con orientacion fija y con rotaciones, y tiempo por instancia escalado a nuestra maquina
+mah_rot145 = litsum(mah1, "CG", G145)
+rows = [f"Mahvash et al. \\citep{{Mahvash2018}} & 7252 & not reported & {fnum(mah_rot145, 0)} & {mah_rng}$^\\ddagger$\\\\",
+        f"BRKGA \\citep{{Goncalves2013}} & 7258 & {rng_b}$^\\ast$ & --- & ---\\\\",
+        f"Space defragmentation \\citep{{Zhu2012SD}} & 7269 & {fnum(scaled(30.0, 'SD'))} & --- & ---\\\\",
+        f"LCGA \\citep{{Elhedhli2019}} & 7284 & {fnum(scaled(3.17, 'LCGA'))} & --- & ---\\\\",
+        f"GVND \\citep{{Parreno2010}} & 7286 & {fnum(scaled(150.0, 'GVND'))} & --- & ---\\\\",
+        "\\midrule"]
+for b in (14, 100):
+    a_ = curves["curve_orig"][2][f"A{b}"]; r_ = rot["rot_orig"][2][f"A{b}"]
+    rows.append(f"A, $T={b}$ s (ours) & {pm(a_.total, a_.sd)} & {fnum(a_.t)} & {pm(r_.total, r_.sd)} & {fnum(r_.t)}\\\\")
+write("v2_scaled.tex", "\\begin{tabular}{@{}lrrrr@{}}\n\\toprule\n & \\multicolumn{2}{c}{Fixed orientation} & \\multicolumn{2}{c}{Rotations}\\\\\n\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}\n"
+      "Method & Bins & Time (s) & Bins & Time (s)\\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 
 # comparacion por celda con Mahvash CG (rotacion): conteos y tiempos por n
 rotcells = {}

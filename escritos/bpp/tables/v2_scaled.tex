@@ -1,15 +1,17 @@
 % Generado por tools/analysis/make_tables_v2.py; no editar a mano.
-\begin{tabular}{@{}lrr@{}}
+\begin{tabular}{@{}lrrrr@{}}
 \toprule
-Method & Bins & Time per instance (s)\\
+ & \multicolumn{2}{c}{Fixed orientation} & \multicolumn{2}{c}{Rotations}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Method & Bins & Time (s) & Bins & Time (s)\\
 \midrule
-Mahvash et al. \citep{Mahvash2018} & 7252 & 107--137$^\ddagger$\\
-BRKGA \citep{Goncalves2013} & 7258 & 13.6--54.5$^\ast$\\
-Space defragmentation \citep{Zhu2012SD} & 7269 & 9.7\\
-LCGA \citep{Elhedhli2019} & 7284 & 1.4\\
-GVND \citep{Parreno2010} & 7286 & 13.0\\
+Mahvash et al. \citep{Mahvash2018} & 7252 & not reported & 6854 & 107--137$^\ddagger$\\
+BRKGA \citep{Goncalves2013} & 7258 & 13.6--54.5$^\ast$ & --- & ---\\
+Space defragmentation \citep{Zhu2012SD} & 7269 & 9.7 & --- & ---\\
+LCGA \citep{Elhedhli2019} & 7284 & 1.4 & --- & ---\\
+GVND \citep{Parreno2010} & 7286 & 13.0 & --- & ---\\
 \midrule
-A, $T=14$ s (ours) & $7254.3\pm 2.1$ & 11.2\\
-A, $T=100$ s (ours) & $7249.0\pm 1.0$ & 79.6\\
+A, $T=14$ s (ours) & $7254.3\pm 2.1$ & 11.2 & $6841.3\pm 0.6$ & 10.7\\
+A, $T=100$ s (ours) & $7249.0\pm 1.0$ & 79.6 & $6833.0\pm 3.0$ & 75.2\\
 \bottomrule
 \end{tabular}
