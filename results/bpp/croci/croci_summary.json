@@ -1,0 +1,46 @@
+{
+ "by_n": {
+  "100": {
+   "instances": 20,
+   "groups": 20,
+   "ours": 1.0,
+   "tbs": 1.0,
+   "sum_ours": 20,
+   "sum_tbs": 20.0,
+   "better": 0,
+   "worse": 0,
+   "p": 1.0,
+   "t_ours": 2.064,
+   "t_tbs": 1.182713010125,
+   "t_tbs_scaled": 0.8008051469250536
+  },
+  "1000": {
+   "instances": 20,
+   "groups": 19,
+   "ours": 6.5,
+   "tbs": 7.0,
+   "sum_ours": 130,
+   "sum_tbs": 140.0,
+   "better": 9,
+   "worse": 0,
+   "p": 0.003892417122778628,
+   "t_ours": 25.8775,
+   "t_tbs": 46.34492660341,
+   "t_tbs_scaled": 31.37976452457566
+  }
+ },
+ "all": {
+  "instances": 40,
+  "groups": 39,
+  "ours": 3.75,
+  "tbs": 4.0,
+  "sum_ours": 150,
+  "sum_tbs": 160.0,
+  "better": 9,
+  "worse": 0,
+  "p": 0.003892417122778628,
+  "t_ours": 13.97075,
+  "t_tbs": 45.779770752009284,
+  "t_tbs_scaled": 30.997102195894016
+ }
+}
