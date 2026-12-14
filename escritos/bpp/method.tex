@@ -439,7 +439,7 @@ and does not harvest.
 \centering
 \small\setlength{\tabcolsep}{5pt}
 \caption{Parameters of the method: range explored by irace, and the values of configurations \cfgA{} and \cfgB{}. $\kappa$: profit exponent; $\tau$: BSG time per bin; $K$, $\theta$: size and threshold of the harvest ($K=0$: no harvest);
-$\alpha,\beta,\gamma,q$: parameters of the evaluation function of BSG; $f_{\min}$, $N_{\max}$: minimum fill fraction and maximum number of blocks. The time budget $T$ is the only
+$\alpha,\beta,\gamma,q$: parameters of the evaluation function of BSG; $f_{\min}$, $N_{\max}$: minimum fill fraction and maximum number of blocks. The parameters of the evaluation function were tuned only for \cfgA{}. The time budget $T$ is the only
 parameter that the user chooses; the search takes $0.8\,T$. The minimum support of 70\% is part of the problem (Section~\ref{sec:problem}).}
 \label{tab:params}
 \begin{tabular}{@{}llrrr@{}}
@@ -450,10 +450,10 @@ Profit exponent & $\kappa$ & $[1,3]$ & 1.5547 & 1\\
 Time per bin (s) & $\tau$ & $[0.002,0.05]$ ($[0.05,2]$ for \cfgB{}) & 0.0033 & 2\\
 Harvest size & $K$ & $[0,30]$ & 8 & 0\\
 Harvest threshold & $\theta$ & $[0.8,1]$ & 0.8947 & ---\\
-Evaluation function of BSG & $\alpha$ & $[0,4]$ & 0.2884 & 0.2884\\
- & $\beta$ & $[0.5,4.75]$ & 3.4185 & 3.4185\\
- & $\gamma$ & $[0,1]$ & 0.8542 & 0.8542\\
- & $q$ & $[0,0.088]$ & 0.0115 & 0.0115\\
+Evaluation function of BSG & $\alpha$ & $[0,4]$ & 0.2884 & \multirow{4}{*}{as \cfgA{}}\\
+ & $\beta$ & $[0.5,4.75]$ & 3.4185 & \\
+ & $\gamma$ & $[0,1]$ & 0.8542 & \\
+ & $q$ & $[0,0.088]$ & 0.0115 & \\
 Minimum fill fraction of a block & $f_{\min}$ & $\{0.98,1\}$ & 1 & 0.98\\
 Maximum number of blocks & $N_{\max}$ & $[500,20000]$ & 997 & 500\\
 \bottomrule
