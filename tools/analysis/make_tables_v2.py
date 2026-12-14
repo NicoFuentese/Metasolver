@@ -217,6 +217,16 @@ PM["HGAL"] = 654.0
 with open(os.path.join(HERE, "literature", "feng2015_large.csv"), newline="") as fh:
     t_hgal = st.mean(60 * float(r["time_min"]) for r in csv.DictReader(l for l in fh if not l.startswith("#")))
 mach.append(("HGA-L \\citep{Feng2015}", "Intel Pentium 4, 3.4 GHz", "HGAL", t_hgal, f"{t_hgal:.0f} s, mean, instances of Section~\\ref{{sec:e-large}}", f"{scaled(t_hgal, 'HGAL'):.0f} s"))
+# BRKGA/VND (Zudio et al. 2018), Tabla 2: bins y tiempo total medio por celda; procesador Intel Core i5 de 2.5 GHz (i5-2450M)
+PM["BRKGAVND"] = 1286.0
+with open(os.path.join(HERE, "literature", "zudio2018_table2.csv"), newline="") as fh:
+    zud = [r for r in csv.DictReader(l for l in fh if not l.startswith("#"))]
+zud_145 = round(sum(10 * float(r["z"]) for r in zud if int(r["class"]) in G145))
+zud_8 = round(sum(10 * float(r["z"]) for r in zud))
+assert (zud_145, zud_8) == (7253, 9771), (zud_145, zud_8)  # totales que el articulo da en su Tabla 2
+t_zud = st.mean(float(r["tt_s"]) for r in zud if int(r["class"]) in G145)
+mach.insert(2, ("BRKGA/VND \\citep{Zudio2018}", "Intel Core i5-2450M, 2.5 GHz", "BRKGAVND", t_zud, f"{t_zud:.0f} s, mean of 200 generations", fnum(scaled(t_zud, "BRKGAVND")) + " s"))
+summary["zudio"] = dict(total145=zud_145, total8=zud_8, time=t_zud, scaled=scaled(t_zud, "BRKGAVND"))
 rows = []
 for name, cpu, key, _, rep, sc in mach:
     rows.append(f"{name} & {cpu} & {'%d' % PM[key] if key else '1302--1678'} & {rep} & {sc}\\\\")
@@ -288,6 +298,7 @@ summary["rot"] = {p: {c: (rot[p][2][c].total, rot[p][2][c].sd, rot[p][2][c].t) f
 # tabla compacta: totales de las clases 1 y 4-8 y de las ocho clases, con orientacion fija y con rotaciones, y tiempo por instancia escalado
 def lit8(k): return fnum(sum(lit[c][k] for c in CLASSES), 0)
 rows = [f"\\citet{{Mahvash2018}} & 7252 & {lit8('Mahvash')} & --- & {fnum(litsum(mah1, 'CG', G145), 0)} & {fnum(litsum(mah1, 'CG', CLASSES), 0)} & {mah_rng}$^\\ddagger$\\\\",
+        f"BRKGA/VND \\citep{{Zudio2018}} & {zud_145} & {zud_8} & {fnum(scaled(t_zud, 'BRKGAVND'))} & --- & --- & ---\\\\",
         f"BRKGA \\citep{{Goncalves2013}} & 7258 & {lit8('BRKGA')} & {rng_b}$^\\ast$ & --- & --- & ---\\\\",
         f"SD \\citep{{Zhu2012SD}} & 7269 & {lit8('SD')} & {fnum(scaled(30.0, 'SD'))} & --- & --- & ---\\\\",
         f"LCGA \\citep{{Elhedhli2019}} & 7284 & --- & {fnum(scaled(3.17, 'LCGA'))} & --- & --- & ---\\\\",
