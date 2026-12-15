@@ -23,7 +23,7 @@ a constructive single container algorithm and selects among them with a set cove
 \citep{Eley2003,Che2011}, as \citet{Monaci2006} did for two-dimensional bin packing. To our knowledge, this approach has not been
 evaluated on the benchmark of \citet{Martello2000}.
 
-With four boxes per bin, the difficulty lies in deciding which boxes share a bin, and loading one bin is easy. With a hundred
+With four boxes per bin, the difficulty lies in deciding which boxes share a bin, and loading one bin is easy: in this regime the benchmark is closer to an assignment problem, in which the geometry only decides which small groups of boxes fit together, than to a loading problem. With a hundred
 boxes per bin, the difficulty moves to the load of each bin, which is the single container loading problem, for which specialised
 algorithms exist \citep{Fanslau2010,Zhu2012,Araya2017}. This paper builds a bin packing method on one of these algorithms and shows
 that it is competitive with the best published results when the bins hold few boxes and improves on them when they hold many.

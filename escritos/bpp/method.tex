@@ -478,6 +478,7 @@ For \cfgB{} the training set has 64 instances, two per class and size ($n$ from 
 instances of Section~\ref{sec:e-ind} but are not independent of them. Each run has $T=30$~s, imposes 70\% support and uses the partitioning recombination, with the parameters of the evaluation function fixed to those of \cfgA{};
 irace used 952 runs. The initial configuration ($\kappa=1$, $\tau=2$~s, no harvest, $f_{\min}=0.98$, $N_{\max}=500$) ranked first in the final comparison,
 so \cfgB{} is that configuration; the four elite configurations agree on only one value, a time per bin of about 2~s.
+The two tunings point in opposite directions. On the instances of \citet{Martello2000} irace chose $\tau=3.3$~ms, near the lower end of the range it explored (2 to 50~ms), so it preferred many quick constructions to a better load of each bin; with many boxes per bin the time per bin went to the upper end of its range (2~s, about 600 times more), so the search inside each bin pays off there.
 
 \paragraph{Implementation.}
 The method is implemented in C++ on top of the
