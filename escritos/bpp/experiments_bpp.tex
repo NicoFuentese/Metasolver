@@ -153,24 +153,11 @@ $^\S$Means over the 160 instances of the values that \citet{Elhedhli2019} report
 \subsection{Large instances without support}
 \label{sec:e-large}
 
-To test the method on more boxes and with a second published reference, we used the 315 instances of \citet{Feng2015} (Section~\ref{sec:e-setup}): 21 sizes, 15 instances each,
-with box sides drawn from $[70,100]$, $[50,80]$ and $[30,60]$ cm, so that about 140 boxes fit in a container by volume.
-We ran \cfgB{} with the same parameter values ($T=30$~s, $\tau=2$~s per bin), without the support requirement (and therefore with the covering model) and with rotations, once per instance (one seed).
-\citet{Feng2015} report, for HGA-L, the mean wasted volume over the 15 instances of each size; since the boxes are known, we convert it into a mean number of containers
-(wasted volume plus the volume of the boxes, divided by the volume of the container). Table~\ref{tab:e-large} shows a selection of sizes.
-\cfgB{} uses 6049 containers over the 315 instances against 7862.7 for HGA-L (23\% fewer), ties with it for $n=100$ and is below it in the other 20 sizes, and the gap grows with $n$: 1 container for $n=500$ and 11.9 for $n=5000$.
-It stays 11.3\% above the volume lower bound (5437). With $\tau=2$~s per bin a construction takes about 2~s per container, so from $n=1750$ on the first construction already exceeds the search limit and the run ends after it
-(27~s for 13.7 containers, 79~s for 38): on those sizes the result is that of a single construction. The mean time is 41.6~s per instance, against 463~s for HGA-L, whose reported 2647~s on a Pentium~4 at 3.4~GHz we scale with the rule of Section~\ref{sec:e-setup} (rating 654).
-HGA-L reports means per size over five runs per instance, so the comparison cannot be paired.
-
-\begin{table}[!htbp]
-\centering
-\small\setlength{\tabcolsep}{4pt}
-\caption{Instances of \citet{Feng2015} (six orientations, no support requirement): mean lower bound (LB) and mean containers over the 15 instances of each size, for \cfgB{} (one run per instance) and for HGA-L
-(its mean wasted volume converted into containers), and mean time per instance; the sums are totals over the 315 instances. The lower value of each pair is in bold. $^\dagger$Times of HGA-L scaled to the processor of the other experiments ($t\,R/3741$ with $R=654$ for their Pentium~4 at 3.4~GHz; 2647~s on average as reported); times of \cfgB{} as measured.}
-\label{tab:e-large}
-\input{tables/data_large}
-\end{table}
+On the 315 instances of \citet{Feng2015} (Section~\ref{sec:e-setup}; box sides drawn from $[70,100]$, $[50,80]$ and $[30,60]$~cm, about 140 boxes per container by volume) we ran \cfgB{} once per instance with the same parameter values, with rotations and without the support requirement (and therefore with the covering model).
+\citet{Feng2015} report, for HGA-L, the mean wasted volume over the 15 instances of each size, which we convert into a mean number of containers (wasted volume plus the volume of the boxes, divided by the volume of the container).
+\cfgB{} uses 6049 containers in total against 7862.7 for HGA-L (23\% fewer), 11.3\% above the volume lower bound (5437); it ties with HGA-L for $n=100$ and is below it in the other 20 sizes, by 1 container for $n=500$ and by 11.9 for $n=5000$.
+From $n=1750$ on, the first construction already exceeds the search limit, so the result is that of a single construction and a run takes up to 79~s for $n=5000$. The mean time is 41.6~s per instance, against 463~s for HGA-L scaled with the rule of Section~\ref{sec:e-setup} (Table~\ref{tab:e-machines}).
+HGA-L reports means over five runs per instance, so the comparison cannot be paired.
 
 \subsection{Industrial instances with load bearing}
 \label{sec:e-lb}
