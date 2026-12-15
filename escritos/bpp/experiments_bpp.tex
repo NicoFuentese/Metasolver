@@ -179,20 +179,18 @@ HGA-L reports means per size over five runs per instance, so the comparison cann
 Their problem requires 70\% support (with a tolerance of 10~mm in the heights, whereas we require exact contact), load bearing and the weight limit (Section~\ref{sec:problem}).
 We ran \cfgB{} with the same parameter values, load bearing and the weight limit (Section~\ref{sec:m-ext}), once per instance (one seed), in the two settings of their Table~7: rotations about the vertical axis only, and the six orientations.
 Table~\ref{tab:e-lb} compares the results with those of their Tetris Beam Search (TBS), which they report instance by instance, so the comparison can be paired.
-With rotations about the vertical axis \cfgB{} uses 16.43 pallets per instance against 20.73 for TBS (20.7\% fewer), and with the six orientations 15.63 against 19.10 (18.2\% fewer); it is better in the 30 instances in both settings ($p=1.5\cdot 10^{-6}$ and $1.4\cdot 10^{-6}$).
-An independent program confirms that no box of our solutions receives more than its capacity and that no pallet exceeds 2000~kg (the heaviest weighs 1472~kg). We impose load bearing as their article defines it, with the load that a box receives passed on to the boxes below it. The solutions they publish (beam width 10, 21.63 pallets per instance) satisfy the constraint, with their tolerance, only when each box counts the weight of the boxes that rest directly on it: with the load passed on, 2384 of their 69\,387 boxes receive more than their capacity (up to 17\% more). In this respect too our setting is the stricter one.
-The constraint is binding: without load bearing \cfgB{} needs 14.83 and 14.80 pallets, but 14.3\% and 9.7\% of the boxes then receive more than their capacity, up to ten times more. Load bearing thus costs 1.6 pallets per instance with rotations about the vertical axis and 0.8 with the six orientations.
-\cfgB{} stays 19.7\% and 13.8\% above the volume lower bound (13.73 pallets per instance).
-As in Section~\ref{sec:e-large}, with about 2500 boxes and 16 pallets the first construction already exceeds the search limit, so the result is that of a single construction, and the runs take 34.4 and 32.5~s on average, slightly more than $T$.
-TBS takes 42.5 and 60.4~s (28.8 and 40.9~s scaled to our processor). Figure~\ref{fig:e-lb} shows the pallets of one instance (2232 boxes) with rotations about the vertical axis: \cfgB{} needs 16 and TBS 21 in their Table~7 and in the solution they publish. Eleven of the 16 pallets of \cfgB{} have at least 89\% of their volume occupied, against three of the 21 of TBS, and the mean occupancy is 87\% against 66\%.
-% TODO: los tiempos de B son del servidor en la nube; reemplazar por las corridas en el i5-14400.
-These runs were made on a cloud server with an Intel Xeon at 2.1~GHz.
+With rotations about the vertical axis \cfgB{} uses 16.37 pallets per instance against 20.73 for TBS (21.1\% fewer), and with the six orientations 15.50 against 19.10 (18.8\% fewer); it is better in the 30 instances in both settings ($p=1.4\cdot 10^{-6}$ in both).
+An independent program confirms that no box of our solutions receives more than its capacity and that no pallet exceeds 2000~kg (the heaviest weighs 1429~kg). We impose load bearing as their article defines it, with the load that a box receives passed on to the boxes below it. The solutions they publish (beam width 10, 21.63 pallets per instance) satisfy the constraint, with their tolerance, only when each box counts the weight of the boxes that rest directly on it: with the load passed on, 2384 of their 69\,387 boxes receive more than their capacity (up to 17\% more). In this respect too our setting is the stricter one.
+The constraint is binding: without load bearing \cfgB{} needs 14.80 and 14.77 pallets, but 14.1\% and 9.6\% of the boxes then receive more than their capacity, up to 12.7 and 10.1 times their capacity. Load bearing thus costs 1.6 pallets per instance with rotations about the vertical axis and 0.7 with the six orientations.
+\cfgB{} stays 19.2\% and 12.9\% above the volume lower bound (13.73 pallets per instance).
+As in Section~\ref{sec:e-large}, with about 2500 boxes and 16 pallets the first construction already exceeds the search limit, so the result is that of a single construction, and the runs take 33.0 and 31.3~s on average, slightly more than $T$.
+TBS takes 42.5 and 60.4~s (28.8 and 40.9~s scaled to our processor). Figure~\ref{fig:e-lb} shows the pallets of one instance (2232 boxes) with rotations about the vertical axis: \cfgB{} needs 16 and TBS 21 in their Table~7 and in the solution they publish. Eight of the 16 pallets of \cfgB{} have at least 89\% of their volume occupied, against three of the 21 of TBS, and the mean occupancy is 87\% against 66\%.
 
 \begin{table}[!htbp]
 \centering
 \small\setlength{\tabcolsep}{4pt}
 \caption{Industrial instances of \citet{Croci2026} with 70\% support, load bearing and a weight limit of 2000~kg (30 instances): mean lower bound (LB) and mean pallets per instance for TBS (their Table~7) and for \cfgB{} (one run per instance), instances in which \cfgB{} is better and worse, $p$ (Wilcoxon signed-rank test), and mean time per instance. ``No LB'': \cfgB{} without the load bearing constraint, whose solutions violate it.
-$^\dagger$Times of TBS scaled to the processor of the other experiments ($t\,R/3741$ with $R=2533$ for their AMD EPYC 7453; 42.5 and 60.4~s as reported); times of \cfgB{} as measured on a cloud server (Intel Xeon, 2.1~GHz).}
+$^\dagger$Times of TBS scaled to the processor of the other experiments ($t\,R/3741$ with $R=2533$ for their AMD EPYC 7453; 42.5 and 60.4~s as reported).}
 \label{tab:e-lb}
 \begin{tabular}{@{}lrrrrrrrr@{}}
 \toprule
@@ -200,8 +198,8 @@ Rotations & LB & TBS & \cfgB{} & No LB & Better/worse & $p$ & \multicolumn{2}{c}
 \cmidrule(l){8-9}
  & & & & & & & TBS$^\dagger$ & \cfgB{} \\
 \midrule
-Vertical axis & 13.73 & 20.73 & \textbf{16.43} & 14.83 & 30/0 & $1.5\cdot 10^{-6}$ & 28.8 & 34.4 \\
-Six orientations & 13.73 & 19.10 & \textbf{15.63} & 14.80 & 30/0 & $1.4\cdot 10^{-6}$ & 40.9 & 32.5 \\
+Vertical axis & 13.73 & 20.73 & \textbf{16.37} & 14.80 & 30/0 & $1.4\cdot 10^{-6}$ & 28.8 & 33.0 \\
+Six orientations & 13.73 & 19.10 & \textbf{15.50} & 14.77 & 30/0 & $1.4\cdot 10^{-6}$ & 40.9 & 31.3 \\
 \bottomrule
 \end{tabular}
 \end{table}
