@@ -9,6 +9,7 @@ tools/
   instances/                   generadores y conversores de instancias
     gen_mpv_sets.py            conjuntos MPV nuevos con semillas registradas: blind2 (128 instancias) y large (36)
     convert_instance_cg.py     Instance_CG (Elhedhli, Gzara y Yildiz) -> formato BSG_BPP, pallet 1200x800x2055 mm
+    convert_croci_e80.py       30 instancias industriales de Croci et al. (2026) -> formato BSG_BPP (con --lb: peso y capacidad de carga de cada caja)
   runners/
     run_campaign.py            corre varias configuraciones por instancia en paralelo, valida cada solución y escribe un CSV
   chains/
@@ -58,7 +59,20 @@ o `ERROR` nunca debe entrar en una tabla sin explicarlo. `--keep-sol` conserva l
 | `an_extra.py` | `rotctl`, `rotctl23`, `qharv`, `large` | controles de squeaky wheel con rotación a igual tiempo y configuración de 33 s con rotación, Quality con harvest, escala con 500 y 1000 cajas (usa las semillas e instancias disponibles, sirve con campañas a medias) |
 | `an_cells.py` | `orig`, `quality`, `cls23_fixed` | celdas frente a BRKGA (comparación estricta con `TOL=0.0001`; el paper usa la estricta) |
 | `table_cells.py` | `orig`, `quality`, `cls23_fixed` | tabla por clase y tamaño del apéndice (8 clases) con Mahvash, BRKGA, TS3, GVND, TS2P y GLS; los valores de Mahvash salen de `literature/mahvash_table2.csv` (`parse_mahvash_t2.py`) |
+| `an_croci_e80.py` | `croci_e80*_s1` (`results/bpp/croci/i5`) | configuración B frente a Tetris Beam Search de Croci et al. (2026, Tabla 7), con y sin capacidad de carga; peso de cada pallet |
+| `croci_loadbearing.py` | soluciones `*_sol` de Croci | revisión independiente de la capacidad de carga (cajas sobre su capacidad); con `--load_bearing` debe dar 0 |
+| `croci_check_tbs.py` | soluciones publicadas de TBS | la misma revisión sobre las soluciones de TBS (carga transmitida o pesos directos) |
+| `plot_croci_pallets.py` | una solución de B y la de TBS | figura de los pallets de una instancia de Croci (Figura de la Sección 5.5); ver abajo |
 | `check_instance_cg.py` | (instancias) | compara Instance_CG con lo que publican Elhedhli et al. (distribución, cotas por celda) |
+
+**Figura de los pallets (Sección 5.5).** Necesita `matplotlib` y las soluciones publicadas de TBS, que están en `solutions/e80/k10` del repositorio público de Croci
+(`git sparse-checkout add solutions/e80/k10`, 1,7 MB). Desde la raíz del repo, con la solución de B de la instancia 178455 (campaña `croci_e80lb_rotz_s1`):
+
+```
+python tools/analysis/plot_croci_pallets.py <croci>/instances/e80 <croci>/solutions/e80/k10 results/bpp/croci/i5/croci_e80lb_rotz_s1_sol/e80_178455_B.csv 178455 escritos/bpp/figures/croci_pallets
+```
+
+La campaña completa de Croci en el i5 se lanza con `results/bpp/croci/chain_croci_i5.ps1`.
 
 La ablación principal del paper es la de `results/bpp/ablation_2026-11/` (`problems/clp/experiments/run_ablation.sh` y `table_ablation.py`).
 
