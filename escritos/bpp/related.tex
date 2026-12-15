@@ -12,7 +12,10 @@ and the biased random key genetic algorithm (BRKGA) of \citet{Goncalves2013}, wh
 \citet{Crainic2008} proposed constructive heuristics based on extreme points.
 Among these methods, BRKGA and BRKGA/VND report the lowest totals. The totals of \citet{Feng2015}
 (7246 bins on classes~1 and 4--8 without rotations) come from ten instances per class and size that the authors generated with different random seeds,
-so they cannot be compared directly with totals computed on the original instances.
+and their table places them beside the results of other methods on the original instances. The values point to different instances:
+with 50 boxes, where all the methods that report results per cell obtain the same mean on the original instances (13.4 in class~1, 13.8 in class~2 and 29.4 in class~4),
+their HGA-S obtains 13.1, 13.2 and 29.1, while with 200 boxes of class~8 it obtains 30.1 against 29.0 for \citet{Mahvash2018}.
+These totals therefore cannot be compared directly with totals computed on the original instances.
 To our knowledge, none of these methods recombines bins that were produced in different iterations.
 
 \paragraph{Set covering over pools of patterns.}
