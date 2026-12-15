@@ -16,7 +16,7 @@ the tuned parameters are better than the starting ones, so we have not identifie
 
 The advantage appears when the bins hold many boxes, where the quality of each load matters most. On the industrial instances of \citet{Elhedhli2019}, in which every box must have 70\% of its base
 supported, the method uses 5.9\% fewer bins than their column generation over layers for $n\ge 500$,
-in about a tenth of the time, and on the 151 instances that can be paired it is better in 49 and worse in 1. Vertical support is enforced inside the loader, on every box,
+in about a tenth of the time, on instances generated with the same generator and parameters. Vertical support is enforced inside the loader, on every box,
 whereas only 78\% of the boxes of the solutions of that method have 70\% support. For $n\ge 500$ a single run of the sequential BSG already uses 5.4\% fewer bins than that method, so most of the
 gain comes from the loader; the loop adds 0.5\%.
 On the instances of \citet{Feng2015}, with up to 5000 boxes and rotations, the same configuration without the support
@@ -32,7 +32,7 @@ limits the result.
 \paragraph{Limitations.}
 The recombination can only choose among the patterns in the pool, so its value depends on the patterns that the loop produces.
 The covering model requires that removing a box keeps a bin feasible; the partitioning model removes that requirement at the price of a
-harder model, and it improved none of the industrial runs. Except for the paired comparison with LCGA, the comparisons with the literature are made on
+harder model, and it improved none of the industrial runs. Except for the paired comparison with TBS, the comparisons with the literature are made on
 totals, from other machines and with an unknown number of runs.
 
 \paragraph{Future work.}

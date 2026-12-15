@@ -635,10 +635,9 @@ box with its dimensions permuted (thin in width, height or depth), so some artic
 report the eight classes; we give both totals. With fixed orientation the three classes are not equivalent for a constructive method,
 since the loader fills the bin from the floor. The bins of this benchmark hold few boxes: 4.1 per bin on average in the best published solutions, from 1.7 in class 4 to 8.6 in class 7. We also use a blind set of 128 instances generated with the distribution of the benchmark
 (eight classes, four sizes, four instances each). A development set of 240 generated instances of classes 1 and 4--8, disjoint from all of these,
-was used to tune the parameters (Section~\ref{sec:m-params}), and 80 generated instances of classes 2 and 3, with the same generator and seeds of the same form, were used only to compare the two update rules below. The industrial instances are 160 instances that we generated with the online instance generator of \citet{Elhedhli2019}, with the same characteristics as theirs (four
-classes, $n$ from 50 to 2000, five instances per cell), with the pallet of $1200\times 800\times 2055$~mm of the article; we keep the orientation of the boxes fixed. Their lower
-bounds agree with those that the article reports instance by instance (its Tables A.1--A.4) in 151 of the 160 instances; since the correspondence
-is not certain for the other nine, we compare means per cell, and pair the instances only where the bounds agree. Finally, the 315 instances of \citet{Feng2015} have $n$ from 100 to 5000, a container of $20\times8\times8$~ft, six orientations
+was used to tune the parameters (Section~\ref{sec:m-params}), and 80 generated instances of classes 2 and 3, with the same generator and seeds of the same form, were used only to compare the two update rules below. The industrial instances are 160 instances that we generated with the online instance generator of \citet{Elhedhli2019}, with the same parameters as theirs (four
+classes, $n$ from 50 to 2000, five instances per cell), with the pallet of $1200\times 800\times 2055$~mm of the article; we keep the orientation of the boxes fixed.
+Since the generator draws the boxes at random, they are not necessarily the instances of the article, so we compare with it cell by cell, through the mean of the five instances, and not instance by instance. Finally, the 315 instances of \citet{Feng2015} have $n$ from 100 to 5000, a container of $20\times8\times8$~ft, six orientations
 and no support requirement (Section~\ref{sec:e-large}). In these two sets the bins hold many boxes: 132 and 136 per bin on average in our solutions. The 30 industrial instances of \citet{Croci2026} are described in Section~\ref{sec:e-lb}.
 
 \paragraph{Configurations.}
@@ -662,7 +661,7 @@ The options of each configuration are in Table~\ref{tab:e-commands}; the code an
 We compare with the totals published by \citet{Mahvash2018} (column generation), \citet{Goncalves2013} (BRKGA, together
 with GVND and the other methods of their Table~8), \citet{Zhu2012SD} (space defragmentation, SD), \citet{Elhedhli2019} (column generation over layers, LCGA) and \citet{Feng2015} (their hybrid genetic algorithm HGA-L).
 \citet{Feng2015} also report results on the benchmark of \citet{Martello2000}, but on instances that they generated themselves, so we do not compare with them there.
-Only \citet{Elhedhli2019} publish results per instance, for the industrial instances; the other comparisons are by totals and without paired tests.
+Only \citet{Croci2026} publish results per instance on the same instances that we use; the other comparisons are by cells or by totals, without paired tests.
 The methods ran on different processors, so we scale their times to our machine with a rule of three on the single-thread rating of PassMark \citep{PassMark},
 a public score of the speed of one thread of a processor: a time $t$ measured on a processor of rating $R$ is reported as $t\,R/3741$ seconds,
 where 3741 is the rating of our processor (Table~\ref{tab:e-scaled}; the processors, ratings and reported times are in Table~\ref{tab:e-machines} of \ref{app:tables}).
@@ -749,7 +748,7 @@ It costs little time: in 80 to 87\% of the runs with fixed orientation the recom
 
 
 With 70\% support on every box the covering model cannot be used, but the partitioning model can. Configuration \cfgB{} (Table~\ref{tab:params}) has $\kappa=1$, $\tau=2$~s per bin and a budget of $T=30$~s (its tuning is described in Section~\ref{sec:m-params}). For $n\ge 500$ it obtains 722.7 bins over the 16 cells against 768.0 for LCGA (5.9\% fewer; below in 11 cells, equal in 5, above in none),
-in 25.8~s per instance against 268~s for LCGA (608~s as reported, scaled with the rule of Section~\ref{sec:e-setup}; rating in Table~\ref{tab:e-machines}), about ten times faster (Table~\ref{tab:e-ind}). On the 80 smaller instances it obtains 110.0 bins against 115.0 (4.3\% fewer; below in 2 cells, equal in 14), in 3.8~s against 8.8~s (19.9~s as reported), and over the 32 cells our total is 5.7\% below (832.7 against 883.0). On the 151 instances whose lower bound agrees with the one reported for LCGA, the comparison can be paired: \cfgB{} needs 802.7 bins against 851.0, and it is better in 49 instances and worse in 1 ($p=3\cdot 10^{-12}$); for $n\ge 500$, 706.7 against 750.0, better in 44 and worse in 1 ($p=3\cdot 10^{-11}$).
+in 25.8~s per instance against 268~s for LCGA (608~s as reported, scaled with the rule of Section~\ref{sec:e-setup}; rating in Table~\ref{tab:e-machines}), about ten times faster (Table~\ref{tab:e-ind}). On the 80 smaller instances it obtains 110.0 bins against 115.0 (4.3\% fewer; below in 2 cells, equal in 14), in 3.8~s against 8.8~s (19.9~s as reported), and over the 32 cells our total is 5.7\% below (832.7 against 883.0). Since our instances come from the same generator but are not necessarily those of the article, these are differences between cell means, not paired comparisons.
 Two caveats apply. First, LCGA does not impose the support on every box (see below). Second, it allows a tolerance of 5~mm in the heights, whereas we require exact contact. In both respects our setting is the stricter one.
 
 \begin{table}[!htbp]
@@ -898,7 +897,7 @@ the tuned parameters are better than the starting ones, so we have not identifie
 
 The advantage appears when the bins hold many boxes, where the quality of each load matters most. On the industrial instances of \citet{Elhedhli2019}, in which every box must have 70\% of its base
 supported, the method uses 5.9\% fewer bins than their column generation over layers for $n\ge 500$,
-in about a tenth of the time, and on the 151 instances that can be paired it is better in 49 and worse in 1. Vertical support is enforced inside the loader, on every box,
+in about a tenth of the time, on instances generated with the same generator and parameters. Vertical support is enforced inside the loader, on every box,
 whereas only 78\% of the boxes of the solutions of that method have 70\% support. For $n\ge 500$ a single run of the sequential BSG already uses 5.4\% fewer bins than that method, so most of the
 gain comes from the loader; the loop adds 0.5\%.
 On the instances of \citet{Feng2015}, with up to 5000 boxes and rotations, the same configuration without the support
@@ -914,7 +913,7 @@ limits the result.
 \paragraph{Limitations.}
 The recombination can only choose among the patterns in the pool, so its value depends on the patterns that the loop produces.
 The covering model requires that removing a box keeps a bin feasible; the partitioning model removes that requirement at the price of a
-harder model, and it improved none of the industrial runs. Except for the paired comparison with LCGA, the comparisons with the literature are made on
+harder model, and it improved none of the industrial runs. Except for the paired comparison with TBS, the comparisons with the literature are made on
 totals, from other machines and with an unknown number of runs.
 
 \paragraph{Future work.}
