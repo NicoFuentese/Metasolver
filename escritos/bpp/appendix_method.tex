@@ -1,0 +1,94 @@
+% Apendice: detalles del metodo movidos desde la seccion Method.
+\section{Details of the method}
+\label{app:method}
+
+\subsection{Loading one bin with BSG}
+\label{app:bsg}
+
+\paragraph{Blocks and free spaces.}
+A block is a cuboid arrangement of boxes that is placed as a unit. The blocks of one box are the
+box in each allowed orientation, and further blocks are obtained by joining two blocks along the
+$x$, $y$ or $z$ axis \citep{Fanslau2010,Araya2014}. A joined block is kept if its boxes are still available, it fits in the bin, its boxes fill at
+least a fraction $f_{\min}$ of its volume, and it differs from the blocks already generated; the generation stops after $N_{\max}$ blocks
+(both are parameters, Table~\ref{tab:params}). The free volume of the bin is represented by its maximal free spaces \citep{Parreno2008}, each anchored at its corner closest to the
+origin; the next space to be filled is the one whose anchor is closest to the origin, so the load grows from one corner of the bin.
+
+\paragraph{Evaluation of the blocks.}
+The blocks that fit in the selected space are ranked with the VCS function of \citet{Araya2017},
+in which the volume of the block is replaced by its profit:
+\begin{equation}
+\label{eq:vcs}
+\mathrm{VCS}(b) = P(b)\,\bigl(1-\mathrm{loss}(b)\bigr)^{\beta}\,\mathrm{CS}_q(b)^{\alpha}\,|b|^{-\gamma}.
+\end{equation}
+Here $P(b)=\sum_t p_t\,\nu_t(b)$ is the profit of the block, with $\nu_t(b)$ the number of boxes
+of type $t$ in $b$ and $p_t$ the profit of a box of type $t$ (Section~\ref{sec:m-construct});
+$\mathrm{loss}(b)$ is the proportion of the free space that the remaining boxes cannot fill
+after placing $b$, estimated with one-dimensional knapsack problems; $\mathrm{CS}_q(b)$ is the
+proportion of the surface of $b$ in contact with placed blocks or walls, where a gap of at most
+a proportion $q$ of the block dimension still counts as contact; and $|b|$ is the number of boxes
+of $b$. The parameters $\alpha$, $\beta$, $\gamma$ and $q$ are tuned with the other parameters of the method
+(Section~\ref{sec:m-params}).
+
+\paragraph{Greedy and beam search.}
+The greedy algorithm repeatedly places in the selected free space the best ranked
+block, until no free space can hold a block; the value of a complete load is the total profit of its boxes. BSG is
+a beam search whose children are generated with the best ranked blocks for the selected space,
+and each child is evaluated by the value of its greedy completion. The $w$ best children are kept
+at each level, and the best complete load found by any greedy completion is returned. BSG is run
+repeatedly with increasing effort until a time limit is reached \citep{Araya2017}: it starts with
+beam width $w=4$ and at most $C=16$ children per level, and after every run $w$ and $C/w$ are multiplied by
+$\sqrt{2}$. The implementation applies the optimisations of \citet{Guesser2026} and, in addition, computes the volume loss of a candidate block only when a bound
+shows that the block can enter the ranking; none of these changes the result of the search.
+
+\subsection{Proofs and cost}
+\label{app:proofs}
+
+\paragraph{Proof of Proposition~\ref{prop:fix}.}
+Let $x$ be feasible. Using \eqref{eq:rc}, then $\lambda\ge 0$ together with \eqref{eq:cover}, and
+finally strong duality ($z=\sum_t\lambda_t d_t$),
+\[
+\sum_j x_j=\sum_j r_j x_j+\sum_t\lambda_t\sum_j a_{tj}x_j\;\ge\;\sum_j r_j x_j+\sum_t\lambda_t d_t
+\;=\;z+\sum_j r_j x_j .
+\]
+In the partitioning model the inequality is an equality and $\lambda\ge 0$ is not needed. Since
+$r_j\ge 0$, $\sum_j x_j\ge z$, and the left side is an integer, which gives (i). If
+$\sum_j x_j\le U$, the inequality gives $r_jx_j\le U-z$ for every $j$, so $x_j\ge 1$ requires
+$r_j\le U-z$, which gives (ii).\qed
+
+\begin{proposition}
+\label{prop:valid}
+The method of Section~\ref{sec:m-overall} returns a valid packing of all the boxes with at most $|S^*|$ bins, where $S^*$ is the
+best solution found by Algorithm~\ref{alg:swo}.
+\end{proposition}
+\begin{proof}
+Every load returned by \textsc{LoadBin} is a valid packing of a subset of the unplaced boxes, and a construction ends only when no box is left, so every construction, and $S^*$ in particular, is valid and contains all the boxes.
+Algorithm~\ref{alg:recombine} replaces the incumbent only by the output of the repair step, made of copies of loads of the pool with some boxes
+removed; removing boxes keeps a load valid (the covering model is used only without vertical support), and with the partitioning model none is removed.
+Constraints \eqref{eq:cover} guarantee that every box is still in some load after the repair.
+The incumbent is replaced only by a solution with fewer bins, so the number of bins never exceeds $|S^*|$.
+\end{proof}
+
+\paragraph{Cost.}
+The quality of the result depends on how well the construction and the harvest cover the patterns that a good solution needs.
+A construction takes about $|S|\,(\tau+\delta)$ seconds, where $\delta$ is the fixed overhead per call, and the squeaky wheel loop repeats it until the time
+limit; the recombination adds the time of one LP and, when the pool bound does not stop it, of a MILP, both within $T_{\mathrm{milp}}$ (HiGHS on a single thread).
+
+\subsection{Computation of the loads}
+\label{app:lbimpl}
+
+When two blocks are stacked during the generation, the loads
+inside the new block are computed and the block is discarded if one of its boxes receives more than its capacity; the internal loads of each block
+are stored. When a block is evaluated in a free space, the weight of each box of its bottom layer, plus the load that the box carries inside the block,
+is distributed among the boxes below it and propagated down through the boxes already placed, from top to bottom, and the block is rejected if a box
+exceeds its capacity. A block that fills the gap under an overhanging box becomes one of its supports and takes part of its load, and the loads below are
+updated accordingly. To keep the cost low, the check is made only for the blocks that enter the ranking of the space.
+
+\subsection{Parameter tuning}
+\label{app:tuning}
+
+For \cfgA{} the training set is a development set of 240 generated instances with the distribution of the benchmark
+of \citet{Martello2000}, disjoint from all the instances reported in Section~\ref{sec:experiments-bpp}; each run has a time budget $T=10$~s, irace used 5000 runs, and the initial configuration given to irace was
+$\kappa=2$, $\tau=0.005$~s, $K=10$, $\theta=0.95$, the parameters of BSG tuned for the container loading problem, $f_{\min}=0.98$ and $N_{\max}=500$.
+For \cfgB{} the training set has 64 instances, two per class and size ($n$ from 50 to 2000), built by drawing with replacement the boxes of the instances of the same class of the benchmark of \citet{Elhedhli2019}; they have the distribution of the
+instances of Section~\ref{sec:e-ind} but are not independent of them. Each run has $T=30$~s, imposes 70\% support and uses the partitioning recombination, with the parameters of the evaluation function fixed to those of \cfgA{};
+irace used 952 runs. The initial configuration ($\kappa=1$, $\tau=2$~s, no harvest, $f_{\min}=0.98$, $N_{\max}=500$) ranked first in the final comparison; the four elite configurations agree on only one value, a time per bin of about 2~s.
