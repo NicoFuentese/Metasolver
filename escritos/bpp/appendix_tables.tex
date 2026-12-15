@@ -2,26 +2,7 @@
 \section{Additional tables}
 \label{app:tables}
 
-This appendix collects the figure and tables that support Section~\ref{sec:experiments-bpp}: the curve of quality against time (Figure~\ref{fig:e-curve}), the totals by class against the literature (Table~\ref{tab:e-lit}), the bins saved by the recombination in each set (Table~\ref{tab:e-sets}), the totals of \cfgA{} and of the squeaky wheel loop alone with fixed orientation (Table~\ref{tab:e-main}), the processors of the methods of the literature (Table~\ref{tab:e-machines}), the totals with rotations (Table~\ref{tab:e-rot}), the options of each configuration (Table~\ref{tab:e-commands}) and how the recombination ends (Table~\ref{tab:e-outcome}). The results by class and size are in Appendix~\ref{app:cells}.
-
-\begin{figure}[!htbp]
-\centering
-\begin{tikzpicture}
-\begin{axis}[width=0.92\textwidth,height=6.2cm,xmode=log,xmin=1,xmax=150,ymin=7244,ymax=7290,ytick={7250,7260,7270,7280,7290},
-  xlabel={Mean time per instance (s)},ylabel={Total bins, classes 1 and 4--8},grid=major,
-  legend style={font=\footnotesize,at={(0.5,-0.24)},anchor=north,legend columns=2},tick label style={font=\footnotesize}]
-\input{tables/v2_fig_curve}
-\addplot[dashed,no marks,domain=1:150] {7252};
-\addlegendentry{Mahvash et al. (7252)}
-\addplot[dotted,no marks,domain=1:150] {7258};
-\addlegendentry{BRKGA (7258)}
-\end{axis}
-\end{tikzpicture}
-\caption{Total bins against mean time per instance on the 240 original instances (mean of three seeds; bars: standard deviation). Circles: \cfgA{} with $T=2$, 4, 14, 40 and 100~s. Triangles: the squeaky wheel loop alone with
-a time limit of $0.81\,T$, the mean time of \cfgA{}. Square, diamond, pentagon and star: BRKGA, space defragmentation, GVND and LCGA, with the times scaled to our machine (Table~\ref{tab:e-scaled}). The bar of BRKGA goes from its scaled wall-clock time to four times that time, the time of one core if the speed-up of its parallel implementation were linear.
-The horizontal lines are the totals of \citet{Mahvash2018}, whose time with fixed orientation is not reported (107 to 137~s scaled from their times with rotations, Table~\ref{tab:e-scaled}), and of BRKGA.}
-\label{fig:e-curve}
-\end{figure}
+This appendix collects the tables that support Section~\ref{sec:experiments-bpp}: the totals by class against the literature (Table~\ref{tab:e-lit}), the bins saved by the recombination in each set (Table~\ref{tab:e-sets}), the processors of the methods of the literature (Table~\ref{tab:e-machines}), the options of each configuration (Table~\ref{tab:e-commands}) and the results by class and size (Table~\ref{tab:e-cells}).
 
 \begin{table}[!htbp]
 \centering
@@ -42,15 +23,6 @@ $p$: Wilcoxon signed-rank test on the means per instance (three seeds); in bold,
 \input{tables/v2_sets}
 \end{table}
 
-
-\begin{table}[!htbp]
-\centering
-\small\setlength{\tabcolsep}{4pt}
-\caption{Configuration \cfgA{} with budget $T$ and the squeaky wheel loop alone (S, time limit $0.81\,T$, the mean time of \cfgA{}), fixed orientation: total bins (mean and standard deviation over three seeds) and mean time per instance; A$-$S, instances in which \cfgA{} is better/worse (means over the seeds) and Wilcoxon signed-rank $p$.}
-\label{tab:e-main}
-\resizebox{\textwidth}{!}{\input{tables/v2_curve}}
-\end{table}
-
 \begin{table}[!htbp]
 \centering
 \small\setlength{\tabcolsep}{4pt}
@@ -58,15 +30,6 @@ $p$: Wilcoxon signed-rank test on the means per instance (three seeds); in bold,
 \label{tab:e-machines}
 \resizebox{\textwidth}{!}{\input{tables/v2_machines}}
 \end{table}
-
-\begin{table}[!htbp]
-\centering
-\small\setlength{\tabcolsep}{4pt}
-\caption{Total bins with rotations of \cfgA{} and of the squeaky wheel loop alone, with $T=4$, 14 and 100~s, on classes 1 and 4--8 (240 instances) and 2 and 3 (80) (mean and standard deviation over three seeds); eight classes: sum of both; time: mean per instance. $^\ddagger$CPU time that \citet{Mahvash2018} report on the eight classes, scaled as in Table~\ref{tab:e-machines}. $^\S$In three cells the average of BRKGA with rotations is below the lower bound that \citet{Mahvash2018} report, so we do not use it.}
-\label{tab:e-rot}
-\resizebox{\textwidth}{!}{\input{tables/v2_rot}}
-\end{table}
-
 
 \begin{table}[!htbp]
 \centering
@@ -88,13 +51,19 @@ Support criteria & \cfgB{} with \texttt{--support none}, \texttt{--min\_overlap 
 \end{tabular}
 \end{table}
 
-\begin{table}[!htbp]
+\paragraph{Results by class and size.}
+Table~\ref{tab:e-cells} gives, for each class and size, the sum of the ten instances, with fixed orientation. Column A is the mean of three seeds of configuration \cfgA{} with $T$ equal to the scaled mean time that BRKGA needs for its 200 generations in that class and size
+(columns $T$ and Time: budget and mean time per instance, in seconds), rounded to one decimal; the totals of the main text are computed with unrounded values. The other columns are published values:
+\citet{Mahvash2018} (Table~2 of their article, column generation with a MILP; averages times ten), and, from Table~8 of \citet{Goncalves2013} (averages times ten),
+BRKGA, the tabu search TS3 \citep{Lodi2002} and GVND \citep{Parreno2010}. The best published value of each cell among Mahvash, BRKGA and GVND is in bold.
+
+
+\begin{table}[htbp]
 \centering
-\small\setlength{\tabcolsep}{4pt}
-\caption{How the recombination ends in the runs of \cfgA{} (three seeds). Proved at once: the first LP of the pool proves that the incumbent is the best combination of the pool (or there is nothing to recombine); proved by MILP: the proof needs a MILP;
-unproved: the MILP reaches its time limit without a proof; MILP improves: the MILP finds a solution with fewer bins.}
-\label{tab:e-outcome}
-\resizebox{\textwidth}{!}{\input{tables/v2_outcome}}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Total bins per class and size, 320 original instances, fixed orientation.}
+\label{tab:e-cells}
+\input{tables/v2_cells}
 \end{table}
 
 \FloatBarrier
