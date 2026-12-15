@@ -78,7 +78,7 @@ Datos del formulario:
 - **Authors**: Ignacio Araya (correspondencia) y Nicolás Fuentes, PUCV, Avenida Brasil 2950, Valparaíso, Chile.
 - **CRediT** (lo deciden los autores; sugerencia): Ignacio Araya: Conceptualization, Methodology, Software, Writing – original draft,
   Writing – review & editing, Supervision. Nicolás Fuentes: Software, Investigation, Validation, Data curation, Writing – review & editing.
-- **Funding**: el proyecto o beca que corresponda, o "This research did not receive any specific grant…".
+- **Funding**: ANID, FONDECYT Regular 1260159 (ya está en los agradecimientos del manuscrito).
 - **Declaration of interest**: el formulario de Elsevier genera el documento; no hay conflictos (ya está en el manuscrito).
 - **Data availability**: "Data and code are shared at" + el DOI de Zenodo.
 - **Generative AI**: ya está la declaración en el manuscrito (sección antes de los apéndices).
