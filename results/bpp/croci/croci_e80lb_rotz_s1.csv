@@ -15,3 +15,4 @@ e80_178831,14,16,16,33.18,True,milp cols 16 bins 16 improved 0 t_milp 0.00073638
 e80_178860,14,17,17,34.62,True,milp cols 17 bins 17 improved 0 t_milp 0.000744675 lp 17 kept 0 lp_proof 1 proven 1
 e80_179241,9,11,11,42.10,True,milp cols 22 bins 11 improved 0 t_milp 0.00084641 lp 11 kept 0 lp_proof 1 proven 1
 e80_179736,10,13,13,27.30,True,milp cols 13 bins 13 improved 0 t_milp 0.00068785 lp 13 kept 0 lp_proof 1 proven 1
+e80_179827,13,14,14,28.99,True,milp cols 14 bins 14 improved 0 t_milp 0.000624181 lp 14 kept 0 lp_proof 1 proven 1
