@@ -38,8 +38,7 @@ construction. The initial profits are proportional to $v^\kappa$, where $v$ is t
 $\kappa>1$ favours the loading of large boxes first. When vertical support is required, it is enforced inside BSG.
 
 The loop generates many good bins and keeps only its best solution. The method therefore stores every bin that the search
-builds in a pool of patterns, together with the best complete loads that BSG explores and then discards (the \emph{harvest}),
-and after the search a set covering model over the pool selects the combination of bins that contains all the boxes with the
+builds in a pool of patterns, and after the search a set covering model over the pool selects the combination of bins that contains all the boxes with the
 fewest bins; when removing a box may make a bin infeasible, as happens with vertical support, a set partitioning model is
 used instead. No pricing problem is solved: the patterns come from the search itself, and the duals are used only after it.
 The LP relaxation of the model bounds what the pool can offer, and in most runs it proves that the
@@ -48,28 +47,15 @@ incumbent is already the best combination in the pool, so that no integer progra
 \paragraph{Contributions.}
 \begin{itemize}
 \item \emph{A single container loader as a bin packing heuristic.} BSG fills the bins one at a time with priorities per box type
-  that a squeaky wheel loop learns with the parameter-free rule of \citet{Lim2012} (Section~\ref{sec:method}).
-  \citet{Lim2012} designed this loop for container loading, with their own construction heuristic, and evaluated it on container loading instances;
-  we pair it with a beam search loader and initial profits $v^\kappa$, and, to our knowledge, it had not been evaluated on the benchmark of \citet{Martello2000} or with vertical support.
-  The method has a single time budget, and its remaining parameters are tuned once with irace for each type of benchmark.
-\item \emph{Results at the level of the best published ones on the classical benchmark.} With fixed orientation and 100~s per instance the method obtains
-  9767.3 bins on the eight classes of the benchmark of \citet{Martello2000}, against 9766 for the column generation of \citet{Mahvash2018}; on classes 1 and 4--8 it obtains 7254.3 bins with 14~s,
-  against 7258 for BRKGA \citep{Goncalves2013}. We read these differences of a few bins as ties. With rotations its total on the eight classes is 8991.7 bins against 9013. Its weak point
-  is classes 2 and 3 without rotations, 4.3 bins above \citet{Mahvash2018} (Section~\ref{sec:e-mpv}).
-\item \emph{Better results when the bins hold many boxes, with vertical support enforced inside the loader.} On the industrial instances of \citet{Elhedhli2019}, in which
-  every box must have 70\% of its base supported, the method uses 5.9\% fewer bins than their column generation over layers
-  for $n\ge 500$, and is about ten times faster after scaling by processor speed; on the 151 instances that can be paired it is better in 49 and worse in 1
-  (Section~\ref{sec:e-ind}). On the instances of \citet{Feng2015}, with up to 5000 boxes, rotations and no
-  support requirement, the same configuration uses 23\% fewer containers than their hybrid genetic algorithm (Section~\ref{sec:e-large}). With load bearing and a weight limit also enforced inside the loader, on the 30 industrial instances of \citet{Croci2026} (up to 2941 boxes) it uses 21\% fewer pallets than their beam search with rotations about the vertical axis and 19\% fewer with six orientations, and is better in all 30 instances (Section~\ref{sec:e-lb}).
-\item \emph{A measure of what each component adds.} On classes 1 and 4--8 the profits $v^\kappa$ save 189.0 bins in a single construction and the loop
-  saves 119.3 more (better in 121 instances, worse in none; Section~\ref{sec:e-ablation}). On the industrial instances a single run of the sequential BSG
-  already uses 5.4\% fewer bins than the column generation over layers for $n\ge 500$, and the loop adds 0.5\% (Section~\ref{sec:e-ind-comp}).
-  The recombination is a substitute for search time: it helps only when the budget is short. Selecting among patterns produced by a single
-  container algorithm goes back to \citet{Eley2003} and \citet{Che2011}; here the patterns are produced by the learning loop
-  itself, and the LP of the pool gives a stopping rule and a reduced-cost fixing. Against the loop alone run for the same time,
-  it saves 6.7 bins with 4~s on classes 1 and 4--8 ($p=0.0035$); with 14~s the gain is smaller and less certain, and with longer budgets and on the industrial instances there is none: in most runs the LP proves that the pool,
-  and not the recombination, limits the result.
-\item \emph{A controlled evaluation.} We use matched-time controls and paired tests, and report results on instances that were
+  that a squeaky wheel loop learns with the parameter-free rule of \citet{Lim2012}, starting from profits $v^\kappa$ (Section~\ref{sec:method}).
+  The loop was designed for container loading and, to our knowledge, had not been evaluated on the benchmark of \citet{Martello2000} or with vertical support.
+  The bins of the search are recombined with a set covering or partitioning model whose LP relaxation also serves as a stopping rule.
+\item \emph{Practical constraints inside the loader.} Vertical support, load bearing and weight limits are checked when BSG places a block, so every
+  bin of the search is feasible and the rest of the method is unchanged.
+\item \emph{An evaluation on bins with few and with many boxes.} The method ties the best published results on the benchmark of \citet{Martello2000}
+  and uses fewer bins than the methods published for three sets of practical instances with more than a hundred boxes per bin (Section~\ref{sec:experiments-bpp}).
+  An ablation measures what each component adds: most of the result comes from the profits and the loop, and the recombination is a substitute
+  for search time. We use matched-time controls and paired tests, and report results on instances that were
   not used to tune the method, among them a test set that took no part in any decision.
 \end{itemize}
 

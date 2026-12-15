@@ -2,80 +2,67 @@
 \section{Related work}
 \label{sec:related}
 
-\paragraph{Benchmark and heuristics.}
-\citet{Martello2000} introduced the 3D-BPP benchmark, the lower bounds $L_1$ and $L_2$ and a branch-and-bound method.
-Exact methods do not reach the sizes of the benchmark, so the comparisons in the literature are made between heuristics:
+\paragraph{Heuristics for the benchmark of Martello et al.}
+\citet{Martello2000} introduced the benchmark of the 3D-BPP together with a branch-and-bound method.
+Exact methods do not reach the sizes of the benchmark, so the comparisons in the literature are made between heuristics.
+Most of them search over complete solutions, moving boxes between bins or reordering the sequence in which the boxes are placed:
 the tabu searches of \citet{Lodi2002} (TS3 below) and \citet{Crainic2009} (TS2PACK), the guided local search of \citet{Faroe2003},
-GRASP with variable neighbourhood descent (GVND) of \citet{Parreno2010}, the constructive heuristics of \citet{Crainic2008} based on extreme points,
-and the biased random key genetic algorithm (BRKGA) of \citet{Goncalves2013}, which \citet{Zudio2018} combine with a variable neighbourhood descent (BRKGA/VND).
-Among these methods, BRKGA and BRKGA/VND report the lowest totals, with the exception of the column generation of \citet{Mahvash2018} discussed below.
-\citet{Zhu2012SD} introduced space defragmentation, and \citet{Feng2015} two hybrid genetic algorithms. The totals of the latter
+GRASP with variable neighbourhood descent (GVND) of \citet{Parreno2010}, space defragmentation \citep{Zhu2012SD}, the hybrid genetic algorithms of \citet{Feng2015},
+and the biased random key genetic algorithm (BRKGA) of \citet{Goncalves2013}, which \citet{Zudio2018} combine with a variable neighbourhood descent (BRKGA/VND);
+\citet{Crainic2008} proposed constructive heuristics based on extreme points.
+Among these methods, BRKGA and BRKGA/VND report the lowest totals. The totals of \citet{Feng2015}
 (7246 bins on classes~1 and 4--8 without rotations) come from ten instances per class and size that the authors generated with different random seeds,
 so they cannot be compared directly with totals computed on the original instances.
-These methods search over complete solutions: they move boxes between bins or reorder the sequence in which boxes are placed.
-To our knowledge, none of them recombines bins that were produced in different iterations.
+To our knowledge, none of these methods recombines bins that were produced in different iterations.
 
-\paragraph{Pattern-based methods.}
-Choosing bins from a pool of patterns with a set covering or partitioning model is an established
-approach. For three-dimensional packing, \citet{Mahvash2018} use column generation
-with a heuristic pricing method and a set partitioning model, and \citet{Elhedhli2019} use column
-generation over layers with a set covering model and consider vertical support. In these
-methods the patterns come from a pricing problem built with the dual prices of the master
-problem, and each pricing call is an optimisation problem in itself. Our patterns come from a search
-over box priorities and from the greedy completions inside BSG, and no dual information returns to the
-generator; the duals appear only after the search, to bound the pool and to prune it.
+\paragraph{Set covering over pools of patterns.}
+Choosing bins from a pool of patterns with a set covering or partitioning model is an established approach, with two ways of producing the patterns.
+In column generation the patterns come from a pricing problem built with the dual prices of the master problem, and each pricing call is an
+optimisation problem in itself: \citet{Mahvash2018} use a heuristic pricing method and a set partitioning model, and report the lowest totals on the
+benchmark of \citet{Martello2000}; \citet{Elhedhli2019} generate layers with a set covering model and consider vertical support; \citet{Zhu2012CG} and \citet{Wei2015}
+use prototypes, solutions of a knapsack problem on the volumes that are realised as packing patterns only when the integer program selects them.
+In the other approach a constructive algorithm produces the patterns. \citet{Monaci2006}, for the two-constraint and two-dimensional bin packing problems,
+repeat greedy procedures with the items in different almost random orders; \citet{Eley2003} uses a single container algorithm, a greedy heuristic inside a tree search,
+and every complete solution generated at a node of the tree becomes a column of a set partitioning model; \citet{Che2011} extend that model to a set cover problem
+with unlimited containers of several types. Our method belongs to this second approach: the patterns come from the search itself and no dual information returns
+to the generator. What it adds is a squeaky wheel loop that varies the profits, so that the patterns differ from one construction to the next, the LP of the pool
+as a stopping rule and for fixing columns, and an evaluation on the benchmark of \citet{Martello2000}, on which \citet{Eley2003}, \citet{Che2011} and \citet{Wei2015} report no results.
 
-\paragraph{Single container loading.}
+\paragraph{Single container loading and sequential loading.}
 The loading of one bin is the single container loading problem, for which tree search methods are
-among the best performing \citep{Fanslau2010,Zhu2012,Araya2014,Araya2017,Guesser2026}; the tree search of
-\citet{Fanslau2010} has a variant that guarantees full support from below. BSG
-\citep{Araya2014,Araya2017} is a beam search guided by a greedy algorithm, with the VCS evaluation
-function; it has been extended to biobjective loading \citep{Araya2020}. \citet{Zhao2016} review and compare
-container loading algorithms, and \citet{Bortfeldt2013} review the practical constraints, among them
-vertical stability, which is usually handled by requiring that the base of a box rest, entirely or above a
-minimum fraction, on the floor or on the top surfaces of other boxes; they report that full support is required in
-almost half of the articles that consider stability.
-
-\paragraph{Sequential loading and squeaky wheel optimisation.}
+among the best performing \citep{Fanslau2010,Zhu2012,Araya2014,Araya2017,Guesser2026}; \citet{Zhao2016} review and compare these algorithms.
+BSG \citep{Araya2014,Araya2017} is a beam search guided by a greedy algorithm, with the VCS evaluation
+function; it has been extended to biobjective loading \citep{Araya2020}.
 Loading the containers one at a time with an algorithm for one container is the usual approach to the multiple
 container loading problem \citep{Eley2003,Lim2012}; in the 3D-BPP it is the heuristic H2 of
 \citet{Martello2000}. Its main weakness is that large or awkwardly shaped boxes are often left to the
-end, with poor volume utilisation in the last containers \citep{Eley2003}; this is the effect that the profits $v^\kappa$ of our
-method address. \citet{LimZhang2005} and \citet{Lim2012} apply squeaky wheel optimisation
-\citep{Joslin1999} to this scheme. Each box type has a priority factor, initially one, and the value of
+end, with poor volume utilisation in the last containers \citep{Eley2003}.
+Squeaky wheel optimisation \citep{Joslin1999} repeats a construction and increases the priority of the elements that fared badly; it has been applied
+to two-dimensional strip packing \citep{Burke2011} and, by \citet{LimZhang2005} and \citet{Lim2012}, to sequential container loading.
+In the latter, each box type has a priority factor, initially one, and the value of
 a load is the sum over its boxes of the volume times the factor of the type. After each iteration the
 factor of every type is increased by one minus the average volume utilisation of the containers that hold
 its boxes, the unloaded boxes being counted in an assumed extra container. They evaluate their method on the 47 instances of
 \citet{Ivancic1989} and on 2800 generated instances, not on the benchmark of
 \citet{Martello2000}. Our loop uses their update rule, with two differences: the profits start from
-$v^\kappa$ with $\kappa\ge 1$ (the volume when $\kappa=1$), and the loader is BSG. \citet{Burke2011} applied squeaky wheel optimisation to two-dimensional strip packing.
+$v^\kappa$ with $\kappa\ge 1$ (the volume when $\kappa=1$), which addresses the weakness of sequential loading, and the loader is BSG.
 
-\paragraph{Pools of loads for multiple containers.}
-\citet{Eley2003} uses a single container algorithm, a greedy heuristic inside a tree search, to produce alternative loading patterns:
-every complete solution generated at a node of the tree is a column of a set partitioning model that
-CPLEX solves. \citet{Che2011} extend that model to a set cover problem with unlimited containers of several types and
-augment the patterns during the search. \citet{Zhu2012CG} and \citet{Wei2015} use column generation over prototypes, that is, solutions of a knapsack problem on the volumes,
-which are realised as packing patterns only when the integer program selects them.
-\citet{Monaci2006}, who applied a set covering model to the two-constraint and the two-dimensional bin packing problems, generated its columns
-by repeating greedy procedures with the items in different almost random orders. Our harvest, which keeps the
-loads that the greedy completions of BSG build, follows the idea of \citet{Eley2003}. What we add is threefold: a squeaky wheel loop that varies the profits, so that the patterns differ from one bin to the
-next; the LP of the pool as a stopping rule and for fixing columns; and an evaluation on the benchmark of
-\citet{Martello2000}, on which \citet{Eley2003}, \citet{Che2011} and \citet{Wei2015} report no results.
-
-\paragraph{Recent work on practical instances.}
-\citet{Ananno2024} propose a two-stage algorithm for the multi-container problem with real-world constraints: constructive heuristics build
-homogeneous layers that are stacked into blocks, and a genetic algorithm packs the remaining items; on the single container instances BR1--BR7 they compare it with BSG.
+\paragraph{Practical constraints and pallet loading.}
+\citet{Bortfeldt2013} review the practical constraints of container loading. Vertical stability is usually handled by requiring that the base of a box rest,
+entirely or above a minimum fraction, on the floor or on the top surfaces of other boxes; full support is required in almost half of the articles that consider
+stability, and the tree search of \citet{Fanslau2010} has a variant that guarantees it.
+Most methods for pallet loading with practical constraints build the pallets from layers.
 \citet{Gzara2020} extend the layer-based column generation of \citet{Elhedhli2019} to vertical support, load bearing, planogram sequencing and weight
-limits.
-\citet{Tresca2022} build layers and then pallets with two mixed integer programs, under stability, load bearing and weight constraints. They use instances
+limits. \citet{Tresca2022} build layers and then pallets with two mixed integer programs, under stability, load bearing and weight constraints; they use instances
 regenerated with the generator of \citet{Gzara2020} (100 to 2000 boxes, with another pallet) and report aggregated results, so their figures cannot be compared with results on the
-instance files of \citet{Elhedhli2019}. \citet{deCarvalho2022} address mixed-case palletization with support on industry data that are not public.
-\citet{DellAmico2021} and \citet{Calzavara2025} treat pallet loading problems from practice with further constraints.
-These methods build the pallets from layers. \citet{Croci2026} do not precompute layers: they propose a beam search over a constructive heuristic that fills horizontal planes,
+instance files of \citet{Elhedhli2019}. \citet{Ananno2024} build homogeneous layers that are stacked into blocks and pack the remaining items with a genetic algorithm,
+for the multi-container problem with real-world constraints, and compare it with BSG on single container instances. \citet{deCarvalho2022} address mixed-case palletization with support on industry data that are not public,
+and \citet{DellAmico2021} and \citet{Calzavara2025} treat pallet loading problems from practice with further constraints.
+\citet{Croci2026} do not precompute layers: they propose a beam search over a constructive heuristic that fills horizontal planes,
 which yields compact layers when the boxes allow it and other structures otherwise. Their problem requires 70\% support and adds load bearing, a weight limit per pallet and rotations about the vertical axis.
 On instances created with the generator of \citet{Gzara2020} (100 to 2000 boxes) they report 22\% fewer pallets than the column generation of \citet{Gzara2020} and 26\% fewer than \citet{Tresca2022},
-each method on its own generated instances; their instances are public. Our method is also a beam search without layers. It differs in that BSG places blocks of boxes, the profits of the box types are learned
-from one construction to the next, and the bins are recombined at the end. We extend BSG to load bearing and weight limits and compare with \citet{Croci2026} on their industrial instances in Section~\ref{sec:e-lb}.
+each method on its own generated instances. Our method is also a beam search without layers; it differs in that BSG places blocks of boxes, the profits of the box types are learned
+from one construction to the next, and the bins are recombined at the end. We compare with \citet{Croci2026} on their industrial instances in Section~\ref{sec:e-lb}.
 
 A separate line of work treats the online problem, in which the boxes arrive one at a time and each is placed without knowing the following ones, mostly with deep
 reinforcement learning \citep{Zhao2021,Pan2023}; \citet{Ali2022} review the offline and online approaches. These methods report the space utilisation

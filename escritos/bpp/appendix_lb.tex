@@ -1,0 +1,15 @@
+% Apendice: validez de la variante de L2 (seccion Problem definition).
+\section{Validity of our variant of the bound $L_2$}
+\label{app:lb}
+
+Our implementation of the bound $L_2$ of \citet{Martello2000} admits in the volume term a slightly larger set of boxes, and the bound remains valid.
+Let $c$ be a stacking dimension and $a,b$ the other two dimensions
+of the bin, with sizes $D_a,D_b,D_c$, and let $s_a,s_b,s_c$ denote the sizes of a box in these dimensions
+and $v$ its volume. For integers $1\le \pi_a\le D_a/2$ and $1\le \pi_b\le D_b/2$, let $\mathcal{V}$ be the set of
+boxes with $s_a>D_a-\pi_a$ and $s_b>D_b-\pi_b$, and $\mathcal{W}$ the set of the other boxes with either $s_a>D_a/2$
+and $s_b>D_b/2$, or $s_a\ge \pi_a$ and $s_b\ge \pi_b$ (\citet{Martello2000} require in the second case also
+$s_a\le D_a/2$ and $s_b\le D_b/2$). The projection on the plane $(a,b)$ of a box of $\mathcal{V}$ intersects that of
+any box of $\mathcal{V}\cup \mathcal{W}$, because their sizes add up to more than $D_a$ and to more than $D_b$. Inside
+a bin, each box of $\mathcal{V}$ therefore occupies an interval of the dimension $c$ that is disjoint from those of the other boxes of
+$\mathcal{V}\cup \mathcal{W}$, and in a packing with $\zeta$ bins
+$\sum_{\mathcal{W}}v \le (\zeta D_c-\sum_{\mathcal{V}}s_c)\,D_aD_b$, which gives the bound.
