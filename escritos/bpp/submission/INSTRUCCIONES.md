@@ -4,63 +4,63 @@ Paper: *A single container loader with learned priorities for the three-dimensio
 (Ignacio Araya y Nicolás Fuentes). Revista: **European Journal of Operational Research** (EJOR).
 **Autor de correspondencia: Ignacio Araya** (ignacio.araya@pucv.cl).
 
-Orden: primero Zenodo (para tener el DOI), después se pone el DOI en el paper y recién ahí se envía a EJOR.
+Orden: Ignacio hace público el repositorio, Nico arma Zenodo (para tener el DOI), se pone el DOI en el paper y recién ahí se envía a EJOR.
 
-## 0. Preparar los archivos
+## 0. Repositorio público del paper
 
-Desde la raíz del repositorio, con la rama `nico/bpp-mejoras` al día (`git pull`):
+El código, las instancias que podemos redistribuir y los resultados del paper están en un repositorio limpio:
+<https://github.com/rilianx/bsg-bpp> (rama `main`). Tiene solo BSG_BPP (incluido el código de ULD que comparte), las instancias de Martello
+y las generadas, los scripts y los resultados que usa el paper; se comprobó que compila y que los scripts regeneran todas las tablas del paper
+idénticas. No incluye nada que permita reconstruir las instancias industriales de Elhedhli et al. (2019), ni las de Feng et al. o Croci et al.
+
+**Antes de seguir, Ignacio tiene que hacerlo público** (Settings → General → Danger Zone → Change visibility → Public).
+
+Para el envío a EJOR, desde la raíz de Metasolver con la rama `nico/bpp-mejoras` al día (`git pull`):
 
 ```bash
 cd escritos/bpp/submission
 python3 make_submission.py   # out/main.pdf, out/cover_letter.pdf, out/main_source.zip (LaTeX aplanado)
-bash make_zenodo.sh          # out/BSG_BPP_<commit>.zip, el archivo para Zenodo
 ```
 
-En Windows se puede correr en Git Bash o WSL (necesita git, python3 y pdflatex con elsarticle).
-`main.pdf`, `cover_letter.pdf` y `main_source.zip` ya quedan en el repositorio; el zip de Zenodo (18 MB) no.
-
-**Qué deja fuera el zip de Zenodo** (no se puede redistribuir o no es del paper):
-- `escritos/` (borradores), `results/server`, `problems/clp/benchs/ULD` y `BR` (otros proyectos);
-- todo lo que permite reconstruir las instancias industriales de Elhedhli et al. (2019): `results/bpp/campaigns/instances/ind_train`
-  (cajas remuestreadas) y `results/bpp/ind_single/sol` (soluciones con las medidas de las cajas).
+En Windows se puede correr en Git Bash o WSL (necesita python3 y pdflatex con elsarticle). Los tres archivos ya quedan en el repositorio.
 
 ## 1. Zenodo (Nico)
 
-1. Entrar a <https://zenodo.org> (se puede con la cuenta de GitHub o ORCID) → **New upload**.
-2. **Reservar el DOI antes de publicar**: en "Digital Object Identifier", responder que no tienes DOI y pulsar **Get a DOI now!**.
+1. En <https://github.com/rilianx/bsg-bpp>, botón **Code → Download ZIP** (baja `bsg-bpp-main.zip`). Anota el commit que aparece arriba de la lista de archivos.
+2. Entrar a <https://zenodo.org> (se puede con la cuenta de GitHub o ORCID) → **New upload**.
+   No uses la integración automática con GitHub: el repositorio es de la cuenta de Ignacio y la subida manual permite reservar el DOI antes.
+3. **Reservar el DOI antes de publicar**: en "Digital Object Identifier", responder que no tienes DOI y pulsar **Get a DOI now!**.
    **Mándale ese DOI a Ignacio altiro**: hay que ponerlo en la sección de disponibilidad del paper antes de enviarlo.
-3. **Files**: subir `out/BSG_BPP_<commit>.zip`.
-4. **Metadatos**:
+4. **Files**: subir `bsg-bpp-main.zip`.
+5. **Metadatos**:
    - *Resource type*: Software.
    - *Title*: `Code, instances and results for "A single container loader with learned priorities for the three-dimensional bin packing problem"`
    - *Creators*: Araya, Ignacio y Fuentes, Nicolás, los dos con afiliación *Pontificia Universidad Católica de Valparaíso*
      (agregar los ORCID si los tienen).
-   - *Description*: el texto de abajo.
+   - *Description*: el texto de abajo, con el commit que anotaste.
    - *Version*: `1.0`. *Publisher*: Zenodo. *Language*: English.
-   - *License*: **GNU General Public License v3.0** (la misma del repositorio, `License.md`).
+   - *License*: **GNU General Public License v3.0** (la del repositorio).
    - *Keywords*: three-dimensional bin packing; container loading; beam search; squeaky wheel optimisation; set covering; load bearing.
-   - *Related works*: "Is supplement to" → `https://github.com/NicoFuentese/Metasolver` (tipo: Software).
+   - *Related works*: "Is identical to" → `https://github.com/rilianx/bsg-bpp` (tipo: Software).
      Cuando el paper salga publicado, se agrega su DOI con "Is supplement to" (se puede editar sin crear versión nueva).
-5. **Publish**. Una vez publicado no se pueden cambiar los archivos (solo crear una versión nueva), así que revisar antes.
-6. Avisar a Ignacio el DOI y el enlace del registro.
+6. **Publish**. Una vez publicado no se pueden cambiar los archivos (solo crear una versión nueva), así que revisar antes.
+7. Avisar a Ignacio el DOI y el enlace del registro.
 
 Texto para *Description*:
 
 > Source code, instances and result files of the paper "A single container loader with learned priorities for the
-> three-dimensional bin packing problem" (I. Araya and N. Fuentes). The archive contains the C++ implementation
-> (BSG_BPP, built on the Metasolver framework; `problems/clp`), the instance generators and converters (`tools/instances`),
-> the experiment runners, the independent solution checker (`problems/clp/validate_bpp.py`), the scripts that build every
-> table and figure of the paper (`tools/analysis`), the instances of Martello, Pisinger and Vigo (2000) and the generated
-> instances (`problems/clp/benchs/MPV`, `results/bpp/campaigns/instances`), and the result files of all the experiments
-> (`results/bpp`). The industrial instances of Elhedhli, Gzara and Yildiz (2019) are not included; they are available from
-> those authors on request. The instances of Feng, Moon and Shin (2015) and of Croci et al. (2026) are not included either;
-> the converters for all of them are. Build instructions are in `README.md`.
+> three-dimensional bin packing problem" (I. Araya and N. Fuentes), archived from https://github.com/rilianx/bsg-bpp
+> (commit COMMIT). It contains the C++ implementation (BSG_BPP), the instance generators and converters, the experiment
+> runner, the independent solution checker, the scripts that build every table and figure of the paper, the instances of
+> Martello, Pisinger and Vigo (2000) and the generated instances, and the result files of all the experiments. The
+> industrial instances of Elhedhli, Gzara and Yildiz (2019) are not included (they are available from those authors on
+> request), nor are the instances of Feng, Moon and Shin (2015) and of Croci et al. (2026); the converters for all of
+> them are. Build and reproduction instructions are in README.md.
 
 ## 2. Poner el DOI en el paper (lo hacemos nosotros)
 
-Con el DOI, se actualiza `escritos/bpp/availability.tex` (el código y los resultados quedan citados por el DOI de Zenodo;
-GitHub queda como repositorio de desarrollo), se recompila y se corre otra vez `python3 make_submission.py`.
-El zip de Zenodo no cambia, porque no incluye `escritos/`.
+Con el DOI, se agrega a `escritos/bpp/availability.tex` y al README de `rilianx/bsg-bpp`, se recompila y se corre otra vez
+`python3 make_submission.py`. El registro de Zenodo no cambia.
 
 ## 3. Envío a EJOR
 
