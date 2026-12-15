@@ -408,7 +408,7 @@ and its quality depends on how well the construction and the harvest cover the p
 A construction takes about $|S|\,(\tau+\delta)$ seconds, where $\delta$ is the fixed overhead per call, and the squeaky wheel loop repeats it until the time
 limit; the recombination adds the time of one LP and, when the pool bound does not stop it, of a MILP, both within $T_{\mathrm{milp}}$ (HiGHS on a single thread).
 
-\subsection{Rotations and vertical support}
+\subsection{Rotations, vertical support and load bearing}
 \label{sec:m-ext}
 
 \paragraph{Rotations.}
@@ -426,6 +426,16 @@ faces of the boxes below. The check is made when a block is placed, so every loa
 and every harvested load, satisfies it. The recombination uses the partitioning model, so that no
 box is removed from a load. The rest of the method is unchanged.
 Configuration \cfgB{} runs the whole pipeline on the industrial instances, with the squeaky wheel loop and the partitioning recombination but without harvest (Section~\ref{sec:e-ind}).
+
+\paragraph{Load bearing and weight limit.}
+The load bearing constraint of Section~\ref{sec:problem} is also enforced inside BSG. When two blocks are stacked during the generation, the loads
+inside the new block are computed and the block is discarded if one of its boxes receives more than its capacity; the internal loads of each block
+are stored. When a block is evaluated in a free space, the weight of each box of its bottom layer, plus the load that the box carries inside the block,
+is distributed among the boxes below it and propagated down through the boxes already placed, from top to bottom, and the block is rejected if a box
+exceeds its capacity. A block that fills the gap under an overhanging box becomes one of its supports and takes part of its load, and the loads below are
+updated accordingly. To keep the cost low, the check is made only for the blocks that enter the ranking of the space. With a weight limit per bin,
+the blocks heavier than the remaining capacity are removed from the list of candidates. Since every load that BSG returns satisfies both constraints
+and the partitioning model does not remove boxes, the rest of the method is unchanged.
 
 \subsection{Parameters and configurations}
 \label{sec:m-params}

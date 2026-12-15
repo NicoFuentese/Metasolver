@@ -75,7 +75,7 @@ These methods build the pallets from layers. \citet{Croci2026} do not precompute
 which yields compact layers when the boxes allow it and other structures otherwise. Their problem requires 70\% support and adds load bearing, a weight limit per pallet and rotations about the vertical axis.
 On instances created with the generator of \citet{Gzara2020} (100 to 2000 boxes) they report 22\% fewer pallets than the column generation of \citet{Gzara2020} and 26\% fewer than \citet{Tresca2022},
 each method on its own generated instances; their instances are public. Our method is also a beam search without layers. It differs in that BSG places blocks of boxes, the profits of the box types are learned
-from one construction to the next, and the bins are recombined at the end; it does not handle load bearing or weight limits.
+from one construction to the next, and the bins are recombined at the end. We extend BSG to load bearing and weight limits and compare with \citet{Croci2026} on their industrial instances in Section~\ref{sec:e-lb}.
 
 A separate line of work treats the online problem, in which the boxes arrive one at a time and each is placed without knowing the following ones, mostly with deep
 reinforcement learning \citep{Zhao2021,Pan2023}; \citet{Ali2022} review the offline and online approaches. These methods report the space utilisation

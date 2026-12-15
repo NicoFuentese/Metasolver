@@ -9,7 +9,7 @@
 
 Section~\ref{sec:e-setup} describes the instances, the configurations and the protocol. Section~\ref{sec:e-mpv} compares the method with the literature on the
 benchmark of \citet{Martello2000}, with fixed orientation and with rotations, and measures the contribution of each component.
-Section~\ref{sec:e-ind} applies the method to industrial instances with vertical support, and Section~\ref{sec:e-large} to large instances without support.
+Section~\ref{sec:e-ind} applies the method to industrial instances with vertical support, Section~\ref{sec:e-large} to large instances without support, and Section~\ref{sec:e-lb} to industrial instances with load bearing.
 Additional tables are in Appendices~\ref{app:tables} and~\ref{app:cells}.
 
 \subsection{Experimental setup}
@@ -26,7 +26,7 @@ was used to tune the parameters (Section~\ref{sec:m-params}), and 80 generated i
 classes, $n$ from 50 to 2000, five instances per cell), with the pallet of $1200\times 800\times 2055$~mm of the article; we keep the orientation of the boxes fixed. Their lower
 bounds agree with those that the article reports instance by instance (its Tables A.1--A.4) in 151 of the 160 instances; since the correspondence
 is not certain for the other nine, we compare means per cell, and pair the instances only where the bounds agree. Finally, the 315 instances of \citet{Feng2015} have $n$ from 100 to 5000, a container of $20\times8\times8$~ft, six orientations
-and no support requirement (Section~\ref{sec:e-large}). In these two sets the bins hold many boxes: 132 and 136 per bin on average in our solutions.
+and no support requirement (Section~\ref{sec:e-large}). In these two sets the bins hold many boxes: 132 and 136 per bin on average in our solutions. The 30 industrial instances of \citet{Croci2026} are described in Section~\ref{sec:e-lb}.
 
 \paragraph{Configurations.}
 We use configuration~\cfgA{} for the benchmark of \citet{Martello2000} and \cfgB{} for the industrial instances (Table~\ref{tab:params}; Section~\ref{sec:m-params}).
@@ -36,13 +36,13 @@ runs for about as long as \cfgA{}: 3.1 against 3.3~s for $T=4$~s, and 75 against
 
 
 \paragraph{Machine and protocol.}
-Except for the runs of Section~\ref{sec:e-large}, the experiments ran on an Intel Core i5-14400 under Windows 11, four runs at a time, each with one thread; times are
+Except for the runs of Section~\ref{sec:e-lb}, the experiments ran on an Intel Core i5-14400 under Windows 11, four runs at a time, each with one thread; times are
 wall-clock and include the generation of blocks. Running four instances at a time does not change the times: on the first instance of each size of classes 1 and 4--8 (24 instances, seed~1), run with one process at a time, the mean times of \cfgA{} with $T=14$~s and $T=100$~s and of the control S with $T=100$~s are within 1.1\% of those of the runs with four processes (ratios 1.005, 1.011 and 1.000), and the totals differ by at most one bin. Unless stated otherwise, each configuration is run with three seeds; we report the total
 number of bins over a set (mean and standard deviation over the seeds) and compare configurations by the two-sided Wilcoxon signed-rank test on the means per instance,
 without correction for multiplicity. The tests are therefore exploratory: we interpret only the effects that repeat in several samples, and we read single $p$-values between 0.01 and 0.05 as indications rather than proofs. The parameters of the configurations were chosen on instances that are not reported
 (for \cfgB{}, on instances built by resampling the boxes of the reported industrial instances, so they are not independent of them; the instances of \citet{Feng2015}, on which \cfgB{} runs with the same parameter values, serve as an untuned check). The structure of the method
 was developed while looking at the original instances of classes 1 and 4--8. The blind set served as a validation set: we used it to check the tuned configuration, and no parameter was tuned on it. Classes 2 and 3 took no part in any decision and are the only test set.
-Every solution was checked by an independent program for containment, overlap, completeness and, in the industrial instances, support.
+Every solution was checked by an independent program for containment, overlap, completeness and, in the industrial instances, support (and, in Section~\ref{sec:e-lb}, load bearing and weight).
 The options of each configuration are in Table~\ref{tab:e-commands}; the code and the result files are described in the section ``Data and code availability''.
 
 \paragraph{Literature.}
@@ -171,3 +171,38 @@ HGA-L reports means per size over five runs per instance, so the comparison cann
 \label{tab:e-large}
 \input{tables/data_large}
 \end{table}
+
+\subsection{Industrial instances with load bearing}
+\label{sec:e-lb}
+
+\citet{Croci2026} published 30 instances from an industrial partner, with 2020 to 2941 boxes, a pallet of $1200\times 800\times 2000$~mm and a weight limit of 2000~kg; every box has a weight and a load capacity.
+Their problem requires 70\% support (with a tolerance of 10~mm in the heights, whereas we require exact contact), load bearing and the weight limit (Section~\ref{sec:problem}).
+We ran \cfgB{} with the same parameter values, load bearing and the weight limit (Section~\ref{sec:m-ext}), once per instance (one seed), in the two settings of their Table~7: rotations about the vertical axis only, and the six orientations.
+Table~\ref{tab:e-lb} compares the results with those of their Tetris Beam Search (TBS), which they report instance by instance, so the comparison can be paired.
+With rotations about the vertical axis \cfgB{} uses 16.43 pallets per instance against 20.73 for TBS (20.7\% fewer), and with the six orientations 15.63 against 19.10 (18.2\% fewer); it is better in the 30 instances in both settings ($p=1.5\cdot 10^{-6}$ and $1.4\cdot 10^{-6}$).
+An independent program confirms that no box of our solutions receives more than its capacity and that no pallet exceeds 2000~kg (the heaviest weighs 1472~kg).
+The constraint is binding: without load bearing \cfgB{} needs 14.83 and 14.80 pallets, but 14.3\% and 9.7\% of the boxes then receive more than their capacity, up to ten times more. Load bearing thus costs 1.6 pallets per instance with rotations about the vertical axis and 0.8 with the six orientations.
+\cfgB{} stays 19.7\% and 13.8\% above the volume lower bound (13.73 pallets per instance).
+As in Section~\ref{sec:e-large}, with about 2500 boxes and 16 pallets the first construction already exceeds the search limit, so the result is that of a single construction, and the runs take 34.4 and 32.5~s on average, slightly more than $T$.
+TBS takes 42.5 and 60.4~s (28.8 and 40.9~s scaled to our processor).
+% TODO: los tiempos de B son del servidor en la nube; reemplazar por las corridas en el i5-14400.
+These runs were made on a cloud server with an Intel Xeon at 2.1~GHz.
+
+\begin{table}[!htbp]
+\centering
+\small\setlength{\tabcolsep}{4pt}
+\caption{Industrial instances of \citet{Croci2026} with 70\% support, load bearing and a weight limit of 2000~kg (30 instances): mean lower bound (LB) and mean pallets per instance for TBS (their Table~7) and for \cfgB{} (one run per instance), instances in which \cfgB{} is better and worse, $p$ (Wilcoxon signed-rank test), and mean time per instance. ``No LB'': \cfgB{} without the load bearing constraint, whose solutions violate it.
+$^\dagger$Times of TBS scaled to the processor of the other experiments ($t\,R/3741$ with $R=2533$ for their AMD EPYC 7453; 42.5 and 60.4~s as reported); times of \cfgB{} as measured on a cloud server (Intel Xeon, 2.1~GHz).}
+\label{tab:e-lb}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Rotations & LB & TBS & \cfgB{} & No LB & Better/worse & $p$ & \multicolumn{2}{c}{Time (s)} \\
+\cmidrule(l){8-9}
+ & & & & & & & TBS$^\dagger$ & \cfgB{} \\
+\midrule
+Vertical axis & 13.73 & 20.73 & \textbf{16.43} & 14.83 & 30/0 & $1.5\cdot 10^{-6}$ & 28.8 & 34.4 \\
+Six orientations & 13.73 & 19.10 & \textbf{15.63} & 14.80 & 30/0 & $1.4\cdot 10^{-6}$ & 40.9 & 32.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+

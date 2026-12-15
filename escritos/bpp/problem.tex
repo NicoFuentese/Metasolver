@@ -20,6 +20,11 @@ that \citet{Elhedhli2019} take from their industrial partner: at least 70\% of t
 every box that is not on the floor must rest directly on the top faces of other boxes. \citet{Elhedhli2019} use the criterion to build their layers but do not enforce it on every box (Section~\ref{sec:e-ind}).
 We impose it on every box that is not on the floor and require exact contact between the base of a box and the top faces below it, with no tolerance in the heights.
 
+\paragraph{Load bearing and weight limit.}
+In Section~\ref{sec:e-lb} each box also has a weight $q_i$ and a load capacity $c_i$, and each bin a weight limit. We use the load model of
+\citet{Gzara2020} and \citet{Croci2026}: every box passes its weight plus the load it receives to the boxes that support it directly,
+in proportion to the area of contact with each of them divided by its supported area, and the load that a box receives must not exceed its capacity.
+
 \paragraph{Box types.}
 Many instances contain identical boxes. We group the boxes into $m$ types; type $t$ has dimensions
 $(l_t,w_t,h_t)$, volume $v_t$ and $d_t$ boxes, so that $n=\sum_t d_t$. The methods of

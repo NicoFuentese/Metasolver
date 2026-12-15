@@ -60,7 +60,7 @@ incumbent is already the best combination in the pool, so that no integer progra
   every box must have 70\% of its base supported, the method uses 5.9\% fewer bins than their column generation over layers
   for $n\ge 500$, and is about ten times faster after scaling by processor speed; on the 151 instances that can be paired it is better in 49 and worse in 1
   (Section~\ref{sec:e-ind}). On the instances of \citet{Feng2015}, with up to 5000 boxes, rotations and no
-  support requirement, the same configuration uses 23\% fewer containers than their hybrid genetic algorithm (Section~\ref{sec:e-large}).
+  support requirement, the same configuration uses 23\% fewer containers than their hybrid genetic algorithm (Section~\ref{sec:e-large}). With load bearing and a weight limit also enforced inside the loader, on the 30 industrial instances of \citet{Croci2026} (up to 2941 boxes) it uses 21\% fewer pallets than their beam search with rotations about the vertical axis and 18\% fewer with six orientations, and is better in all 30 instances (Section~\ref{sec:e-lb}).
 \item \emph{A measure of what each component adds.} On classes 1 and 4--8 the profits $v^\kappa$ save 189.0 bins in a single construction and the loop
   saves 119.3 more (better in 121 instances, worse in none; Section~\ref{sec:e-ablation}). On the industrial instances a single run of the sequential BSG
   already uses 5.4\% fewer bins than the column generation over layers for $n\ge 500$, and the loop adds 0.5\% (Section~\ref{sec:e-ind-comp}).
