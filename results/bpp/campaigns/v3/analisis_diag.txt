@@ -1,0 +1,11 @@
+﻿diag_dev23 (desarrollo, clases 2 y 3): 80 instancias comunes, 0 filas con ERROR, 2 semillas
+  A        total  2491.0 (por semilla 2491, 2491)  t medio 11.4 s  invalidas 0
+  AMult    total  2491.5 (por semilla 2492, 2491)  t medio 11.6 s  invalidas 0
+  OldLim   total  2495.0 (por semilla 2497, 2493)  t medio 11.4 s  invalidas 0
+  OldMult  total  2492.5 (por semilla 2493, 2492)  t medio 11.4 s  invalidas 0
+Efecto de la regla (Lim - multiplicativa; negativo = Lim usa menos contenedores)
+  parametros de irace                dif medio    -0.5 (por semilla -1,+0)  mejor/peor sobre medias 3/1  p(medias)=0.7055  p por semilla 0.564/1
+  parametros por defecto             dif medio    +2.5 (por semilla +4,+1)  mejor/peor sobre medias 2/5  p(medias)=0.1597  p por semilla 0.102/0.655
+Efecto de los parametros (irace - por defecto; negativo = irace usa menos contenedores)
+  regla de Lim                       dif medio    -4.0 (por semilla -6,-2)  mejor/peor sobre medias 6/0  p(medias)=0.02314  p por semilla 0.0143/0.157
+  regla multiplicativa               dif medio    -1.0 (por semilla -1,-1)  mejor/peor sobre medias 3/1  p(medias)=0.3173  p por semilla 0.564/0.564

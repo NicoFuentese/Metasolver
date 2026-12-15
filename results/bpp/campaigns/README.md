@@ -53,3 +53,6 @@ Con el mismo ejecutable `BSG_BPP_v2_f7a47b1b7.exe` (SHA-256 `09569A59…E0C0`), 
 | `serial_s1` | A14, A100 y S100 con un solo proceso, instancia 1 de cada clase y tamaño (24), semilla 1 |
 
 Análisis: `python tools/analysis/an_v3.py` (salida en `v3/analisis_v3.txt`). Las soluciones (`*_sol`) no se incluyen.
+
+### Diagnostico de las clases 2 y 3 (2026-12-14, `v3/diag_dev23_s{1,2}.csv`)
+Cuatro configuraciones (A, A con la regla multiplicativa, parametros por defecto con la regla de Lim y con la multiplicativa), presupuesto 14 s, 2 semillas, en las 80 instancias de desarrollo de las clases 2 y 3 (`problems/clp/benchs/MPV/instances23`); mismo ejecutable congelado del plan v2. Script: `v3/chain_diag.ps1`; analisis: `tools/analysis/an_diag.py` (salida en `v3/analisis_diag.txt`).
