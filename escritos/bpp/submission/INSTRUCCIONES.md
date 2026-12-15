@@ -79,8 +79,8 @@ Datos del formulario:
 - **CRediT** (lo deciden los autores; sugerencia): Ignacio Araya: Conceptualization, Methodology, Software, Writing – original draft,
   Writing – review & editing, Supervision. Nicolás Fuentes: Software, Investigation, Validation, Data curation, Writing – review & editing.
   Gonzalo Tello: Software, Investigation, Writing – original draft.
-- **Gonzalo Tello**: Editorial Manager pide el correo de cada coautor; hay que pedirle a Gonzalo su correo actual y confirmar su afiliación
-  (en el paper figura como PUCV). Él recibirá un correo de EJOR para confirmar su autoría.
+- **Gonzalo Tello**: correo gonzalo.tello.v@mail.pucv.cl (Editorial Manager pide el correo de cada coautor). Él recibirá un correo de EJOR
+  para confirmar su autoría.
 - **Funding**: ANID, FONDECYT Regular 1260159 (ya está en los agradecimientos del manuscrito).
 - **Declaration of interest**: el formulario de Elsevier genera el documento; no hay conflictos (ya está en el manuscrito).
 - **Data availability**: "Data and code are shared at" + el DOI de Zenodo.
