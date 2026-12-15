@@ -67,7 +67,7 @@ iteration of the search can do, and its LP relaxation proves when the pool conta
 \end{tikzpicture}
 \caption{Overview of the method. The construction loads the bins one by one with BSG using the
 profits $p_t$ of the box types; the squeaky wheel loop changes the profits from one construction
-to the next. Every bin that BSG returns, and the best complete greedy loads that it explored
+to the next. Every bin that BSG returns, and optionally other complete loads that it explored
 (harvest), are stored in the pool $\mathcal{P}$. The recombination phase solves the LP
 relaxation of the set covering model over $\mathcal{P}$, removes the columns that cannot be in a
 better solution and solves the remaining MILP, warm started with the best solution $S^*$.}
@@ -217,7 +217,7 @@ by the duration of one construction.
 \end{algorithmic}
 \end{algorithm}
 
-\subsection{Pattern pool and harvest}
+\subsection{Pattern pool}
 \label{sec:m-pool}
 
 Every bin returned by \textsc{LoadBin} during the construction and the squeaky wheel loop is
@@ -226,44 +226,12 @@ the pool keeps the positions of the boxes of the first load found with that patt
 in the pool is therefore always feasible, and a load is available for it.
 
 \paragraph{Harvest.}
-Each call to BSG executes many greedy completions, each of which is a complete load of a bin,
-but only the best one is returned. The harvest keeps some of the others (Figure~\ref{fig:harvest}). BSG notifies a callback
-after every greedy completion; the callback computes the occupied volume $\upsilon$ of the
-completed load and updates $\upsilon^*$, the largest volume seen in the current call. A load is
-retained as a candidate if $\upsilon\ge\theta\,\upsilon^*$ and its pattern is neither in the pool
-nor among the candidates. When the call ends, the candidates that still satisfy
-$\upsilon\ge\theta\,\upsilon^*$ for the final value of $\upsilon^*$ are sorted by volume, and the
-$K$ most loaded are added to the pool. To bound memory, when the candidates exceed $8K$ during the
-call only the $K$ most loaded are kept. The size $K$ and the threshold $\theta$ are tuned parameters (Table~\ref{tab:params}); configuration \cfgA{} keeps $K=8$ loads per call with $\theta=0.8947$, and \cfgB{} does not harvest. The harvested loads are produced under the same state as
-the load that BSG returns, with the same unplaced boxes, so they are valid columns for the covering
-model, although the construction does not use them.
-
-\begin{figure}[!htbp]
-\centering
-\begin{tikzpicture}[font=\footnotesize]
-% (a) harvest in one BSG call
-\node[font=\small\bfseries, anchor=west] at (0,4.2) {Harvest in one BSG call};
-\foreach \k/\vv/\col/\lbl in {0/100/blue!75!black/{returned},1/98/blue!35/{harvested},2/97/blue!35/{harvested},3/94/black!25/{discarded},4/88/black!25/{discarded}}{
-  \pgfmathsetmacro{\yy}{3.3-0.68*\k}
-  \node[anchor=east] at (1.0,\yy) {greedy \the\numexpr\k+1\relax};
-  \draw[black!60] (1.1,\yy-0.22) rectangle (6.1,\yy+0.22);
-  \pgfmathsetmacro{\bw}{1.1+5*\vv/100}
-  \fill[\col] (1.1,\yy-0.22) rectangle (\bw,\yy+0.22);
-  \node[anchor=west, font=\scriptsize] at (6.2,\yy) {\lbl};
-}
-\draw[dashed, thick] (5.85,0.15) -- (5.85,3.75);
-\node[font=\scriptsize, anchor=south] at (5.85,3.75) {$\theta\,\upsilon^*$};
-\node[font=\scriptsize, anchor=north, text width=6.2cm, align=center] at (3.6,-0.05) {bars: occupied volume of the load; $\upsilon^*$ is the largest in the call};
-\end{tikzpicture}
-\caption{Harvest in one call to BSG (the values are illustrative). BSG executes several greedy completions. The best one is returned to the construction, and the
-others whose occupied volume reaches $\theta\,\upsilon^*$, where $\upsilon^*$ is the largest volume of the call, are added to the pool, up to $K$ of them.}
-\label{fig:harvest}
-\end{figure}
-
-The harvest does not alter any decision of BSG; it only records loads that BSG has already built,
-at the cost of some extra time per call. Its effect is on the pool, which fills faster per
-second of search. Section~\ref{sec:e-ablation} measures the net effect
-of the harvest on the total number of bins.
+Each call to BSG executes many greedy completions, each of which is a complete load of a bin, but only the best one is returned.
+Optionally, the harvest also adds to the pool up to $K$ of the other loads of the call: the most loaded among those whose occupied volume
+reaches a fraction $\theta$ of the largest one of the call and whose pattern is not yet in the pool. These loads are built under the same state
+as the one that BSG returns, with the same unplaced boxes, so they are valid columns, although the construction does not use them.
+The harvest does not change any decision of BSG and costs some time per call. Configuration \cfgA{} keeps $K=8$ loads per call with
+$\theta=0.8947$ and \cfgB{} does not harvest (Table~\ref{tab:params}); its net effect on the total number of bins is negligible (Section~\ref{sec:e-ablation}).
 
 \subsection{Recombination by set covering or partitioning}
 \label{sec:m-cover}
