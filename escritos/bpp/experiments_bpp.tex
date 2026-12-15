@@ -9,7 +9,7 @@
 Section~\ref{sec:e-setup} describes the instances, the configurations and the protocol. Section~\ref{sec:e-mpv} compares the method with the literature on the
 benchmark of \citet{Martello2000}, with fixed orientation and with rotations, and measures the contribution of each component.
 Section~\ref{sec:e-ind} applies the method to industrial instances with vertical support, Section~\ref{sec:e-large} to large instances without support, and Section~\ref{sec:e-lb} to industrial instances with load bearing.
-Additional tables are in Appendix~\ref{app:tables}.
+Additional tables are in \ref{app:tables}.
 
 \subsection{Experimental setup}
 \label{sec:e-setup}
@@ -51,7 +51,7 @@ with GVND and the other methods of their Table~8), \citet{Zhu2012SD} (space defr
 Only \citet{Elhedhli2019} publish results per instance, for the industrial instances; the other comparisons are by totals and without paired tests.
 The methods ran on different processors, so we scale their times to our machine with a rule of three on the single-thread rating of PassMark \citep{PassMark},
 a public score of the speed of one thread of a processor: a time $t$ measured on a processor of rating $R$ is reported as $t\,R/3741$ seconds,
-where 3741 is the rating of our processor (Table~\ref{tab:e-scaled}; the processors, ratings and reported times are in Table~\ref{tab:e-machines} of Appendix~\ref{app:tables}).
+where 3741 is the rating of our processor (Table~\ref{tab:e-scaled}; the processors, ratings and reported times are in Table~\ref{tab:e-machines} of \ref{app:tables}).
 The scaling is approximate. The times of GVND and SD are time limits and not means, and \citet{Mahvash2018} report no time with fixed orientation and do not give the model of their processor; their time with rotations is scaled with the ratings of two Intel processors of 2.2~GHz, which gives 107 to 137~s.
 BRKGA evaluates its population in parallel with OpenMP, with an almost linear speed-up with the number of cores (Section~2.4 of \citet{Goncalves2013}), on a four-core processor,
 so its reported time is wall-clock time. We therefore give a range for BRKGA, from the scaled wall-clock time to four times that time,
@@ -83,7 +83,7 @@ on the eight classes it is 6.0 bins below with $T=14$~s and 21.3 bins (0.24\%) b
 The gap on classes 2 and 3 does not come from the update rule. With the configuration given to irace as its starting point (Table~\ref{tab:e-commands}; search limit of 20~s, two seeds),
 a multiplicative update rule with three parameters, tried as an alternative, needs 1.0 bin fewer than the rule of \citet{Lim2012} on classes 2 and 3 (2514.5 against 2515.5; $p=0.16$)
 and ties it on generated instances of the eight classes. Both totals are at the level of \citet{Mahvash2018}, in 22~s per instance, below the 2518.3 of \cfgA{} with $T=100$~s. This difference does not carry over to other instances of the same classes: on 80 development instances of classes 2 and 3 ($T=14$~s, two seeds) the parameters selected by irace save 4.0 bins against those of the starting configuration with the rule of \citet{Lim2012} ($p=0.023$), and the choice of rule changes the total by at most 2.5 bins. So the tuning does not explain the gap in general, and we have not identified its cause on the original instances.
-The results by class and by class and size are in Appendix~\ref{app:tables} (Tables~\ref{tab:e-lit} and~\ref{tab:e-cells}).
+The results by class and by class and size are in \ref{app:tables} (Tables~\ref{tab:e-lit} and~\ref{tab:e-cells}).
 
 \paragraph{Contribution of the components.}\label{sec:e-ablation}
 \begin{table}[!htbp]
@@ -97,7 +97,7 @@ diff., better/worse and $p$ (Wilcoxon signed-rank test on the means per instance
 
 Table~\ref{tab:e-ablation} adds the components one at a time with $T=14$~s. Guiding BSG by $v^{1.55}$ instead of the volume saves 189.0 bins in a single construction (better in 147 instances, worse in 8), and the squeaky wheel loop saves 119.3 more
 without worsening any instance. The recombination saves 4.3 bins ($p=0.027$, an indication under our protocol) and the harvest changes the total by 0.3 bins ($p=1.00$). The harvest enlarges the pool but also takes search time; we keep it because irace selected a non-zero harvest size for \cfgA{}.
-The gain of the recombination with the harvest is clear only with the shortest budget: against the loop alone run for the same time, it saves 6.7 bins with $T=4$~s ($p=0.0035$) and 4.7 with $T=14$~s ($p=0.029$) on classes 1 and 4--8, and at most 3 bins, with $p>0.05$, with larger budgets, on classes 2 and 3 and on the blind set (Table~\ref{tab:e-sets} in Appendix~\ref{app:tables}).
+The gain of the recombination with the harvest is clear only with the shortest budget: against the loop alone run for the same time, it saves 6.7 bins with $T=4$~s ($p=0.0035$) and 4.7 with $T=14$~s ($p=0.029$) on classes 1 and 4--8, and at most 3 bins, with $p>0.05$, with larger budgets, on classes 2 and 3 and on the blind set (Table~\ref{tab:e-sets} in \ref{app:tables}).
 It costs little time: in 80 to 87\% of the runs with fixed orientation the recombination ends at once, because the incumbent is at the lower bound or the first LP proves that the pool holds no better solution, so no integer program is solved; the MILP improves the incumbent in at most 2.9\% of the runs (4.6\% with rotations) and never worsens it.
 
 \subsection{Industrial instances with vertical support}
