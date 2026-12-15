@@ -1,0 +1,438 @@
+\begin{thebibliography}{47}
+\expandafter\ifx\csname natexlab\endcsname\relax\def\natexlab#1{#1}\fi
+\providecommand{\url}[1]{\texttt{#1}}
+\providecommand{\href}[2]{#2}
+\providecommand{\path}[1]{#1}
+\providecommand{\DOIprefix}{doi:}
+\providecommand{\ArXivprefix}{arXiv:}
+\providecommand{\URLprefix}{URL: }
+\providecommand{\Pubmedprefix}{pmid:}
+\providecommand{\doi}[1]{\href{http://dx.doi.org/#1}{\path{#1}}}
+\providecommand{\Pubmed}[1]{\href{pmid:#1}{\path{#1}}}
+\providecommand{\bibinfo}[2]{#2}
+\ifx\xfnm\relax \def\xfnm[#1]{\unskip,\space#1}\fi
+%Type = Article
+\bibitem[{Ali et~al.(2022)Ali, Ramos, Carravilla and Oliveira}]{Ali2022}
+\bibinfo{author}{Ali, S.}, \bibinfo{author}{Ramos, A.G.},
+  \bibinfo{author}{Carravilla, M.A.}, \bibinfo{author}{Oliveira, J.F.},
+  \bibinfo{year}{2022}.
+\newblock \bibinfo{title}{On-line three-dimensional packing problems: a review
+  of off-line and on-line solution approaches}.
+\newblock \bibinfo{journal}{Computers \& Industrial Engineering}
+  \bibinfo{volume}{168}, \bibinfo{pages}{108122}.
+\newblock \DOIprefix\doi{10.1016/j.cie.2022.108122}.
+%Type = Article
+\bibitem[{Ananno and Ribeiro(2024)}]{Ananno2024}
+\bibinfo{author}{Ananno, A.A.}, \bibinfo{author}{Ribeiro, L.},
+  \bibinfo{year}{2024}.
+\newblock \bibinfo{title}{A multi-heuristic algorithm for multi-container 3-{D}
+  bin packing problem optimization using real world constraints}.
+\newblock \bibinfo{journal}{IEEE Access} \bibinfo{volume}{12},
+  \bibinfo{pages}{42105--42130}.
+\newblock \DOIprefix\doi{10.1109/ACCESS.2024.3378063}.
+%Type = Article
+\bibitem[{Araya et~al.(2017)Araya, Guerrero and Nu{\~n}ez}]{Araya2017}
+\bibinfo{author}{Araya, I.}, \bibinfo{author}{Guerrero, K.},
+  \bibinfo{author}{Nu{\~n}ez, E.}, \bibinfo{year}{2017}.
+\newblock \bibinfo{title}{{VCS}: A new heuristic function for selecting boxes
+  in the single container loading problem}.
+\newblock \bibinfo{journal}{Computers \& Operations Research}
+  \bibinfo{volume}{82}, \bibinfo{pages}{27--35}.
+\newblock \DOIprefix\doi{10.1016/j.cor.2017.01.002}.
+%Type = Article
+\bibitem[{Araya et~al.(2020)Araya, Moyano and Sanchez}]{Araya2020}
+\bibinfo{author}{Araya, I.}, \bibinfo{author}{Moyano, M.},
+  \bibinfo{author}{Sanchez, C.}, \bibinfo{year}{2020}.
+\newblock \bibinfo{title}{A beam search algorithm for the biobjective container
+  loading problem}.
+\newblock \bibinfo{journal}{European Journal of Operational Research}
+  \bibinfo{volume}{286}, \bibinfo{pages}{417--431}.
+\newblock \DOIprefix\doi{10.1016/j.ejor.2020.03.040}.
+%Type = Article
+\bibitem[{Araya and Riff(2014)}]{Araya2014}
+\bibinfo{author}{Araya, I.}, \bibinfo{author}{Riff, M.C.},
+  \bibinfo{year}{2014}.
+\newblock \bibinfo{title}{A beam search approach to the container loading
+  problem}.
+\newblock \bibinfo{journal}{Computers \& Operations Research}
+  \bibinfo{volume}{43}, \bibinfo{pages}{100--107}.
+\newblock \DOIprefix\doi{10.1016/j.cor.2013.09.003}.
+%Type = Article
+\bibitem[{Bortfeldt and W{\"a}scher(2013)}]{Bortfeldt2013}
+\bibinfo{author}{Bortfeldt, A.}, \bibinfo{author}{W{\"a}scher, G.},
+  \bibinfo{year}{2013}.
+\newblock \bibinfo{title}{Constraints in container loading -- a
+  state-of-the-art review}.
+\newblock \bibinfo{journal}{European Journal of Operational Research}
+  \bibinfo{volume}{229}, \bibinfo{pages}{1--20}.
+\newblock \DOIprefix\doi{10.1016/j.ejor.2012.12.006}.
+%Type = Article
+\bibitem[{Burke et~al.(2011)Burke, Hyde and Kendall}]{Burke2011}
+\bibinfo{author}{Burke, E.K.}, \bibinfo{author}{Hyde, M.R.},
+  \bibinfo{author}{Kendall, G.}, \bibinfo{year}{2011}.
+\newblock \bibinfo{title}{A squeaky wheel optimisation methodology for
+  two-dimensional strip packing}.
+\newblock \bibinfo{journal}{Computers \& Operations Research}
+  \bibinfo{volume}{38}, \bibinfo{pages}{1035--1044}.
+\newblock \DOIprefix\doi{10.1016/j.cor.2010.10.005}.
+%Type = Article
+\bibitem[{Calzavara et~al.(2025)Calzavara, Iori, Locatelli, Moreira and
+  Silveira}]{Calzavara2025}
+\bibinfo{author}{Calzavara, G.}, \bibinfo{author}{Iori, M.},
+  \bibinfo{author}{Locatelli, M.}, \bibinfo{author}{Moreira, M.C.O.},
+  \bibinfo{author}{Silveira, T.}, \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{Mathematical models and heuristic algorithms for
+  pallet building problems with practical constraints}.
+\newblock \bibinfo{journal}{Annals of Operations Research}
+  \bibinfo{volume}{350}, \bibinfo{pages}{5--36}.
+\newblock \DOIprefix\doi{10.1007/s10479-021-04349-w}.
+%Type = Article
+\bibitem[{de~Carvalho and Elhedhli(2022)}]{deCarvalho2022}
+\bibinfo{author}{de~Carvalho, P.R.V.}, \bibinfo{author}{Elhedhli, S.},
+  \bibinfo{year}{2022}.
+\newblock \bibinfo{title}{A data-driven approach for mixed-case palletization
+  with support}.
+\newblock \bibinfo{journal}{Optimization and Engineering} \bibinfo{volume}{23},
+  \bibinfo{pages}{1587--1610}.
+\newblock \DOIprefix\doi{10.1007/s11081-021-09673-5}.
+%Type = Article
+\bibitem[{Che et~al.(2011)Che, Huang, Lim and Zhu}]{Che2011}
+\bibinfo{author}{Che, C.H.}, \bibinfo{author}{Huang, W.}, \bibinfo{author}{Lim,
+  A.}, \bibinfo{author}{Zhu, W.}, \bibinfo{year}{2011}.
+\newblock \bibinfo{title}{The multiple container loading cost minimization
+  problem}.
+\newblock \bibinfo{journal}{European Journal of Operational Research}
+  \bibinfo{volume}{214}, \bibinfo{pages}{501--511}.
+\newblock \DOIprefix\doi{10.1016/j.ejor.2011.04.017}.
+%Type = Article
+\bibitem[{Crainic et~al.(2008)Crainic, Perboli and Tadei}]{Crainic2008}
+\bibinfo{author}{Crainic, T.G.}, \bibinfo{author}{Perboli, G.},
+  \bibinfo{author}{Tadei, R.}, \bibinfo{year}{2008}.
+\newblock \bibinfo{title}{Extreme point-based heuristics for three-dimensional
+  bin packing}.
+\newblock \bibinfo{journal}{INFORMS Journal on Computing} \bibinfo{volume}{20},
+  \bibinfo{pages}{368--384}.
+\newblock \DOIprefix\doi{10.1287/ijoc.1070.0250}.
+%Type = Article
+\bibitem[{Crainic et~al.(2009)Crainic, Perboli and Tadei}]{Crainic2009}
+\bibinfo{author}{Crainic, T.G.}, \bibinfo{author}{Perboli, G.},
+  \bibinfo{author}{Tadei, R.}, \bibinfo{year}{2009}.
+\newblock \bibinfo{title}{{TS2PACK}: A two-level tabu search for the
+  three-dimensional bin packing problem}.
+\newblock \bibinfo{journal}{European Journal of Operational Research}
+  \bibinfo{volume}{195}, \bibinfo{pages}{744--760}.
+\newblock \DOIprefix\doi{10.1016/j.ejor.2007.06.063}.
+%Type = Article
+\bibitem[{Croci et~al.(2026)Croci, Jabali, Lib{\`e}, Malucelli and
+  Naoum-Sawaya}]{Croci2026}
+\bibinfo{author}{Croci, D.}, \bibinfo{author}{Jabali, O.},
+  \bibinfo{author}{Lib{\`e}, J.}, \bibinfo{author}{Malucelli, F.},
+  \bibinfo{author}{Naoum-Sawaya, J.}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{A {Tetris} beam search algorithm for the
+  distributor's pallet loading problem}.
+\newblock \bibinfo{journal}{European Journal of Operational Research}
+  \bibinfo{volume}{332}, \bibinfo{pages}{31--51}.
+\newblock \DOIprefix\doi{10.1016/j.ejor.2025.11.037}.
+%Type = Article
+\bibitem[{Dell'Amico and Magnani(2021)}]{DellAmico2021}
+\bibinfo{author}{Dell'Amico, M.}, \bibinfo{author}{Magnani, M.},
+  \bibinfo{year}{2021}.
+\newblock \bibinfo{title}{Solving a real-life distributor's pallet loading
+  problem}.
+\newblock \bibinfo{journal}{Mathematical and Computational Applications}
+  \bibinfo{volume}{26}, \bibinfo{pages}{53}.
+\newblock \DOIprefix\doi{10.3390/mca26030053}.
+%Type = Article
+\bibitem[{Eley(2003)}]{Eley2003}
+\bibinfo{author}{Eley, M.}, \bibinfo{year}{2003}.
+\newblock \bibinfo{title}{A bottleneck assignment approach to the multiple
+  container loading problem}.
+\newblock \bibinfo{journal}{OR Spectrum} \bibinfo{volume}{25},
+  \bibinfo{pages}{45--60}.
+\newblock \DOIprefix\doi{10.1007/s002910200113}.
+%Type = Article
+\bibitem[{Elhedhli et~al.(2019)Elhedhli, Gzara and Yildiz}]{Elhedhli2019}
+\bibinfo{author}{Elhedhli, S.}, \bibinfo{author}{Gzara, F.},
+  \bibinfo{author}{Yildiz, B.}, \bibinfo{year}{2019}.
+\newblock \bibinfo{title}{Three-dimensional bin packing and mixed-case
+  palletization}.
+\newblock \bibinfo{journal}{INFORMS Journal on Optimization}
+  \bibinfo{volume}{1}, \bibinfo{pages}{323--352}.
+\newblock \DOIprefix\doi{10.1287/ijoo.2019.0013}.
+%Type = Article
+\bibitem[{Fanslau and Bortfeldt(2010)}]{Fanslau2010}
+\bibinfo{author}{Fanslau, T.}, \bibinfo{author}{Bortfeldt, A.},
+  \bibinfo{year}{2010}.
+\newblock \bibinfo{title}{A tree search algorithm for solving the container
+  loading problem}.
+\newblock \bibinfo{journal}{INFORMS Journal on Computing} \bibinfo{volume}{22},
+  \bibinfo{pages}{222--235}.
+\newblock \DOIprefix\doi{10.1287/ijoc.1090.0338}.
+%Type = Article
+\bibitem[{Faroe et~al.(2003)Faroe, Pisinger and Zachariasen}]{Faroe2003}
+\bibinfo{author}{Faroe, O.}, \bibinfo{author}{Pisinger, D.},
+  \bibinfo{author}{Zachariasen, M.}, \bibinfo{year}{2003}.
+\newblock \bibinfo{title}{Guided local search for the three-dimensional
+  bin-packing problem}.
+\newblock \bibinfo{journal}{INFORMS Journal on Computing} \bibinfo{volume}{15},
+  \bibinfo{pages}{267--283}.
+\newblock \DOIprefix\doi{10.1287/ijoc.15.3.267.16080}.
+%Type = Article
+\bibitem[{Feng et~al.(2015)Feng, Moon and Shin}]{Feng2015}
+\bibinfo{author}{Feng, X.}, \bibinfo{author}{Moon, I.}, \bibinfo{author}{Shin,
+  J.}, \bibinfo{year}{2015}.
+\newblock \bibinfo{title}{Hybrid genetic algorithms for the three-dimensional
+  multiple container packing problem}.
+\newblock \bibinfo{journal}{Flexible Services and Manufacturing Journal}
+  \bibinfo{volume}{27}, \bibinfo{pages}{451--477}.
+\newblock \DOIprefix\doi{10.1007/s10696-013-9181-8}.
+%Type = Techreport
+\bibitem[{Gon{\c{c}}alves and Resende(2012)}]{Goncalves2012pre}
+\bibinfo{author}{Gon{\c{c}}alves, J.F.}, \bibinfo{author}{Resende, M.G.C.},
+  \bibinfo{year}{2012}.
+\newblock \bibinfo{title}{A biased random-key genetic algorithm for a {2D} and
+  {3D} bin packing problem}.
+\newblock \bibinfo{type}{Technical Report}. Optimization Online.
+\newblock \bibinfo{note}{Preprint 3429,
+  \url{https://optimization-online.org/wp-content/uploads/2012/04/3429.pdf}}.
+%Type = Article
+\bibitem[{Gon{\c{c}}alves and Resende(2013)}]{Goncalves2013}
+\bibinfo{author}{Gon{\c{c}}alves, J.F.}, \bibinfo{author}{Resende, M.G.C.},
+  \bibinfo{year}{2013}.
+\newblock \bibinfo{title}{A biased random key genetic algorithm for {2D} and
+  {3D} bin packing problems}.
+\newblock \bibinfo{journal}{International Journal of Production Economics}
+  \bibinfo{volume}{145}, \bibinfo{pages}{500--510}.
+\newblock \DOIprefix\doi{10.1016/j.ijpe.2013.04.019}.
+%Type = Article
+\bibitem[{Guesser et~al.(2026)Guesser, de~Queiroz and Miyazawa}]{Guesser2026}
+\bibinfo{author}{Guesser, L.}, \bibinfo{author}{de~Queiroz, T.A.},
+  \bibinfo{author}{Miyazawa, F.K.}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{A tree search-based heuristic for the
+  three-dimensional single container loading problem}.
+\newblock \bibinfo{journal}{European Journal of Operational Research}
+  \bibinfo{volume}{333}, \bibinfo{pages}{337--348}.
+\newblock \DOIprefix\doi{10.1016/j.ejor.2026.01.039}.
+%Type = Article
+\bibitem[{Gzara et~al.(2020)Gzara, Elhedhli and Yildiz}]{Gzara2020}
+\bibinfo{author}{Gzara, F.}, \bibinfo{author}{Elhedhli, S.},
+  \bibinfo{author}{Yildiz, B.C.}, \bibinfo{year}{2020}.
+\newblock \bibinfo{title}{The pallet loading problem: three-dimensional bin
+  packing with practical constraints}.
+\newblock \bibinfo{journal}{European Journal of Operational Research}
+  \bibinfo{volume}{287}, \bibinfo{pages}{1062--1074}.
+\newblock \DOIprefix\doi{10.1016/j.ejor.2020.04.053}.
+%Type = Article
+\bibitem[{Huangfu and Hall(2018)}]{Huangfu2018}
+\bibinfo{author}{Huangfu, Q.}, \bibinfo{author}{Hall, J.A.J.},
+  \bibinfo{year}{2018}.
+\newblock \bibinfo{title}{Parallelizing the dual revised simplex method}.
+\newblock \bibinfo{journal}{Mathematical Programming Computation}
+  \bibinfo{volume}{10}, \bibinfo{pages}{119--142}.
+\newblock \DOIprefix\doi{10.1007/s12532-017-0130-5}.
+%Type = Article
+\bibitem[{Ivancic et~al.(1989)Ivancic, Mathur and Mohanty}]{Ivancic1989}
+\bibinfo{author}{Ivancic, N.}, \bibinfo{author}{Mathur, K.},
+  \bibinfo{author}{Mohanty, B.R.}, \bibinfo{year}{1989}.
+\newblock \bibinfo{title}{An integer programming based heuristic approach to
+  the three-dimensional packing problem}.
+\newblock \bibinfo{journal}{Journal of Manufacturing and Operations Management}
+  \bibinfo{volume}{2}, \bibinfo{pages}{268--298}.
+%Type = Article
+\bibitem[{Joslin and Clements(1999)}]{Joslin1999}
+\bibinfo{author}{Joslin, D.E.}, \bibinfo{author}{Clements, D.P.},
+  \bibinfo{year}{1999}.
+\newblock \bibinfo{title}{Squeaky wheel optimization}.
+\newblock \bibinfo{journal}{Journal of Artificial Intelligence Research}
+  \bibinfo{volume}{10}, \bibinfo{pages}{353--373}.
+\newblock \DOIprefix\doi{10.1613/jair.561}.
+%Type = Article
+\bibitem[{Lim et~al.(2012)Lim, Ma, Xu and Zhang}]{Lim2012}
+\bibinfo{author}{Lim, A.}, \bibinfo{author}{Ma, H.}, \bibinfo{author}{Xu, J.},
+  \bibinfo{author}{Zhang, X.}, \bibinfo{year}{2012}.
+\newblock \bibinfo{title}{An iterated construction approach with dynamic
+  prioritization for solving the container loading problems}.
+\newblock \bibinfo{journal}{Expert Systems with Applications}
+  \bibinfo{volume}{39}, \bibinfo{pages}{4292--4305}.
+\newblock \DOIprefix\doi{10.1016/j.eswa.2011.09.103}.
+%Type = Inproceedings
+\bibitem[{Lim and Zhang(2005)}]{LimZhang2005}
+\bibinfo{author}{Lim, A.}, \bibinfo{author}{Zhang, X.}, \bibinfo{year}{2005}.
+\newblock \bibinfo{title}{The container loading problem}, in:
+  \bibinfo{booktitle}{Proceedings of the 2005 ACM Symposium on Applied
+  Computing}, pp. \bibinfo{pages}{913--917}.
+\newblock \DOIprefix\doi{10.1145/1066677.1066888}.
+%Type = Article
+\bibitem[{Lodi et~al.(2002)Lodi, Martello and Vigo}]{Lodi2002}
+\bibinfo{author}{Lodi, A.}, \bibinfo{author}{Martello, S.},
+  \bibinfo{author}{Vigo, D.}, \bibinfo{year}{2002}.
+\newblock \bibinfo{title}{Heuristic algorithms for the three-dimensional bin
+  packing problem}.
+\newblock \bibinfo{journal}{European Journal of Operational Research}
+  \bibinfo{volume}{141}, \bibinfo{pages}{410--420}.
+\newblock \DOIprefix\doi{10.1016/S0377-2217(02)00134-0}.
+%Type = Article
+\bibitem[{L{\'o}pez-Ib{\'a}{\~n}ez et~al.(2016)L{\'o}pez-Ib{\'a}{\~n}ez,
+  Dubois-Lacoste, P{\'e}rez~C{\'a}ceres, Birattari and
+  St{\"u}tzle}]{LopezIbanez2016}
+\bibinfo{author}{L{\'o}pez-Ib{\'a}{\~n}ez, M.},
+  \bibinfo{author}{Dubois-Lacoste, J.}, \bibinfo{author}{P{\'e}rez~C{\'a}ceres,
+  L.}, \bibinfo{author}{Birattari, M.}, \bibinfo{author}{St{\"u}tzle, T.},
+  \bibinfo{year}{2016}.
+\newblock \bibinfo{title}{The irace package: Iterated racing for automatic
+  algorithm configuration}.
+\newblock \bibinfo{journal}{Operations Research Perspectives}
+  \bibinfo{volume}{3}, \bibinfo{pages}{43--58}.
+\newblock \DOIprefix\doi{10.1016/j.orp.2016.09.002}.
+%Type = Article
+\bibitem[{Mahvash et~al.(2018)Mahvash, Awasthi and Chauhan}]{Mahvash2018}
+\bibinfo{author}{Mahvash, B.}, \bibinfo{author}{Awasthi, A.},
+  \bibinfo{author}{Chauhan, S.}, \bibinfo{year}{2018}.
+\newblock \bibinfo{title}{A column generation-based heuristic for the
+  three-dimensional bin packing problem with rotation}.
+\newblock \bibinfo{journal}{Journal of the Operational Research Society}
+  \bibinfo{volume}{69}, \bibinfo{pages}{78--90}.
+\newblock \DOIprefix\doi{10.1057/s41274-017-0186-7}.
+%Type = Article
+\bibitem[{Martello et~al.(2000)Martello, Pisinger and Vigo}]{Martello2000}
+\bibinfo{author}{Martello, S.}, \bibinfo{author}{Pisinger, D.},
+  \bibinfo{author}{Vigo, D.}, \bibinfo{year}{2000}.
+\newblock \bibinfo{title}{The three-dimensional bin packing problem}.
+\newblock \bibinfo{journal}{Operations Research} \bibinfo{volume}{48},
+  \bibinfo{pages}{256--267}.
+\newblock \DOIprefix\doi{10.1287/opre.48.2.256.12386}.
+%Type = Article
+\bibitem[{Monaci and Toth(2006)}]{Monaci2006}
+\bibinfo{author}{Monaci, M.}, \bibinfo{author}{Toth, P.}, \bibinfo{year}{2006}.
+\newblock \bibinfo{title}{A set-covering-based heuristic approach for
+  bin-packing problems}.
+\newblock \bibinfo{journal}{INFORMS Journal on Computing} \bibinfo{volume}{18},
+  \bibinfo{pages}{71--85}.
+\newblock \DOIprefix\doi{10.1287/ijoc.1040.0089}.
+%Type = Inproceedings
+\bibitem[{Pan et~al.(2023)Pan, Chen and Lin}]{Pan2023}
+\bibinfo{author}{Pan, Y.}, \bibinfo{author}{Chen, Y.}, \bibinfo{author}{Lin,
+  F.}, \bibinfo{year}{2023}.
+\newblock \bibinfo{title}{Adjustable robust reinforcement learning for online
+  {3D} bin packing}, in: \bibinfo{booktitle}{Advances in Neural Information
+  Processing Systems 36}, pp. \bibinfo{pages}{51926--51954}.
+%Type = Article
+\bibitem[{Parre{\~n}o et~al.(2010)Parre{\~n}o, Alvarez-Valdes, Oliveira and
+  Tamarit}]{Parreno2010}
+\bibinfo{author}{Parre{\~n}o, F.}, \bibinfo{author}{Alvarez-Valdes, R.},
+  \bibinfo{author}{Oliveira, J.F.}, \bibinfo{author}{Tamarit, J.M.},
+  \bibinfo{year}{2010}.
+\newblock \bibinfo{title}{A hybrid {GRASP/VND} algorithm for two- and
+  three-dimensional bin packing}.
+\newblock \bibinfo{journal}{Annals of Operations Research}
+  \bibinfo{volume}{179}, \bibinfo{pages}{203--220}.
+\newblock \DOIprefix\doi{10.1007/s10479-008-0449-4}.
+%Type = Article
+\bibitem[{Parre{\~n}o et~al.(2008)Parre{\~n}o, Alvarez-Valdes, Tamarit and
+  Oliveira}]{Parreno2008}
+\bibinfo{author}{Parre{\~n}o, F.}, \bibinfo{author}{Alvarez-Valdes, R.},
+  \bibinfo{author}{Tamarit, J.M.}, \bibinfo{author}{Oliveira, J.F.},
+  \bibinfo{year}{2008}.
+\newblock \bibinfo{title}{A maximal-space algorithm for the container loading
+  problem}.
+\newblock \bibinfo{journal}{INFORMS Journal on Computing} \bibinfo{volume}{20},
+  \bibinfo{pages}{412--422}.
+\newblock \DOIprefix\doi{10.1287/ijoc.1070.0254}.
+%Type = Misc
+\bibitem[{{PassMark Software}(2026)}]{PassMark}
+\bibinfo{author}{{PassMark Software}}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{{CPU Benchmarks}: single thread performance}.
+\newblock \bibinfo{howpublished}{\url{https://www.cpubenchmark.net}}.
+\newblock \bibinfo{note}{Accessed November and December 2026}.
+%Type = Article
+\bibitem[{Tresca et~al.(2022)Tresca, Cavone, Carli, Cerviotti and
+  Dotoli}]{Tresca2022}
+\bibinfo{author}{Tresca, G.}, \bibinfo{author}{Cavone, G.},
+  \bibinfo{author}{Carli, R.}, \bibinfo{author}{Cerviotti, A.},
+  \bibinfo{author}{Dotoli, M.}, \bibinfo{year}{2022}.
+\newblock \bibinfo{title}{Automating bin packing: a layer building
+  matheuristics for cost effective logistics}.
+\newblock \bibinfo{journal}{IEEE Transactions on Automation Science and
+  Engineering} \bibinfo{volume}{19}, \bibinfo{pages}{1599--1613}.
+\newblock \DOIprefix\doi{10.1109/TASE.2022.3177422}.
+%Type = Article
+\bibitem[{W{\"a}scher et~al.(2007)W{\"a}scher, Hau{\ss}ner and
+  Schumann}]{Wascher2007}
+\bibinfo{author}{W{\"a}scher, G.}, \bibinfo{author}{Hau{\ss}ner, H.},
+  \bibinfo{author}{Schumann, H.}, \bibinfo{year}{2007}.
+\newblock \bibinfo{title}{An improved typology of cutting and packing
+  problems}.
+\newblock \bibinfo{journal}{European Journal of Operational Research}
+  \bibinfo{volume}{183}, \bibinfo{pages}{1109--1130}.
+\newblock \DOIprefix\doi{10.1016/j.ejor.2005.12.047}.
+%Type = Article
+\bibitem[{Wei et~al.(2015)Wei, Zhu and Lim}]{Wei2015}
+\bibinfo{author}{Wei, L.}, \bibinfo{author}{Zhu, W.}, \bibinfo{author}{Lim,
+  A.}, \bibinfo{year}{2015}.
+\newblock \bibinfo{title}{A goal-driven prototype column generation strategy
+  for the multiple container loading cost minimization problem}.
+\newblock \bibinfo{journal}{European Journal of Operational Research}
+  \bibinfo{volume}{241}, \bibinfo{pages}{39--49}.
+\newblock \DOIprefix\doi{10.1016/j.ejor.2014.08.015}.
+%Type = Book
+\bibitem[{Wolsey(1998)}]{Wolsey1998}
+\bibinfo{author}{Wolsey, L.A.}, \bibinfo{year}{1998}.
+\newblock \bibinfo{title}{Integer Programming}.
+\newblock \bibinfo{publisher}{Wiley}.
+%Type = Inproceedings
+\bibitem[{Zhao et~al.(2021)Zhao, She, Zhu, Yang and Xu}]{Zhao2021}
+\bibinfo{author}{Zhao, H.}, \bibinfo{author}{She, Q.}, \bibinfo{author}{Zhu,
+  C.}, \bibinfo{author}{Yang, Y.}, \bibinfo{author}{Xu, K.},
+  \bibinfo{year}{2021}.
+\newblock \bibinfo{title}{Online {3D} bin packing with constrained deep
+  reinforcement learning}, in: \bibinfo{booktitle}{Proceedings of the AAAI
+  Conference on Artificial Intelligence}, pp. \bibinfo{pages}{741--749}.
+\newblock \DOIprefix\doi{10.1609/aaai.v35i1.16155}.
+%Type = Article
+\bibitem[{Zhao et~al.(2016)Zhao, Bennell, Bekta{\c{s}} and Dowsland}]{Zhao2016}
+\bibinfo{author}{Zhao, X.}, \bibinfo{author}{Bennell, J.A.},
+  \bibinfo{author}{Bekta{\c{s}}, T.}, \bibinfo{author}{Dowsland, K.},
+  \bibinfo{year}{2016}.
+\newblock \bibinfo{title}{A comparative review of {3D} container loading
+  algorithms}.
+\newblock \bibinfo{journal}{International Transactions in Operational Research}
+  \bibinfo{volume}{23}, \bibinfo{pages}{287--320}.
+\newblock \DOIprefix\doi{10.1111/itor.12094}.
+%Type = Article
+\bibitem[{Zhu et~al.(2012a)Zhu, Huang and Lim}]{Zhu2012CG}
+\bibinfo{author}{Zhu, W.}, \bibinfo{author}{Huang, W.}, \bibinfo{author}{Lim,
+  A.}, \bibinfo{year}{2012}a.
+\newblock \bibinfo{title}{A prototype column generation strategy for the
+  multiple container loading problem}.
+\newblock \bibinfo{journal}{European Journal of Operational Research}
+  \bibinfo{volume}{223}, \bibinfo{pages}{27--39}.
+\newblock \DOIprefix\doi{10.1016/j.ejor.2012.05.039}.
+%Type = Article
+\bibitem[{Zhu and Lim(2012)}]{Zhu2012}
+\bibinfo{author}{Zhu, W.}, \bibinfo{author}{Lim, A.}, \bibinfo{year}{2012}.
+\newblock \bibinfo{title}{A new iterative-doubling {Greedy--Lookahead}
+  algorithm for the single container loading problem}.
+\newblock \bibinfo{journal}{European Journal of Operational Research}
+  \bibinfo{volume}{222}, \bibinfo{pages}{408--417}.
+\newblock \DOIprefix\doi{10.1016/j.ejor.2012.04.036}.
+%Type = Article
+\bibitem[{Zhu et~al.(2012b)Zhu, Zhang, Oon and Lim}]{Zhu2012SD}
+\bibinfo{author}{Zhu, W.}, \bibinfo{author}{Zhang, Z.}, \bibinfo{author}{Oon,
+  W.C.}, \bibinfo{author}{Lim, A.}, \bibinfo{year}{2012}b.
+\newblock \bibinfo{title}{Space defragmentation for packing problems}.
+\newblock \bibinfo{journal}{European Journal of Operational Research}
+  \bibinfo{volume}{222}, \bibinfo{pages}{452--463}.
+\newblock \DOIprefix\doi{10.1016/j.ejor.2012.05.031}.
+%Type = Article
+\bibitem[{Zudio et~al.(2018)Zudio, da~Silva~Costa, Masquio, Coelho and
+  Pinto}]{Zudio2018}
+\bibinfo{author}{Zudio, A.}, \bibinfo{author}{da~Silva~Costa, D.H.},
+  \bibinfo{author}{Masquio, B.P.}, \bibinfo{author}{Coelho, I.M.},
+  \bibinfo{author}{Pinto, P.E.D.}, \bibinfo{year}{2018}.
+\newblock \bibinfo{title}{{BRKGA/VND} hybrid algorithm for the classic
+  three-dimensional bin packing problem}.
+\newblock \bibinfo{journal}{Electronic Notes in Discrete Mathematics}
+  \bibinfo{volume}{66}, \bibinfo{pages}{175--182}.
+\newblock \DOIprefix\doi{10.1016/j.endm.2018.03.023}.
+
+\end{thebibliography}
