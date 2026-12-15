@@ -49,6 +49,10 @@ def main(runs, inst, tex=None):
         if n in SHOW:
             trows.append("%d & %.1f & %s & %.1f & %.1f & %.0f\\\\" % (n, lb, ("\\textbf{%.1f}" if b < hb - 1e-9 else "%.1f") % b, t, hb, tm * 60 * SC))
         tot[0] += k; tot[1] += lb * k; tot[2] += hb * 15; tot[3] += b * k; tot[4] += t * k; tot[5] += tm * 60 * 15
+    # Chequeo de procedencia: si la copia de las instancias es la de Feng et al., desperdicio medio + volumen medio de las cajas
+    # da un numero entero de contenedores en la suma de las 15 instancias de cada tamano (HGA-L x 15 entero).
+    ok = [n for n in sorted(by) if abs(15 * (lit[n][0] + sum(x[3] for x in by[n]) / len(by[n])) / VC_FT - round(15 * (lit[n][0] + sum(x[3] for x in by[n]) / len(by[n])) / VC_FT)) < 0.02]
+    print("Procedencia: HGA-L x 15 entero (+-0.02) en %d de %d tamanos; no en %s" % (len(ok), len(by), [n for n in sorted(by) if n not in ok]))
     print("Total: LB %.0f, B %.0f, HGA-L %.1f (%.1f%% menos), t medio B %.1f s vs HGA-L %.0f s" %
           (tot[1], tot[3], tot[2], 100 * (1 - tot[3] / tot[2]), tot[4] / tot[0], tot[5] / tot[0]))
     if tex:
