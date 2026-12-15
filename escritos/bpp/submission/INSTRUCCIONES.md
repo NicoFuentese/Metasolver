@@ -1,7 +1,7 @@
 # Envío del paper a EJOR y registro en Zenodo
 
 Paper: *A single container loader with learned priorities for the three-dimensional bin packing problem*
-(Ignacio Araya y Nicolás Fuentes). Revista: **European Journal of Operational Research** (EJOR).
+(Ignacio Araya, Nicolás Fuentes y Gonzalo Tello). Revista: **European Journal of Operational Research** (EJOR).
 **Autor de correspondencia: Ignacio Araya** (ignacio.araya@pucv.cl).
 
 Orden: Ignacio hace público el repositorio, Nico arma Zenodo (para tener el DOI), se pone el DOI en el paper y recién ahí se envía a EJOR.
@@ -35,7 +35,7 @@ En Windows se puede correr en Git Bash o WSL (necesita python3 y pdflatex con el
 5. **Metadatos**:
    - *Resource type*: Software.
    - *Title*: `Code, instances and results for "A single container loader with learned priorities for the three-dimensional bin packing problem"`
-   - *Creators*: Araya, Ignacio y Fuentes, Nicolás, los dos con afiliación *Pontificia Universidad Católica de Valparaíso*
+   - *Creators*: Araya, Ignacio; Fuentes, Nicolás y Tello, Gonzalo, los tres con afiliación *Pontificia Universidad Católica de Valparaíso*
      (agregar los ORCID si los tienen).
    - *Description*: el texto de abajo, con el commit que anotaste.
    - *Version*: `1.0`. *Publisher*: Zenodo. *Language*: English.
@@ -49,7 +49,7 @@ En Windows se puede correr en Git Bash o WSL (necesita python3 y pdflatex con el
 Texto para *Description*:
 
 > Source code, instances and result files of the paper "A single container loader with learned priorities for the
-> three-dimensional bin packing problem" (I. Araya and N. Fuentes), archived from https://github.com/rilianx/bsg-bpp
+> three-dimensional bin packing problem" (I. Araya, N. Fuentes and G. Tello), archived from https://github.com/rilianx/bsg-bpp
 > (commit COMMIT). It contains the C++ implementation (BSG_BPP), the instance generators and converters, the experiment
 > runner, the independent solution checker, the scripts that build every table and figure of the paper, the instances of
 > Martello, Pisinger and Vigo (2000), the generated instances (among them the industrial instances made with the generator
@@ -75,9 +75,12 @@ Datos del formulario:
 - **Title** y **Abstract**: copiar de `main.tex`.
 - **Keywords** (mismas y en el mismo orden que en el manuscrito; la primera de la lista de EJOR):
   Packing; three-dimensional bin packing; beam search; squeaky wheel optimisation; set covering.
-- **Authors**: Ignacio Araya (correspondencia) y Nicolás Fuentes, PUCV, Avenida Brasil 2950, Valparaíso, Chile.
+- **Authors**: Ignacio Araya (correspondencia), Nicolás Fuentes y Gonzalo Tello, PUCV, Avenida Brasil 2950, Valparaíso, Chile.
 - **CRediT** (lo deciden los autores; sugerencia): Ignacio Araya: Conceptualization, Methodology, Software, Writing – original draft,
   Writing – review & editing, Supervision. Nicolás Fuentes: Software, Investigation, Validation, Data curation, Writing – review & editing.
+  Gonzalo Tello: Software, Investigation, Writing – original draft.
+- **Gonzalo Tello**: Editorial Manager pide el correo de cada coautor; hay que pedirle a Gonzalo su correo actual y confirmar su afiliación
+  (en el paper figura como PUCV). Él recibirá un correo de EJOR para confirmar su autoría.
 - **Funding**: ANID, FONDECYT Regular 1260159 (ya está en los agradecimientos del manuscrito).
 - **Declaration of interest**: el formulario de Elsevier genera el documento; no hay conflictos (ya está en el manuscrito).
 - **Data availability**: "Data and code are shared at" + el DOI de Zenodo.
