@@ -82,21 +82,29 @@ static vector<int> read_instance(const string& file, bool rot, bool rot_z, int i
 		}
 	}
 	if(n==0){ cerr << "Instancia no encontrada" << endl; exit(1); }
-	map<vector<long>, int> type;
+	//una caja por linea: "l w h" y opcionalmente el peso y la capacidad de carga (carga maxima que puede recibir)
+	map<vector<double>, int> type;
 	vector<int> left;
-	for(int i=0; i<n; i++){
-		vector<long> d(3);
-		in >> d[0] >> d[1] >> d[2];
-		if(!in){ cerr << "Instancia incompleta" << endl; exit(1); }
+	for(int i=0; i<n; ){
+		if(!getline(in, line)){ cerr << "Instancia incompleta" << endl; exit(1); }
+		stringstream ss(line);
+		vector<double> d; double x;
+		while(ss >> x) d.push_back(x);
+		if(d.empty()) continue;
+		if(d.size()!=3 && d.size()!=5){ cerr << "Linea de caja invalida: " << line << endl; exit(1); }
 		if(!type.count(d)){
 			int t=clpState::types.size();
 			type[d]=t;
-			clpState::types.push_back(new BoxShape(t, t, d[0], d[1], d[2], rot, rot, rot || rot_z));
+			BoxShape* bs=new BoxShape(t, t, (long) d[0], (long) d[1], (long) d[2], rot, rot, rot || rot_z,
+					d.size()==5? d[3] : 0.0);
+			if(d.size()==5) bs->maxload=d[4];
+			clpState::types.push_back(bs);
 			left.push_back(0);
 			type_items.push_back(vector<int>());
 		}
 		left[type[d]]++;
 		type_items[type[d]].push_back(i);
+		i++;
 	}
 	return left;
 }
@@ -338,6 +346,22 @@ static bool check(const vector<Load>& loads, const vector<int>& total){
 				}
 				if(direct < clpState::min_overlap*(double)(a.xmax-a.xmin)*(a.ymax-a.ymin)-1e-9){ cerr << "box without support" << endl; return false; }
 			}
+		}
+	}
+	if(Block::load_bearing || bin.max_weight<HUGE_VAL){
+		for(const Load& ld : loads){
+			vector<Block::LBItem> items;
+			double wt=0;
+			for(const Block::PlacedBox& a : ld.placed){
+				items.push_back(Block::LBItem{a.xmin, a.ymin, a.zmin, a.xmax, a.ymax, a.zmax, clpState::types[a.type]->weight});
+				wt+=clpState::types[a.type]->weight;
+			}
+			if(wt > bin.max_weight*(1+1e-9)){ cerr << "bin over the maximum weight" << endl; return false; }
+			if(!Block::load_bearing) continue;
+			vector<double> load;
+			Block::item_loads(items, load);
+			for(size_t i=0; i<items.size(); i++)
+				if(load[i] > clpState::types[ld.placed[i].type]->maxload*(1+1e-6)+1e-6){ cerr << "box over its load capacity" << endl; return false; }
 		}
 	}
 	if(n!=total){ cerr << "wrong number of boxes" << endl; return false; }
@@ -693,6 +717,8 @@ int main(int argc, char** argv){
 	args::ValueFlag<double> _improve_time(parser, "double", "Timelimit of BSG in the improvement phase, relative to -t. Default: 1", {"improve_time"});
 	args::ValueFlag<double> _budget(parser, "double", "Total time budget in seconds, recombination included: the search uses --budget_frac of it and the recombination (needs HiGHS) the rest, at least 0.5 s. Replaces -T and --milp", {"budget"});
 	args::ValueFlag<double> _tau_frac(parser, "double", "Caps the time per bin (-t) at this fraction of the search time divided by the lower bound on the number of bins, so that one construction takes about that fraction of the search time on any size", {"tau_frac"});
+	args::Flag _load_bearing(parser, "load_bearing", "Load bearing: the load that each box receives from the boxes above (each box passes its weight plus its load to the boxes that support it directly, in proportion to the contact area) cannot exceed its capacity (fifth column of the instance). Needs --support area", {"load_bearing"});
+	args::ValueFlag<double> _max_weight(parser, "double", "Maximum weight per bin (fourth column of the instance). Default: no limit", {"max_weight"});
 	args::ValueFlag<double> _budget_frac(parser, "double", "With --budget: fraction of the budget for the search. Default: 0.8", {"budget_frac"});
 	args::ValueFlag<double> _total_time(parser, "double", "Total timelimit (seconds). Default: 60", {'T', "total_time"});
 	args::ValueFlag<double> _alpha(parser, "double", "Alpha parameter. Default: 2.4407", {"alpha"});
@@ -787,6 +813,8 @@ int main(int argc, char** argv){
 	clpState::support=(support!="none");
 	clpState::corner_support=(support=="corners" || support=="area");
 	clpState::area_support=(support=="area");
+	Block::load_bearing=_load_bearing;
+	if(_load_bearing && support!="area"){ cerr << "ERROR: --load_bearing needs --support area" << endl; return 1; }
 	clpState::min_overlap=(_min_overlap)? _min_overlap.Get() : (support=="area"? 0.7 : 0.0);
 	clpState::cog_penalty=0.0;
 	clpState::cog_greedy=0.0;
@@ -800,7 +828,7 @@ int main(int argc, char** argv){
 
 	vector<int> left=read_instance(_file.Get(), _rot, _rot_z, (_inst)? _inst.Get() : 1);
 	const vector<int> total=left;
-	bin.type=0; bin.max_weight=HUGE_VAL; bin.cost=1;
+	bin.type=0; bin.max_weight=(_max_weight)? _max_weight.Get() : HUGE_VAL; bin.cost=1;
 	bin.dev[0]=bin.L; bin.dev[1]=bin.W; bin.dev[2]=bin.H;
 	bin.volume=(double) bin.L*bin.W*bin.H;
 	int lb=lower_bound(left);

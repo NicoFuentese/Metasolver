@@ -84,6 +84,41 @@ public:
 			const std::vector<int>& left, double min_fr, int max_bl, long L, long W, long H,
 			bool support=false);
 
+
+	/**
+	 * Capacidad de carga (Gzara et al. 2020; Croci et al. 2026): cada caja transmite su peso mas la carga que
+	 * recibe a las cajas que la apoyan directamente (cara superior a la altura de su base), en proporcion al
+	 * area de contacto con cada una (normalizada por el area apoyada); la carga que recibe una caja no puede
+	 * superar su capacidad (BoxShape::maxload). Si load_bearing es true, generate_blocks descarta los bloques
+	 * que la violan internamente y compute_placed_boxes calcula la carga interna y los apoyos de cada caja
+	 */
+	static bool load_bearing;
+
+	/** caja para el calculo de cargas */
+	struct LBItem {
+		long x1, y1, z1, x2, y2, z2;
+		double w;
+	};
+
+	/**
+	 * Carga que recibe cada caja de items (ver load_bearing), considerando solo los apoyos entre ellas. Si
+	 * edges no es NULL, guarda los apoyos de cada caja i en (*edges)[(*efirst)[i]..(*efirst)[i+1]) como
+	 * (indice, fraccion) y el area apoyada en (*sarea)[i]
+	 */
+	static void item_loads(const std::vector<LBItem>& items, std::vector<double>& load,
+			std::vector<int>* efirst=NULL, std::vector<std::pair<int,double>>* edges=NULL,
+			std::vector<double>* sarea=NULL);
+
+	/** con load_bearing: carga interna de la caja k de all_pboxes (la que recibe de las cajas del bloque) */
+	static double pbox_load(int k) { return all_pload[k]; }
+	/** apoyos internos de la caja k (indices relativos a la primera caja del bloque) */
+	static const std::pair<int,double>* pbox_edges_begin(int k) { return all_pedges.data()+all_pefirst[k]; }
+	static const std::pair<int,double>* pbox_edges_end(int k) { return all_pedges.data()+all_pefirst[k+1]; }
+	static double pbox_sarea(int k) { return all_psarea[k]; }
+	static double pbox_weight(int k) { return bshape_of(all_pboxes[k].type)->weight; }
+	static double pbox_cap(int k) { return bshape_of(all_pboxes[k].type)->maxload; }
+	static const BoxShape* bshape_of(int t);
+
 	//indice del bloque en la lista de bloques de la instancia
 	int id;
 
@@ -114,6 +149,9 @@ private:
 	static std::vector<Block> all;
 	static std::vector<BoxCount> all_boxes;
 	static std::vector<PlacedBox> all_pboxes;
+	static std::vector<double> all_pload, all_psarea;
+	static std::vector<int> all_pefirst;
+	static std::vector<std::pair<int,double>> all_pedges;
 };
 
 } /* namespace clp */

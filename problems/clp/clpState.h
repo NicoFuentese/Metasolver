@@ -52,7 +52,8 @@ public:
 
 	clpState(const clpState& S) : State(S), cont(S.cont), left(S.left),
 		valid_blocks(S.valid_blocks), weight_left(S.weight_left),
-		profit(S.profit), cog(S.cog), min_l(S.min_l), min_w(S.min_w), min_h(S.min_h), hash(S.hash) { }
+		profit(S.profit), lboxes(S.lboxes), ledges(S.ledges), cog(S.cog), min_l(S.min_l), min_w(S.min_w), min_h(S.min_h),
+		hash(S.hash) { }
 
 	virtual State* clone() const{ return new clpState(*this); }
 
@@ -145,6 +146,26 @@ public:
 
 	//beneficio de las cajas cargadas
 	double profit;
+
+	/**
+	 * Capacidad de carga (Block::load_bearing): cada caja ubicada con su peso, su capacidad, la carga que
+	 * recibe, el area de su base apoyada en otras cajas y sus apoyos (ledges[e1..e2): indice y fraccion)
+	 */
+	struct LBox {
+		long x1, y1, z1, x2, y2, z2;
+		double w, cap, load, sarea;
+		int e1, e2;
+	};
+	vector<LBox> lboxes;
+	vector<pair<int,double>> ledges;
+
+	/**
+	 * Con load_bearing: ubicar el bloque b en (x,y,z) no deja ninguna caja con mas carga que su capacidad.
+	 * floor y ceil (si no son NULL) son las cajas que pueden apoyar al bloque o apoyarse en el (si no, se revisan
+	 * todas). Con record se calculan todos los cambios de carga (para _transition) aunque haya violaciones
+	 */
+	bool lb_compute(const Block& b, long x, long y, long z, const vector<int>* floor, const vector<int>* ceil,
+			bool record) const;
 
 	//ULD (recortes y peso maximo) o NULL (contenedor sin restricciones adicionales)
 	static const ULD* uld;

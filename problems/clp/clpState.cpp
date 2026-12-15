@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include <queue>
 #include "clpState.h"
 #include "VCS_Function.h"
 
@@ -122,6 +123,122 @@ static long cur_ox=0;
 struct Ranked { double eval; const Block* b; long x, y, z; Space sp; };
 static vector<Ranked> ranked;
 
+
+//capacidad de carga: cajas que pueden apoyar al bloque evaluado (cara superior en la base del espacio) o
+//apoyarse en el (base en el techo del espacio)
+static vector<int> lb_floor, lb_ceil;
+//cambios de carga calculados por lb_compute: de las cajas ubicadas (lb_delta, en lb_touched), carga de
+//las cajas del bloque (lb_nl), apoyos de las cajas de su base (lb_fedges[lb_ffirst[j]..lb_ffirst[j+1])) y
+//contactos de cajas ubicadas sobre el bloque (lb_cc: caja, caja del bloque, area)
+static vector<double> lb_delta;
+static vector<char> lb_mark;
+static vector<int> lb_touched;
+static vector<double> lb_nl;
+static vector<int> lb_ffirst;
+static vector<pair<int,double>> lb_fedges;
+struct LBContact { int u, j; double a; };
+static vector<LBContact> lb_cc;
+
+bool clpState::lb_compute(const Block& b, long x, long y, long z, const vector<int>* floor,
+		const vector<int>* ceil, bool record) const{
+	int n0=lboxes.size(), f=b.pboxes.first, k=b.pboxes.last-b.pboxes.first;
+	const Block::PlacedBox* pb=b.pboxes.begin();
+	if((int)lb_delta.size()<n0){ lb_delta.resize(n0, 0.0); lb_mark.resize(n0, 0); }
+	for(int i : lb_touched){ lb_delta[i]=0.0; lb_mark[i]=0; }
+	lb_touched.clear();
+	priority_queue<pair<long,int>> heap;
+	auto touch=[&](int i, double d){
+		if(!lb_mark[i]){ lb_mark[i]=1; lb_touched.push_back(i); heap.push(make_pair(lboxes[i].z1, i)); }
+		lb_delta[i]+=d;
+	};
+	bool ok=true;
+
+	//cajas ubicadas que se apoyan en la cara superior del bloque (solo en su techo: el resto del bloque esta libre)
+	lb_cc.clear();
+	long top=z+b.h;
+	int nc = ceil? ceil->size() : n0;
+	for(int c=0; c<nc; c++){
+		int i = ceil? (*ceil)[c] : c;
+		const LBox& u=lboxes[i];
+		if(u.z1!=top || u.x1>=x+b.l || u.x2<=x || u.y1>=y+b.w || u.y2<=y) continue;
+		for(int j=0; j<k; j++){
+			if(pb[j].zmax!=b.h) continue;
+			long dx=min(u.x2, x+pb[j].xmax)-max(u.x1, x+pb[j].xmin), dy=min(u.y2, y+pb[j].ymax)-max(u.y1, y+pb[j].ymin);
+			if(dx>0 && dy>0) lb_cc.push_back(LBContact{i, j, (double) dx*dy});
+		}
+	}
+
+	lb_nl.resize(k);
+	if(lb_cc.empty())
+		for(int j=0; j<k; j++) lb_nl[j]=Block::pbox_load(f+j);
+	else{
+		for(int j=0; j<k; j++) lb_nl[j]=0.0;
+		//cada caja de arriba reparte su carga entre sus apoyos anteriores y las nuevas cajas
+		for(size_t c=0; c<lb_cc.size(); ){
+			int i=lb_cc[c].u;
+			size_t c2=c;
+			double A=lboxes[i].sarea;
+			for(; c2<lb_cc.size() && lb_cc[c2].u==i; c2++) A+=lb_cc[c2].a;
+			const LBox& u=lboxes[i];
+			double F=u.w+u.load, r=u.sarea/A;
+			for(int e=u.e1; e<u.e2; e++) touch(ledges[e].first, F*ledges[e].second*(r-1.0));
+			for(; c<c2; c++) lb_nl[lb_cc[c].j] += F*lb_cc[c].a/A;
+		}
+		//carga dentro del bloque, de arriba hacia abajo
+		static vector<int> order;
+		order.resize(k);
+		for(int j=0; j<k; j++) order[j]=j;
+		sort(order.begin(), order.end(), [&](int a, int c){ return pb[a].zmin > pb[c].zmin; });
+		for(int j : order){
+			double F=Block::pbox_weight(f+j)+lb_nl[j];
+			for(auto e=Block::pbox_edges_begin(f+j); e!=Block::pbox_edges_end(f+j); e++)
+				lb_nl[e->first] += F*e->second;
+		}
+		for(int j=0; j<k; j++)
+			if(lb_nl[j] > Block::pbox_cap(f+j)*(1+1e-9)+1e-9){ ok=false; if(!record) return false; }
+	}
+
+	//las cajas de la base del bloque reparten su carga en las cajas ubicadas bajo ellas
+	if(record){ lb_ffirst.assign(1, 0); lb_fedges.clear(); }
+	int nf = floor? floor->size() : n0;
+	for(int j=0; j<k; j++){
+		if(pb[j].zmin==0 && z>0){
+			long x1=x+pb[j].xmin, y1=y+pb[j].ymin, x2=x+pb[j].xmax, y2=y+pb[j].ymax;
+			size_t first=lb_fedges.size();
+			static vector<pair<int,double>> sup;
+			sup.clear();
+			double A=0;
+			for(int c=0; c<nf; c++){
+				int i = floor? (*floor)[c] : c;
+				const LBox& q=lboxes[i];
+				if(q.z2!=z) continue;
+				long dx=min(x2, q.x2)-max(x1, q.x1), dy=min(y2, q.y2)-max(y1, q.y1);
+				if(dx<=0 || dy<=0) continue;
+				sup.push_back(make_pair(i, (double) dx*dy));
+				A+=(double) dx*dy;
+			}
+			double F=Block::pbox_weight(f+j)+lb_nl[j];
+			for(auto& s : sup){
+				touch(s.first, F*s.second/A);
+				if(record) lb_fedges.push_back(make_pair(s.first, s.second/A));
+			}
+			(void) first;
+		}
+		if(record) lb_ffirst.push_back(lb_fedges.size());
+	}
+
+	//la carga adicional baja por los apoyos de las cajas ubicadas (de arriba hacia abajo)
+	while(!heap.empty()){
+		int i=heap.top().second; heap.pop();
+		const LBox& q=lboxes[i];
+		double d=lb_delta[i];
+		if(q.load+d > q.cap*(1+1e-9)+1e-9){ ok=false; if(!record) return false; }
+		if(d==0.0) continue;
+		for(int e=q.e1; e<q.e2; e++) touch(ledges[e].first, d*ledges[e].second);
+	}
+	return ok;
+}
+
 int clpState::eval_space(int isp, VCS_Function& vcs, int n) const{
 	const Space sp = cont.spaces[isp];
 	cur_uld = uld;
@@ -172,6 +289,16 @@ int clpState::eval_space(int isp, VCS_Function& vcs, int n) const{
 		}
 	}
 
+	if(Block::load_bearing){
+		lb_floor.clear(); lb_ceil.clear();
+		for(int i=0; i<(int)lboxes.size(); i++){
+			const LBox& q=lboxes[i];
+			if(q.x1>=sp.xmax || q.x2<=sp.xmin || q.y1>=sp.ymax || q.y2<=sp.ymin) continue;
+			if(q.z2==sp.zmin) lb_floor.push_back(i);
+			else if(q.z1==sp.zmax) lb_ceil.push_back(i);
+		}
+	}
+
 	vcs.set_space(*this, sp);
 
 	//las mejores n acciones ordenadas de peor a mejor (en caso de empate,
@@ -194,12 +321,17 @@ int clpState::eval_space(int isp, VCS_Function& vcs, int n) const{
 		if(eval>0 && cog_greedy>0.0 && uld)
 			eval /= 1.0 + cog_greedy*cog_violation_with(*b, x, y, z);
 		if(eval>0 && ((int)ranked.size()<n || ranked.front().eval < eval)){
+			//la capacidad de carga se revisa solo para los bloques que entran al ranking
+			if(Block::load_bearing && !lb_compute(*b, x, y, z, &lb_floor, &lb_ceil, false)) continue;
 			auto pos = upper_bound(ranked.begin(), ranked.end(), eval,
 					[](double e, const Ranked& r){ return e < r.eval; });
 			ranked.insert(pos, Ranked{eval, b, x, y, z, sp});
 			if((int)ranked.size()==n+1) ranked.erase(ranked.begin());
 		}
 	}
+
+	//con capacidad de carga, los bloques que la violan no cuentan
+	if(Block::load_bearing && ranked.empty()) any=false;
 
 	//el espacio se elimina si no cabe ningun bloque (si caben pero no estan apoyados,
 	//queda sin considerar hasta que se ubique otro bloque)
@@ -284,6 +416,45 @@ void clpState::_transition(const Action& action) {
 
 	//se inserta el bloque en el contenedor
 	long x=act.x, y=act.y, z=act.z;
+
+	if(Block::load_bearing){
+		lb_compute(b, x, y, z, NULL, NULL, true);
+		int n0=lboxes.size(), f=b.pboxes.first, k=b.pboxes.last-b.pboxes.first;
+		for(int i : lb_touched) lboxes[i].load += lb_delta[i];
+		//las cajas de arriba agregan como apoyos a las cajas del bloque
+		for(size_t c=0; c<lb_cc.size(); ){
+			int i=lb_cc[c].u;
+			size_t c2=c;
+			double A=lboxes[i].sarea;
+			for(; c2<lb_cc.size() && lb_cc[c2].u==i; c2++) A+=lb_cc[c2].a;
+			LBox& u=lboxes[i];
+			double r=u.sarea/A;
+			int e1=ledges.size();
+			for(int e=u.e1; e<u.e2; e++) ledges.push_back(make_pair(ledges[e].first, ledges[e].second*r));
+			for(; c<c2; c++) ledges.push_back(make_pair(n0+lb_cc[c].j, lb_cc[c].a/A));
+			u.e1=e1; u.e2=ledges.size(); u.sarea=A;
+		}
+		const Block::PlacedBox* pb=b.pboxes.begin();
+		for(int j=0; j<k; j++){
+			LBox q{x+pb[j].xmin, y+pb[j].ymin, z+pb[j].zmin, x+pb[j].xmax, y+pb[j].ymax, z+pb[j].zmax,
+				Block::pbox_weight(f+j), Block::pbox_cap(f+j), lb_nl[j], 0.0, (int) ledges.size(), 0};
+			if(pb[j].zmin>0){
+				for(auto e=Block::pbox_edges_begin(f+j); e!=Block::pbox_edges_end(f+j); e++)
+					ledges.push_back(make_pair(n0+e->first, e->second));
+				q.sarea=Block::pbox_sarea(f+j);
+			}else{
+				for(int e=lb_ffirst[j]; e<lb_ffirst[j+1]; e++) ledges.push_back(lb_fedges[e]);
+				q.sarea=0;
+				for(int e=lb_ffirst[j]; e<lb_ffirst[j+1]; e++){
+					const LBox& s=lboxes[lb_fedges[e].first];
+					long dx=min(q.x2, s.x2)-max(q.x1, s.x1), dy=min(q.y2, s.y2)-max(q.y1, s.y1);
+					q.sarea+=(double) dx*dy;
+				}
+			}
+			q.e2=ledges.size();
+			lboxes.push_back(q);
+		}
+	}
 	cont.insert(b, x, y, z, min_l, min_w, min_h);
 
 	hash += placement_hash(b.id, x, y, z);

@@ -8,6 +8,8 @@
 #ifndef BOXSHAPE_H_
 #define BOXSHAPE_H_
 
+#include <cmath>
+
 namespace clp {
 
 /**
@@ -20,7 +22,7 @@ public:
 
 	BoxShape(int type, int id, long l, long w, long h, bool rot1, bool rot2, bool rot3,
 			double weight=0.0, bool fragile=false) :
-		type(type), id(id), l(l), w(w), h(h), weight(weight), fragile(fragile) {
+		type(type), id(id), l(l), w(w), h(h), weight(weight), fragile(fragile), maxload(HUGE_VAL) {
 		valid[LWH]=true;
 		valid[WLH]=rot3;
 		valid[WHL]=rot1;
@@ -68,6 +70,9 @@ public:
 
 	//no se puede ubicar nada sobre la caja
 	bool fragile;
+
+	//carga maxima que puede recibir desde arriba (capacidad de carga; HUGE_VAL: sin limite)
+	double maxload;
 
 private:
 	bool valid[6];

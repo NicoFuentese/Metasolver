@@ -103,6 +103,33 @@ GenBlock* join(const GenBlock* b1, const GenBlock* b2, long l, long w, long h, i
 	return b;
 }
 
+/** cajas del bloque g ubicado en (x,y,z) (y sus tipos) */
+void gen_items(const GenBlock* g, long x, long y, long z, vector<Block::LBItem>& items, vector<int>& tp,
+		const vector<const BoxShape*>& types){
+	if(!g->c1){
+		items.push_back(Block::LBItem{x, y, z, x+g->l, y+g->w, z+g->h, types[g->type]->weight});
+		tp.push_back(g->type);
+		return;
+	}
+	gen_items(g->c1, x, y, z, items, tp, types);
+	gen_items(g->c2, x+g->off[0], y+g->off[1], z+g->off[2], items, tp, types);
+}
+
+/** ninguna caja del bloque recibe mas carga que su capacidad */
+bool load_ok(const GenBlock* g, const vector<const BoxShape*>& types){
+	static vector<Block::LBItem> items;
+	static vector<int> tp;
+	static vector<double> load;
+	items.clear(); tp.clear();
+	gen_items(g, 0, 0, 0, items, tp, types);
+	Block::item_loads(items, load);
+	for(size_t i=0; i<items.size(); i++){
+		double cap=types[tp[i]]->maxload;
+		if(load[i] > cap*(1+1e-9)+1e-9) return false;
+	}
+	return true;
+}
+
 /** las cajas de b1 y b2 juntas estan disponibles */
 bool is_constructible(const vector<int>& left, const GenBlock& b1, const GenBlock& b2){
 	auto i=b1.boxes.begin(), j=b2.boxes.begin();
@@ -123,12 +150,63 @@ bool is_constructible(const vector<int>& left, const GenBlock& b1, const GenBloc
 
 }
 
+bool Block::load_bearing=false;
+//tipos de caja de la ultima generacion (para compute_placed_boxes)
+static vector<const BoxShape*> bshape;
+vector<double> Block::all_pload, Block::all_psarea;
+vector<int> Block::all_pefirst;
+vector<pair<int,double>> Block::all_pedges;
+
+const BoxShape* Block::bshape_of(int t){ return bshape[t]; }
+
+void Block::item_loads(const vector<LBItem>& it, vector<double>& load, vector<int>* efirst,
+		vector<pair<int,double>>* edges, vector<double>* sarea){
+	int n=it.size();
+	load.assign(n, 0.0);
+	static vector<int> order;
+	order.resize(n);
+	for(int i=0; i<n; i++) order[i]=i;
+	//de arriba hacia abajo: cuando se procesa una caja ya recibio la carga de todas las que apoya
+	sort(order.begin(), order.end(), [&](int a, int b){ return it[a].z1 > it[b].z1; });
+	static vector<pair<int,double>> sup;
+	static vector<vector<pair<int,double>>> E;
+	if(edges){ E.assign(n, vector<pair<int,double>>()); sarea->assign(n, 0.0); }
+	for(int i : order){
+		const LBItem& p=it[i];
+		sup.clear();
+		double A=0;
+		for(int j=0; j<n; j++){
+			const LBItem& q=it[j];
+			if(q.z2!=p.z1) continue;
+			long dx=min(p.x2, q.x2)-max(p.x1, q.x1), dy=min(p.y2, q.y2)-max(p.y1, q.y1);
+			if(dx<=0 || dy<=0) continue;
+			sup.push_back(make_pair(j, (double) dx*dy));
+			A += (double) dx*dy;
+		}
+		if(A<=0) continue;
+		double F=p.w+load[i];
+		for(auto& s : sup) load[s.first] += F*s.second/A;
+		if(edges){
+			for(auto& s : sup) E[i].push_back(make_pair(s.first, s.second/A));
+			(*sarea)[i]=A;
+		}
+	}
+	if(edges){
+		edges->clear(); efirst->assign(1, 0);
+		for(int i=0; i<n; i++){
+			edges->insert(edges->end(), E[i].begin(), E[i].end());
+			efirst->push_back(edges->size());
+		}
+	}
+}
+
 vector<Block> Block::all;
 vector<Block::BoxCount> Block::all_boxes;
 vector<Block::PlacedBox> Block::all_pboxes;
 
 vector<const Block*> Block::generate_blocks(const vector<const BoxShape*>& types,
 		const vector<int>& left, double min_fr, int max_bl, long L, long W, long H, bool support){
+	bshape=types;
 
 	//bloques de una caja
 	vector<const GenBlock*> B;
@@ -200,6 +278,8 @@ vector<const Block*> Block::generate_blocks(const vector<const BoxShape*>& types
 
 					GenBlock* nb = join(first, second, ll, ww, hh, i);
 					nb->top_full = top_full;
+					//al apilar, las cajas de abajo reciben el peso de las de arriba
+					if(load_bearing && i==2 && !load_ok(nb, types)) { delete nb; continue; }
 					if(!all_blocks.insert(nb).second) { delete nb; continue; }
 
 					N.push_back(nb);
@@ -257,6 +337,31 @@ void Block::compute_placed_boxes(){
 		b.pboxes.first = all_pboxes.size();
 		b.get_boxes(0, 0, 0, all_pboxes);
 		b.pboxes.last = all_pboxes.size();
+	}
+	if(!load_bearing) return;
+	//carga interna y apoyos internos de cada caja
+	all_pload.assign(all_pboxes.size(), 0.0);
+	all_psarea.assign(all_pboxes.size(), 0.0);
+	all_pedges.clear();
+	all_pefirst.assign(1, 0);
+	vector<LBItem> items;
+	vector<double> load, sarea;
+	vector<int> efirst;
+	vector<pair<int,double>> edges;
+	for(Block& b : all){
+		items.clear();
+		for(int k=b.pboxes.first; k<b.pboxes.last; k++){
+			const PlacedBox& p=all_pboxes[k];
+			items.push_back(LBItem{p.xmin, p.ymin, p.zmin, p.xmax, p.ymax, p.zmax, bshape[p.type]->weight});
+		}
+		item_loads(items, load, &efirst, &edges, &sarea);
+		for(size_t i=0; i<items.size(); i++){
+			int k=b.pboxes.first+i;
+			all_pload[k]=load[i];
+			all_psarea[k]=sarea[i];
+			all_pedges.insert(all_pedges.end(), edges.begin()+efirst[i], edges.begin()+efirst[i+1]);
+			all_pefirst.push_back(all_pedges.size());
+		}
 	}
 }
 

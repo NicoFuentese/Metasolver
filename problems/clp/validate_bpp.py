@@ -18,12 +18,13 @@ def main():
     rot_z = "--rot_z" in sys.argv
     k = int(sys.argv[sys.argv.index("-i") + 1]) if "-i" in sys.argv else 1
     sup = float(sys.argv[sys.argv.index("--support") + 1]) if "--support" in sys.argv else None
-    rows = [list(map(int, l.split())) for l in open(inst) if l.strip()]
+    num = lambda t: int(t) if t.lstrip("-").isdigit() else float(t)
+    rows = [list(map(num, l.split())) for l in open(inst) if l.strip()]
     r = 0
     while len(rows[r]) != 4 or (r > 0 and len(rows[r - 1]) == 3 and rows[r - 1][0] != k):
         r += 1 + (rows[r][0] if len(rows[r]) == 4 else 0)
     n, L, W, H = rows[r]
-    boxes = [tuple(rows[r + 1 + i]) for i in range(n)]
+    boxes = [tuple(rows[r + 1 + i][:3]) for i in range(n)]  # columnas extra (peso, capacidad) se ignoran
     lines = open(sol).read().strip().split("\n")[1:]
     seen = [False] * n
     bins = {}
