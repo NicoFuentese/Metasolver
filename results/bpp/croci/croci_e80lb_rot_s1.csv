@@ -2,3 +2,4 @@ instance,lb,B_bins,B_swo,B_time,B_valid,B_milp
 e80_175311,14,16,16,34.00,True,milp cols 16 bins 16 improved 0 t_milp 0.000632285 lp 16 kept 0 lp_proof 1 proven 1
 e80_175453,13,15,15,31.94,True,milp cols 15 bins 15 improved 0 t_milp 0.00069329 lp 15 kept 0 lp_proof 1 proven 1
 e80_175788,14,16,16,32.20,True,milp cols 16 bins 16 improved 0 t_milp 0.000756404 lp 16 kept 0 lp_proof 1 proven 1
+e80_175957,16,18,18,38.49,True,milp cols 18 bins 18 improved 0 t_milp 0.000739072 lp 18 kept 0 lp_proof 1 proven 1
