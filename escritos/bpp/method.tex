@@ -125,8 +125,8 @@ and each child is evaluated by the value of its greedy completion. The $w$ best 
 at each level, and the best complete load found by any greedy completion is returned. BSG is run
 repeatedly with increasing effort until a time limit is reached \citep{Araya2017}: it starts with
 beam width $w=4$ and at most $C=16$ children per level, and after every run $w$ and $C/w$ are multiplied by
-$\sqrt{2}$. The implementation applies the optimisations of \citet{Guesser2026}, which do not
-change the result of the search.
+$\sqrt{2}$. The implementation applies the optimisations of \citet{Guesser2026} and, in addition, computes the volume loss of a candidate block only when a bound
+shows that the block can enter the ranking; none of these changes the result of the search.
 
 In what follows, $\textsc{LoadBin}(R,p,\tau)$ denotes one such search of $\tau$ seconds over the set
 $R\subseteq B$ of boxes that are still unplaced, with box profits $p$. It returns a load $\ell\subseteq R$, its pattern
