@@ -9,9 +9,9 @@ Orden: Ignacio hace público el repositorio, Nico arma Zenodo (para tener el DOI
 ## 0. Repositorio público del paper
 
 El código, las instancias que podemos redistribuir y los resultados del paper están en un repositorio limpio:
-<https://github.com/rilianx/bsg-bpp> (rama `main`). Tiene solo BSG_BPP (incluido el código de ULD que comparte), las instancias de Martello
-y las generadas, los scripts y los resultados que usa el paper; se comprobó que compila y que los scripts regeneran todas las tablas del paper
-idénticas. No incluye nada que permita reconstruir las instancias industriales de Elhedhli et al. (2019), ni las de Feng et al. o Croci et al.
+<https://github.com/rilianx/bsg-bpp> (rama `main`). Tiene solo BSG_BPP (incluido el código de ULD que comparte), las instancias de Martello,
+las generadas y las de Feng et al. (convertidas), los scripts y los resultados que usa el paper; se comprobó que compila y que los scripts regeneran todas las tablas del paper
+idénticas. No incluye nada que permita reconstruir las instancias industriales de Elhedhli et al. (2019), ni las de Croci et al. (públicas en su repositorio).
 
 **Antes de seguir, Ignacio tiene que hacerlo público** (Settings → General → Danger Zone → Change visibility → Public).
 
@@ -52,10 +52,9 @@ Texto para *Description*:
 > three-dimensional bin packing problem" (I. Araya and N. Fuentes), archived from https://github.com/rilianx/bsg-bpp
 > (commit COMMIT). It contains the C++ implementation (BSG_BPP), the instance generators and converters, the experiment
 > runner, the independent solution checker, the scripts that build every table and figure of the paper, the instances of
-> Martello, Pisinger and Vigo (2000) and the generated instances, and the result files of all the experiments. The
-> industrial instances of Elhedhli, Gzara and Yildiz (2019) are not included (they are available from those authors on
-> request), nor are the instances of Feng, Moon and Shin (2015) and of Croci et al. (2026); the converters for all of
-> them are. Build and reproduction instructions are in README.md.
+> Martello, Pisinger and Vigo (2000), the generated instances, the large instances of Feng, Moon and Shin (2015), and the
+> result files of all the experiments. The industrial instances of Elhedhli, Gzara and Yildiz (2019) and of Croci et al.
+> (2026) are not included; the converters for both are. Build and reproduction instructions are in README.md.
 
 ## 2. Poner el DOI en el paper (lo hacemos nosotros)
 
