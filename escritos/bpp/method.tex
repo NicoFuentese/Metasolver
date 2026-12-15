@@ -12,8 +12,7 @@
 The method treats bin packing as the generation and the recombination of bin patterns. A
 pattern is the load of one bin, described by the number of boxes of each type that it contains.
 In a first phase, a sequential construction heuristic is run many times while its priorities
-are adjusted, and every bin that it produces is stored as a pattern, together with the best complete loads that
-the bin loader explores and normally discards (Section~\ref{sec:m-pool}). In a second phase, a set
+are adjusted, and every bin that it produces is stored as a pattern (Section~\ref{sec:m-pool}). In a second phase, a set
 covering or set partitioning model chooses, among the stored patterns, the combination that
 packs all the boxes in the fewest bins: covering when removing a box from a bin keeps it
 feasible, partitioning when it does not (for example, under vertical support). The model can mix patterns that come from different iterations, which no single
