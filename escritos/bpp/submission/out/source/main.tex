@@ -1,0 +1,1243 @@
+% Paper de bin packing 3D (BSG_BPP), en la plantilla elsarticle de Elsevier (European Journal of Operational Research).
+% Compilar: pdflatex main; bibtex main; pdflatex main; pdflatex main. La version Kindle se genera con make_kindle.py.
+\documentclass[preprint,12pt,authoryear]{elsarticle}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage[section]{placeins}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,fit,backgrounds}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.16}
+\usepackage[colorlinks=true,citecolor=blue,linkcolor=blue]{hyperref}
+% tablas y figuras anchas se reducen al ancho del texto
+\usepackage{etoolbox}
+\usepackage{adjustbox}
+\BeforeBeginEnvironment{tabular}{\begin{adjustbox}{max width=\linewidth}}
+\AfterEndEnvironment{tabular}{\end{adjustbox}}
+\BeforeBeginEnvironment{tikzpicture}{\begin{adjustbox}{max width=\linewidth}}
+\AfterEndEnvironment{tikzpicture}{\end{adjustbox}}
+\newtheorem{proposition}{Proposition}
+\providecommand{\cfgA}{\textsc{A}}
+\providecommand{\cfgB}{\textsc{B}}
+\journal{European Journal of Operational Research}
+\emergencystretch=2em
+
+\begin{document}
+
+\begin{frontmatter}
+\title{A single container loader with learned priorities for the three-dimensional bin packing problem}
+\author[pucv]{Ignacio Araya\corref{cor1}}
+\ead{ignacio.araya@pucv.cl}
+\author[pucv]{Nicol\'as Fuentes}
+\ead{nicolas.fuentes@pucv.cl}
+\cortext[cor1]{Corresponding author.}
+\affiliation[pucv]{organization={Escuela de Ingenier\'ia Inform\'atica, Pontificia Universidad Cat\'olica de Valpara\'iso},
+  addressline={Avenida Brasil 2950},
+  city={Valpara\'iso},
+  country={Chile}}
+
+\begin{abstract}
+Heuristics for the three-dimensional bin packing problem are usually compared on the benchmark of Martello, Pisinger and Vigo,
+whose bins hold about four boxes each. Pallets and containers usually hold more than a hundred boxes,
+and there the result depends on how well each bin is loaded. We propose a method that loads the bins one at a time with a beam search
+designed for the single container loading problem, guided by profits per box type that a squeaky wheel loop learns
+from one construction to the next. The bins built during the search form a pool of patterns that a set covering or partitioning model
+recombines at the end. Vertical support, load bearing and weight limits, when required, are enforced inside the beam search.
+On the classical benchmark the method ties the best published results. On three sets of practical instances with up to 5000 boxes it uses
+fewer bins than the methods published for them: 5.9\% fewer than a column generation over layers on industrial instances with vertical support
+and 500 boxes or more, 23\% fewer than a hybrid genetic algorithm on large instances, and about 20\% fewer than a recent beam search on
+industrial instances with load bearing. An ablation shows that the profits and the learning loop explain most of the result, and that
+the recombination helps only with short time budgets.
+\end{abstract}
+
+\begin{keyword}
+Packing \sep three-dimensional bin packing \sep beam search \sep squeaky wheel optimisation \sep set covering
+\end{keyword}
+\end{frontmatter}
+
+
+% Seccion "Introduction" del paper de bin packing 3D (BSG_BPP).
+\section{Introduction}
+\label{sec:intro}
+
+The three-dimensional bin packing problem (3D-BPP) asks for the minimum number of identical bins that
+hold a set of rectangular boxes \citep{Martello2000}. It appears whenever goods are loaded into
+containers, trucks or pallets, and in practice it comes with constraints such as the vertical support
+of the boxes, their load bearing capacity or a weight limit per bin \citep{Bortfeldt2013,Gzara2020,Croci2026}. The problem is strongly NP-hard, exact methods solve only small
+instances, and the benchmark of \citet{Martello2000} has served for more than two decades as the test bed
+of heuristics. Its instances have at most 200 boxes and, on average, about four boxes per bin. A pallet or a container
+usually holds many more: the industrial instances of \citet{Elhedhli2019} and \citet{Croci2026} and the large instances of \citet{Feng2015}
+have up to 2000, 2941 and 5000 boxes, and more than a hundred boxes per bin.
+
+Two families of heuristics dominate the benchmark of \citet{Martello2000}. Metaheuristics such as guided local search
+\citep{Faroe2003}, tabu search \citep{Crainic2009}, GRASP with variable neighbourhood descent
+\citep{Parreno2010} and the biased random key genetic algorithm (BRKGA) of \citet{Goncalves2013}, also combined with variable neighbourhood descent \citep{Zudio2018}, search
+over complete solutions. Column generation methods \citep{Mahvash2018,Elhedhli2019,Gzara2020} build bins as
+patterns by solving a pricing problem guided by dual prices, and choose the best combination of patterns with
+a set covering or partitioning model. The first family generates many good bins during the search but
+retains only the solutions in which they appear; the second recombines bins, but obtains each one by solving a
+costly pricing problem. A third line of work, originating in container loading, fills a pool with the loads produced by
+a constructive single container algorithm and selects among them with a set covering or partitioning model
+\citep{Eley2003,Che2011}, as \citet{Monaci2006} did for two-dimensional bin packing. To our knowledge, this approach has not been
+evaluated on the benchmark of \citet{Martello2000}. Recent methods for pallets with practical constraints build the pallets from layers
+\citep{Gzara2020,Tresca2022} or, like the beam search of \citet{Croci2026}, fill them without precomputed layers.
+
+With four boxes per bin, the difficulty lies in deciding which boxes share a bin, and loading one bin is easy: in this regime the benchmark is closer to an assignment problem, in which the geometry only decides which small groups of boxes fit together, than to a loading problem. With a hundred
+boxes per bin, the difficulty moves to the load of each bin, which is the single container loading problem, for which specialised
+algorithms exist \citep{Fanslau2010,Zhu2012,Araya2017,Guesser2026}. This paper builds a bin packing method on one of these algorithms and shows
+that it is competitive with the best published results when the bins hold few boxes and improves on them when they hold many.
+A strong algorithm for the single
+container loading problem maximises the volume loaded into one container, but when it loads the bins one at a time it tends
+to fill the first bins well and to leave the large boxes, which are the hardest to combine, for the last ones. We load each bin
+with BSG, a beam search for the single container loading problem \citep{Araya2014,Araya2017}, and guide it with a profit per box
+type that is learned by a squeaky wheel loop \citep{Joslin1999} using the update rule of
+\citet{Lim2012}. After each construction, the weight of a box type grows by one minus the mean occupancy of the
+bins that hold its boxes, so that the types that end up in poorly filled bins are favoured in the next
+construction. The initial profits are proportional to $v^\kappa$, where $v$ is the volume of the box and $\kappa\ge 1$ is tuned for each benchmark;
+$\kappa>1$ favours the loading of large boxes first. When vertical support is required, it is enforced inside BSG.
+
+The loop generates many good bins and keeps only its best solution. The method therefore stores every bin that the search
+builds in a pool of patterns, and after the search a set covering model over the pool selects the combination of bins that contains all the boxes with the
+fewest bins; when removing a box may make a bin infeasible, as happens with vertical support, a set partitioning model is
+used instead. No pricing problem is solved: the patterns come from the search itself, and the duals are used only after it.
+The LP relaxation of the model bounds what the pool can offer, and in most runs it proves that the
+incumbent is already the best combination in the pool, so that no integer program needs to be solved.
+
+\paragraph{Contributions.}
+\begin{itemize}
+\item \emph{A single container loader as a bin packing heuristic.} BSG fills the bins one at a time with priorities per box type
+  that a squeaky wheel loop learns with the parameter-free rule of \citet{Lim2012}, starting from profits $v^\kappa$ (Section~\ref{sec:method}).
+  The loop was designed for container loading and, to our knowledge, had not been evaluated on the benchmark of \citet{Martello2000} or with vertical support.
+  The bins of the search are recombined with a set covering or partitioning model whose LP relaxation also serves as a stopping rule.
+\item \emph{Practical constraints inside the loader.} Vertical support, load bearing and weight limits are checked when BSG places a block, so every
+  bin of the search is feasible and the rest of the method is unchanged.
+\item \emph{An evaluation on bins with few and with many boxes.} The method ties the best published results on the benchmark of \citet{Martello2000}
+  and uses fewer bins than the methods published for three sets of practical instances with more than a hundred boxes per bin (Section~\ref{sec:experiments-bpp}).
+  An ablation measures what each component adds: most of the result comes from the profits and the loop, and the recombination is a substitute
+  for search time. We use matched-time controls and paired tests, and report results on instances that were
+  not used to tune the method, among them a test set that took no part in any decision.
+\end{itemize}
+
+The rest of the paper is organised as follows. Section~\ref{sec:related} reviews the related work and Section~\ref{sec:problem} defines the problem.
+Section~\ref{sec:method} describes the method, Section~\ref{sec:experiments-bpp} the experiments and Section~\ref{sec:conclusions} concludes.
+% Seccion "Related work" del paper de bin packing 3D (BSG_BPP).
+\section{Related work}
+\label{sec:related}
+
+\paragraph{Heuristics for the benchmark of Martello et al.}
+\citet{Martello2000} introduced the benchmark of the 3D-BPP together with a branch-and-bound method.
+Exact methods do not reach the sizes of the benchmark, so the comparisons in the literature are made between heuristics.
+Most of them search over complete solutions, moving boxes between bins or reordering the sequence in which the boxes are placed:
+the tabu searches of \citet{Lodi2002} (TS3 below) and \citet{Crainic2009} (TS2PACK), the guided local search of \citet{Faroe2003},
+GRASP with variable neighbourhood descent (GVND) of \citet{Parreno2010}, space defragmentation \citep{Zhu2012SD}, the hybrid genetic algorithms of \citet{Feng2015},
+and the biased random key genetic algorithm (BRKGA) of \citet{Goncalves2013}, which \citet{Zudio2018} combine with a variable neighbourhood descent (BRKGA/VND);
+\citet{Crainic2008} proposed constructive heuristics based on extreme points.
+Among these methods, BRKGA and BRKGA/VND report the lowest totals.
+To our knowledge, none of these methods recombines bins that were produced in different iterations.
+
+\paragraph{Set covering over pools of patterns.}
+Choosing bins from a pool of patterns with a set covering or partitioning model is an established approach, with two ways of producing the patterns.
+In column generation the patterns come from a pricing problem built with the dual prices of the master problem, and each pricing call is an
+optimisation problem in itself: \citet{Mahvash2018} use a heuristic pricing method and a set partitioning model, and report the lowest totals on the
+benchmark of \citet{Martello2000}; \citet{Elhedhli2019} generate layers with a set covering model and consider vertical support; \citet{Zhu2012CG} and \citet{Wei2015}
+use prototypes, solutions of a knapsack problem on the volumes that are realised as packing patterns only when the integer program selects them.
+In the other approach a constructive algorithm produces the patterns. \citet{Monaci2006}, for the two-constraint and two-dimensional bin packing problems,
+repeat greedy procedures with the items in different almost random orders; \citet{Eley2003} uses a single container algorithm, a greedy heuristic inside a tree search,
+and every complete solution generated at a node of the tree becomes a column of a set partitioning model; \citet{Che2011} extend that model to a set cover problem
+with unlimited containers of several types. Our method belongs to this second approach: the patterns come from the search itself and no dual information returns
+to the generator. What it adds is a squeaky wheel loop that varies the profits, so that the patterns differ from one construction to the next, the LP of the pool
+as a stopping rule and for fixing columns, and an evaluation on the benchmark of \citet{Martello2000}, on which \citet{Eley2003}, \citet{Che2011} and \citet{Wei2015} report no results.
+
+\paragraph{Single container loading and sequential loading.}
+The loading of one bin is the single container loading problem, for which tree search methods are
+among the best performing \citep{Fanslau2010,Zhu2012,Araya2014,Araya2017,Guesser2026}; \citet{Zhao2016} review and compare these algorithms.
+BSG \citep{Araya2014,Araya2017} is a beam search guided by a greedy algorithm, with the VCS evaluation
+function; it has been extended to biobjective loading \citep{Araya2020}.
+Loading the containers one at a time with an algorithm for one container is the usual approach to the multiple
+container loading problem \citep{Eley2003,Lim2012}; in the 3D-BPP it is the heuristic H2 of
+\citet{Martello2000}. Its main weakness is that large or awkwardly shaped boxes are often left to the
+end, with poor volume utilisation in the last containers \citep{Eley2003}.
+Squeaky wheel optimisation \citep{Joslin1999} repeats a construction and increases the priority of the elements that fared badly; it has been applied
+to two-dimensional strip packing \citep{Burke2011} and, by \citet{LimZhang2005} and \citet{Lim2012}, to sequential container loading.
+In the latter, each box type has a priority factor, initially one, and the value of
+a load is the sum over its boxes of the volume times the factor of the type. After each iteration the
+factor of every type is increased by one minus the average volume utilisation of the containers that hold
+its boxes, the unloaded boxes being counted in an assumed extra container. They evaluate their method on the 47 instances of
+\citet{Ivancic1989} and on 2800 generated instances, not on the benchmark of
+\citet{Martello2000}. Our loop uses their update rule, with two differences: the profits start from
+$v^\kappa$ with $\kappa\ge 1$ (the volume when $\kappa=1$), which addresses the weakness of sequential loading, and the loader is BSG.
+
+\paragraph{Practical constraints and pallet loading.}
+\citet{Bortfeldt2013} review the practical constraints of container loading. Vertical stability is usually handled by requiring that the base of a box rest,
+entirely or above a minimum fraction, on the floor or on the top surfaces of other boxes; full support is required in almost half of the articles that consider
+stability, and the tree search of \citet{Fanslau2010} has a variant that guarantees it.
+Most methods for pallet loading with practical constraints build the pallets from layers.
+\citet{Gzara2020} extend the layer-based column generation of \citet{Elhedhli2019} to vertical support, load bearing, planogram sequencing and weight
+limits. \citet{Tresca2022} build layers and then pallets with two mixed integer programs, under stability, load bearing and weight constraints; they use instances
+regenerated with the generator of \citet{Gzara2020} (100 to 2000 boxes, with another pallet) and report aggregated results, so their figures cannot be compared with results on the
+instance files of \citet{Elhedhli2019}. \citet{Ananno2024} build homogeneous layers that are stacked into blocks and pack the remaining items with a genetic algorithm,
+for the multi-container problem with real-world constraints, and compare it with BSG on single container instances. \citet{deCarvalho2022} address mixed-case palletization with support on industry data that are not public,
+and \citet{DellAmico2021} and \citet{Calzavara2025} treat pallet loading problems from practice with further constraints.
+\citet{Croci2026} do not precompute layers: they propose a beam search over a constructive heuristic that fills horizontal planes,
+which yields compact layers when the boxes allow it and other structures otherwise. Their problem requires 70\% support and adds load bearing, a weight limit per pallet and rotations about the vertical axis.
+On instances created with the generator of \citet{Gzara2020} (100 to 2000 boxes) they report 22\% fewer pallets than the column generation of \citet{Gzara2020} and 26\% fewer than \citet{Tresca2022},
+each method on its own generated instances. Our method is also a beam search without layers; it differs in that BSG places blocks of boxes, the profits of the box types are learned
+from one construction to the next, and the bins are recombined at the end. We compare with \citet{Croci2026} on their industrial instances in Section~\ref{sec:e-lb}.
+
+A separate line of work treats the online problem, in which the boxes arrive one at a time and each is placed without knowing the following ones, mostly with deep
+reinforcement learning \citep{Zhao2021,Pan2023}; \citet{Ali2022} review the offline and online approaches. These methods report the space utilisation
+of the bins and not the number of bins for a set of boxes known in advance, so their results are not comparable with ours.
+% Seccion "Problem definition" del paper de bin packing 3D (BSG_BPP).
+\section{Problem definition}
+\label{sec:problem}
+
+In the 3D-BPP a set of $n$ rectangular boxes must be packed
+into the minimum number of identical rectangular bins of length $L$, width $W$ and height $H$
+\citep{Martello2000}. Box $i$ has dimensions $(l_i,w_i,h_i)$. A packing assigns every box to a bin
+and to a position in it, such that every box lies entirely inside its bin, the boxes of a bin do not
+overlap, and the faces of the boxes are parallel to those of the bin. In the typology of
+\citet{Wascher2007} it is a three-dimensional single bin-size bin packing problem.
+
+\paragraph{Orientation.}
+In the classical version the orientation of the boxes is fixed: the dimensions $(l_i,w_i,h_i)$ are
+parallel to $(L,W,H)$. In the version with rotations each box can be placed in any of its six
+orientations. We consider both.
+
+\paragraph{Vertical support.}
+In practical loading every box above the floor must rest on the boxes below it. We use the criterion
+that \citet{Elhedhli2019} take from their industrial partner: at least 70\% of the area of the base of
+every box that is not on the floor must rest directly on the top faces of other boxes. \citet{Elhedhli2019} use the criterion to build their layers but do not enforce it on every box (Section~\ref{sec:e-ind}).
+We impose it on every box that is not on the floor and require exact contact between the base of a box and the top faces below it, with no tolerance in the heights.
+
+\paragraph{Load bearing and weight limit.}
+In Section~\ref{sec:e-lb} each box also has a weight $q_i$ and a load capacity $c_i$, and each bin a weight limit. We use the load model of
+\citet{Gzara2020} and \citet{Croci2026}: every box passes its weight plus the load it receives to the boxes that support it directly,
+in proportion to the area of contact with each of them divided by its supported area, and the load that a box receives must not exceed its capacity.
+
+\paragraph{Box types.}
+Many instances contain identical boxes. We group the boxes into $m$ types; type $t$ has dimensions
+$(l_t,w_t,h_t)$, volume $v_t$ and $d_t$ boxes, so that $n=\sum_t d_t$. The methods of
+Section~\ref{sec:method} only distinguish boxes by type.
+
+\paragraph{Lower bounds.}
+With fixed orientation we use the maximum of the continuous bound
+$\lceil \sum_t d_t v_t/(LWH)\rceil$ and the bounds $L_1$ and $L_2$ of \citet{Martello2000}: $L_1$ applies a bound for one-dimensional bin packing
+to the boxes that cannot be placed side by side in two of the dimensions, and $L_2$ adds a volume term for the other boxes. With
+rotations we use the continuous bound. The lower bound, denoted $\mathrm{LB}$, is used only to stop the search
+early and to report the gap of the solutions.
+Our implementation of $L_2$ admits in the volume term a slightly larger set of boxes than
+\citet{Martello2000}; \ref{app:lb} shows that the bound remains valid.
+
+
+\paragraph{Scope.}
+We study the base problem and add only the constraints needed to compare with published results on practical instances: vertical support and,
+in Section~\ref{sec:e-lb}, load bearing and a weight limit. Other practical constraints \citep{Bortfeldt2013}, such as the stability of the cargo
+during transport, multiple drop-off points or the positioning of the load, are outside the scope of this paper.
+
+\paragraph{Instances.}
+We use the benchmark of \citet{Martello2000} (320 instances in eight classes, $n$ from 50 to 200), the industrial instances
+of \citet{Elhedhli2019}, with vertical support, the large instances of \citet{Feng2015}, and the industrial instances of \citet{Croci2026}, with load bearing and a weight limit;
+Section~\ref{sec:e-setup} describes them. We say \emph{bin} throughout; the bins are pallets in the industrial instances and containers in those of \citet{Feng2015}.
+% Seccion "Method" del paper de bin packing 3D (BSG_BPP).
+% Requiere en el preambulo de main.tex (ademas de los paquetes actuales):
+%   \usepackage{amssymb,amsthm,tikz}
+%   \usetikzlibrary{arrows.meta,fit,backgrounds}
+%   \newtheorem{proposition}{Proposition}
+% Configuraciones A (Martello) y B (industrial): macros \cfgA y \cfgB
+\providecommand{\cfgA}{\textsc{A}}
+\providecommand{\cfgB}{\textsc{B}}
+\section{Method}
+\label{sec:method}
+
+The method treats bin packing as the generation and the recombination of bin patterns. A
+pattern is the load of one bin, described by the number of boxes of each type that it contains.
+In a first phase, a sequential construction heuristic is run many times while its priorities
+are adjusted, and every bin that it produces is stored as a pattern (Section~\ref{sec:m-pool}). In a second phase, a set
+covering or set partitioning model chooses, among the stored patterns, the combination that
+packs all the boxes in the fewest bins: covering when removing a box from a bin keeps it
+feasible, partitioning when it does not (for example, under vertical support). The model can mix patterns that come from different iterations, which no single
+iteration of the search can do, and its LP relaxation proves when the pool contains nothing better than the incumbent solution. Figure~\ref{fig:overview} shows the pipeline.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=1.1cm, text width=2.5cm, fill=white, inner sep=3pt},
+  pool/.style={box, fill=blue!8, draw=blue!60!black},
+  box2/.style={box, minimum height=1.6cm},
+  arr/.style={-{Stealth[length=5pt]}, thick},
+  lab/.style={font=\scriptsize, fill=white, inner sep=1pt},
+  phase/.style={draw=black!45, dashed, rounded corners=4pt, inner sep=8pt}
+]
+% Phase 1: search
+\node[box]  (inst)   at (1.4,5.3)  {Instance\\ $d_t,\ v_t,\ (L,W,H)$};
+\node[box]  (constr) at (7.0,5.3)  {Sequential construction\\ profits $p_t$};
+\node[box]  (swo)    at (12.9,5.3) {Squeaky wheel\\ update weights $\omega_t$};
+\node[box]  (bsg)    at (7.0,3.0)  {BSG loads one bin\\ ($\tau$~s per call)};
+\node[pool] (pool)   at (1.4,3.0)  {Pattern pool $\mathcal{P}$\\ distinct bin loads};
+\draw[arr] (inst) -- (constr);
+\draw[arr] ([yshift=4pt]constr.east) -- node[lab,above]{solution $S$} ([yshift=4pt]swo.west);
+\draw[arr] ([yshift=-4pt]swo.west) -- node[lab,below]{new $p_t$} ([yshift=-4pt]constr.east);
+\draw[arr] ([xshift=-7pt]constr.south) -- node[lab,left]{boxes left} ([xshift=-7pt]bsg.north);
+\draw[arr] ([xshift=7pt]bsg.north) -- node[lab,right]{bin} ([xshift=7pt]constr.south);
+\draw[arr] (bsg.west) -- node[lab,above]{harvest} (pool.east);
+\draw[arr] (constr.south west) -- node[lab,above,pos=0.45]{bins of $S$} (pool.north east);
+% Phase 2: recombination
+\node[box2] (lp)     at (1.4,-0.3)  {LP of the cover on $\mathcal{P}$\\ value $z$, duals $\lambda_t$};
+\node[box2] (fix)    at (4.55,-0.3) {Reduced-cost fixing:\\ drop $r_j > |S^*|-1-z$};
+\node[box2] (milp)   at (7.7,-0.3)  {MILP on the columns left\\ warm start $S^*$};
+\node[box2] (rep)    at (10.85,-0.3){Repair: remove\\ surplus boxes};
+\node[box2] (out)    at (14.0,-0.3) {Solution};
+\draw[arr] (pool) -- (lp);
+\draw[arr] (lp) -- (fix);
+\draw[arr] (fix) -- (milp);
+\draw[arr] (milp) -- (rep);
+\draw[arr] (rep) -- (out);
+\draw[arr] (rep.north) .. controls +(0,1.1) and +(0.7,1.1) .. ([xshift=0.7cm]lp.north)
+  node[pos=0.5,lab,above]{repeat while it improves};
+\node[lab,align=center,text width=2.5cm] (stop) at (1.4,-2.4) {stop if $\lceil z\rceil\ge|S^*|$:\\ $S^*$ is best in $\mathcal{P}$};
+\draw[arr] (lp.south) -- (stop.north);
+\begin{scope}[on background layer]
+  \node[phase, fit=(inst)(constr)(swo)(bsg)(pool)] (ph1) {};
+  \node[phase, fit=(lp)(fix)(milp)(rep)(out)(stop)] (ph2) {};
+\end{scope}
+\node[anchor=south west, font=\scriptsize\itshape] at (ph1.north west) {Phase 1: search, $80\%$ of the budget $T$};
+\node[anchor=north west, font=\scriptsize\itshape] at (ph2.south west) {Phase 2: recombination, the time left};
+\end{tikzpicture}
+\caption{Overview of the method. The construction loads the bins one by one with BSG using the
+profits $p_t$ of the box types; the squeaky wheel loop changes the profits from one construction
+to the next. Every bin that BSG returns, and optionally other complete loads that it explored
+(harvest), are stored in the pool $\mathcal{P}$. The recombination phase solves the LP
+relaxation of the set covering model over $\mathcal{P}$, removes the columns that cannot be in a
+better solution and solves the remaining MILP, warm started with the best solution $S^*$.}
+\label{fig:overview}
+\end{figure}
+
+\subsection{Notation}
+\label{sec:m-notation}
+
+The bins are identical, with dimensions $L\times W\times H$ and volume $V=LWH$. We keep the notation of
+Section~\ref{sec:problem} for the box types: there are $m$ types, type $t$ has volume $v_t$ and $d_t$ boxes, and
+$B$ denotes the set of the $n=\sum_t d_t$ boxes. A \emph{load} $\ell\subseteq B$ is a set of boxes placed
+in a bin without overlaps and, when required, with vertical support, and its \emph{pattern} is the vector $a\in\mathbb{Z}_{\ge 0}^{m}$ whose component $a_t$
+is the number of boxes of type $t$ in $\ell$. Since boxes of the same type are interchangeable, the recombination
+works with patterns; if $\ell\subseteq\ell'$, the pattern of $\ell$ is componentwise at most that of $\ell'$. A vector
+$a\le d$ is \emph{feasible} if there is a load with pattern $a$. A solution $S$ is a list of loads whose patterns add up to $d$, and $|S|$ is the
+number of bins. The search stops early when $|S|$ reaches the lower bound $\mathrm{LB}$ of
+Section~\ref{sec:problem}.
+
+\subsection{Loading one bin with BSG}
+\label{sec:m-bsg}
+
+Each bin is loaded by BSG, a beam search guided by a greedy algorithm \citep{Araya2014,Araya2017}. BSG fills the maximal free spaces of the bin
+\citep{Parreno2008}, starting from one corner, with blocks, cuboid arrangements of boxes obtained by joining boxes along the axes \citep{Fanslau2010,Araya2014}.
+The blocks that fit in the selected space are ranked with the VCS evaluation function of \citet{Araya2017}, in which we replace the volume of a block by its profit,
+the sum of the profits $p_t$ of its boxes (Section~\ref{sec:m-construct}). The greedy algorithm places the best ranked block until no space can hold one; the beam search
+branches on the best ranked blocks, evaluates each child by its greedy completion, and returns the best load found, and it is repeated with increasing beam width
+until its time limit. \ref{app:bsg} gives the details and the role of the parameters $f_{\min}$, $N_{\max}$, $\alpha$, $\beta$, $\gamma$ and $q$ (Table~\ref{tab:params}).
+
+In what follows, $\textsc{LoadBin}(R,p,\tau)$ denotes one such search of $\tau$ seconds over the set
+$R\subseteq B$ of boxes that are still unplaced, with box profits $p$. It returns a load $\ell\subseteq R$, its pattern
+$a$, and the positions of its boxes. The time $\tau$ covers the search and not the generation of the blocks, which costs a
+fixed overhead of the order of two milliseconds per call. With very short limits BSG may end before completing
+any greedy run; in that case one greedy run is completed without time limit, so that \textsc{LoadBin} always returns
+a non-empty load when some box fits.
+
+\subsection{Sequential construction with box profits}
+\label{sec:m-construct}
+
+The construction (Algorithm~\ref{alg:construct}) fills the bins one at a time. In each step
+BSG loads a bin with the boxes that are still unplaced, and the boxes that it places are removed
+from the instance. The loader is guided by profits instead of volumes. The profit of a box of
+type $t$ is
+\begin{equation}
+\label{eq:profit}
+p_t \;=\; V\left(\frac{v_t}{V}\right)^{\kappa},\qquad \kappa\ge 1 .
+\end{equation}
+With $\kappa=1$ the profit is the volume, and BSG maximises the filling of each bin. With
+$\kappa>1$ a large box is worth more than its volume, so a bin that holds one more large box is
+preferred to a bin with the same volume made of small boxes. Large boxes therefore tend to be loaded first,
+and the small ones, which fill the gaps best, remain for the bins that follow. The exponent $\kappa$ is a parameter of the method: its tuned value is
+$\kappa=1.55$ for the benchmark of \citet{Martello2000} and $\kappa=1$ for the industrial instances (Section~\ref{sec:m-params}).
+
+\begin{algorithm}[!htbp]
+\caption{$\textsc{Construct}(p)$}
+\label{alg:construct}
+\begin{algorithmic}[1]
+\Require boxes $B$, box profits $p$, time per bin $\tau$
+\Ensure a solution $S$
+\State $R\gets B$;\quad $S\gets\emptyset$
+\While{$R\neq\emptyset$}
+  \State $(\ell,a)\gets \textsc{LoadBin}(R,p,\tau)$ \Comment{BSG, profit-guided}
+  \State store $a$ in the pool $\mathcal{P}$ \Comment{with the positions of $\ell$}
+  \State $R\gets R\setminus\ell$;\quad append $\ell$ to $S$
+\EndWhile
+\State \Return $S$
+\end{algorithmic}
+\end{algorithm}
+
+The construction ends after at most $n$ iterations: every box fits in an empty bin, and \textsc{LoadBin} then returns a non-empty load.
+
+\subsection{Squeaky wheel optimisation of the box profits}
+\label{sec:m-swo}
+
+A single construction leaves a few bins with little load, usually the last ones, and the box
+types that end up there depend on the profits. Squeaky wheel optimisation \citep{Joslin1999} repeats
+a construction, analyses the result and raises the priority of the troublesome elements.
+Here the elements are the box types, and the troublesome ones are those whose boxes ended up in poorly
+filled bins. We use the update rule of \citet{Lim2012}, which has no parameters. Algorithm~\ref{alg:swo} describes the loop.
+
+Let $\omega_t$ be a weight of type $t$, initially one, so that the profit used in a construction is
+$\omega_t\,p_t$ with $p_t$ from \eqref{eq:profit}. Let $S$ be the solution of the last construction. The load $\ell\in S$
+fills a fraction $u(\ell)$ of the volume of its bin, and the occupancy seen by type $t$ is the average, over its boxes,
+of the occupancy of the bin that holds each one,
+\begin{equation}
+\label{eq:occupancy}
+\bar u_t \;=\; \sum_{\ell\in S}\frac{a_{t\ell}}{d_t}\,u(\ell),
+\end{equation}
+where $a_{t\ell}$ is the number of boxes of type $t$ in $\ell$. After each construction every weight is updated as $\omega_t\gets\omega_t+1-\bar u_t$.
+A type whose boxes are all in full bins gains almost nothing, and one whose boxes are in nearly empty bins gains almost one.
+The weights accumulate along the iterations. The rule has no parameters and no random element, so runs with different
+seeds differ only through the time limits, which are measured in wall-clock time.
+
+The incumbent $S^*$ is replaced by a new solution when the latter has fewer bins or the same
+number of bins and a smaller volume in its least loaded bin; the second criterion prefers
+solutions that are closer to losing a bin. The loop ends when $|S^*|=\mathrm{LB}$ or when the
+search time limit $T_{\mathrm{s}}$ is reached. The iteration in progress is completed, so the limit can be exceeded
+by the duration of one construction.
+
+\begin{algorithm}[!htbp]
+\caption{$\textsc{SqueakyWheel}(T_{\mathrm{s}})$: learning of the box profits}
+\label{alg:swo}
+\begin{algorithmic}[1]
+\Require instance, $\kappa$, $\tau$, search time limit $T_{\mathrm{s}}$
+\Ensure incumbent $S^*$ and pool $\mathcal{P}$
+\State $\omega_t\gets 1$ for all $t$;\quad $S\gets \textsc{Construct}(p)$;\quad $S^*\gets S$
+\While{$|S^*|>\mathrm{LB}$ \textbf{and} time $<T_{\mathrm{s}}$}
+  \ForAll{types $t$}
+    \State $\bar u_t\gets\sum_{\ell\in S}(a_{t\ell}/d_t)\,u(\ell)$;\quad $\omega_t\gets\omega_t+1-\bar u_t$
+  \EndFor
+  \State $S\gets \textsc{Construct}(\omega\cdot p)$
+  \If{$S$ is better than $S^*$} $S^*\gets S$ \EndIf
+\EndWhile
+\State \Return $S^*$, $\mathcal{P}$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Pattern pool}
+\label{sec:m-pool}
+
+Every bin returned by \textsc{LoadBin} during the construction and the squeaky wheel loop is
+stored in the pool $\mathcal{P}$. A pattern is stored once, whichever iteration produced it, and
+the pool keeps the positions of the boxes of the first load found with that pattern. A pattern
+in the pool is therefore always feasible, and a load is available for it.
+
+\paragraph{Harvest.}
+Each call to BSG executes many greedy completions, each of which is a complete load of a bin, but only the best one is returned.
+Optionally, the harvest also adds to the pool up to $K$ of the other loads of the call: the most loaded among those whose occupied volume
+reaches a fraction $\theta$ of the largest one of the call and whose pattern is not yet in the pool. These loads are built under the same state
+as the one that BSG returns, with the same unplaced boxes, so they are valid columns, although the construction does not use them.
+The harvest does not change any decision of BSG and costs some time per call. Configuration \cfgA{} keeps $K=8$ loads per call with
+$\theta=0.8947$ and \cfgB{} does not harvest (Table~\ref{tab:params}); its net effect on the total number of bins is negligible (Section~\ref{sec:e-ablation}).
+
+\subsection{Recombination by set covering or partitioning}
+\label{sec:m-cover}
+
+Let the columns $j\in\mathcal{P}$ be the patterns of the pool, with $a_{tj}$ boxes of type $t$ in
+pattern $j$. The recombination solves
+\begin{align}
+\min\ & \sum_{j\in\mathcal{P}} x_j \label{eq:obj}\\
+\text{s.t.}\ & \sum_{j\in\mathcal{P}} a_{tj}\,x_j \ge d_t \quad \forall t, \label{eq:cover}\\
+& x_j\in\mathbb{Z}_{\ge 0}\quad\forall j, \label{eq:int}
+\end{align}
+where $x_j$ is the number of bins loaded with pattern $j$. The constraints are covering rather than
+partitioning constraints: a combination of patterns may contain a box type more often than
+demanded, and the surplus boxes are removed afterwards (see the repair step below), as in the set covering
+heuristic of \citet{Monaci2006} and in the set covering formulations for container loading
+\citep{Che2011,Wei2015}. Variables are
+general integers because the same pattern can be used in several bins. When removing a box can make
+a load infeasible, as with vertical support (Section~\ref{sec:m-ext}), \eqref{eq:cover} is
+replaced by the equalities $\sum_j a_{tj}x_j=d_t$ (\emph{partitioning model}); no box is then
+removed and the repair step is not needed.
+
+\paragraph{LP relaxation and pool bound.}
+Let $z$ be the optimal value of the LP relaxation of \eqref{eq:obj}--\eqref{eq:int} and
+$\lambda$ an optimal dual solution, with one price $\lambda_t$ per box type ($\lambda\ge 0$ in the
+covering model, free in the partitioning model). The reduced
+cost of column $j$ is
+\begin{equation}
+\label{eq:rc}
+r_j \;=\; 1-\sum_t a_{tj}\,\lambda_t \;\ge\; 0 .
+\end{equation}
+
+\begin{proposition}
+\label{prop:fix}
+(i) Every solution of \eqref{eq:obj}--\eqref{eq:int} has at least $\lceil z\rceil$ bins.
+(ii) If a solution has at most $U$ bins, then $x_j=0$ for every column $j$ with $r_j>U-z$.
+\end{proposition}
+The proof is given in \ref{app:proofs}.
+
+Part (ii) is reduced-cost fixing \citep{Wolsey1998}. The proposition refers to the
+columns of the pool and says nothing about patterns that the pool does not contain, so $\lceil
+z\rceil$ is a bound on what the pool can offer, not a lower bound on the optimum of the
+instance.
+
+\paragraph{Procedure.}
+Algorithm~\ref{alg:recombine} starts from the incumbent $S^*$ of the search and looks for a
+solution with at most $U=|S^*|-1$ bins. The patterns of $S^*$ are added to the pool, and the LP is
+solved. If $\lceil z\rceil\ge|S^*|$, part (i) shows that the pool holds no better solution and
+the procedure stops, so that the MILP is not needed
+(Section~\ref{sec:e-ablation} reports in which fraction of the runs this happens). Otherwise, the
+columns with $r_j>U-z$ are removed by part (ii), and the MILP is solved on the remaining columns
+plus the columns of $S^*$, which are kept so that $S^*$ gives a feasible starting point for the
+solver. The MILP returns an integer vector $x$, from which the repair step builds a solution. If
+that solution has fewer bins than $S^*$, it becomes the new incumbent and the procedure starts
+again with the new $U$; otherwise it stops. The time limit $T_{\mathrm{milp}}$ is shared
+by all the repetitions.
+
+\paragraph{Repair.}
+Given $x$, take $x_j$ copies of the load of every pattern $j$ with $x_j>0$. For each type $t$ with
+a surplus $e_t=\sum_j a_{tj}x_j-d_t>0$, remove $e_t$ boxes of that type, taking them from the
+copies that come last in a fixed order. The loads that become empty are discarded. A load that
+loses a box remains feasible, because removing a box cannot create an overlap, so the result is a
+valid solution with at most $\sum_j x_j$ bins. This holds only when no box needs another box below it;
+with a vertical support requirement the removal could leave a box without support, and the
+partitioning model is used instead (Section~\ref{sec:m-ext}).
+
+\begin{algorithm}[!htbp]
+\caption{$\textsc{Recombine}(S^*,\mathcal{P},T_{\mathrm{milp}})$}
+\label{alg:recombine}
+\begin{algorithmic}[1]
+\Require incumbent $S^*$, pool $\mathcal{P}$, time limit $T_{\mathrm{milp}}$
+\Ensure a solution with $|S|\le|S^*|$
+\State add the patterns of $S^*$ to $\mathcal{P}$;\quad $S\gets S^*$
+\Loop
+  \State solve the LP relaxation of \eqref{eq:obj}--\eqref{eq:int} on $\mathcal{P}$; get $z$ and $\lambda$
+  \If{$\lceil z\rceil\ge|S|$} \State \Return $S$ \Comment{pool bound (i)}
+  \EndIf
+  \State $U\gets|S|-1$
+  \State $\mathcal{P}'\gets\{j: r_j\le U-z\}\ \cup$ columns of $S$ \Comment{fixing (ii)}
+  \State solve \eqref{eq:obj}--\eqref{eq:int} on $\mathcal{P}'$ with warm start $S$ within the time left; get $x$
+  \State $S'\gets\textsc{Repair}(x)$
+  \If{$|S'|<|S|$} $S\gets S'$ \Else \State \Return $S$ \EndIf
+\EndLoop
+\end{algorithmic}
+\end{algorithm}
+
+
+\subsection{Overall algorithm}
+\label{sec:m-overall}
+
+The method puts the two phases together under a single time budget $T$. Phase 1 runs the squeaky wheel loop with a search time limit
+$T_{\mathrm{s}}=0.8\,T$, which builds the incumbent and fills the pool; Phase 2 receives the rest of the budget, $T_{\mathrm{milp}}=\max\{0.5,\,T-t_{\mathrm{e}}\}$ seconds, where $t_{\mathrm{e}}$ is the
+time elapsed at the end of Phase 1. The search stops earlier when the lower bound is reached, and the recombination as soon as the pool bound proves that the pool holds nothing better, so the runs usually end before $T$
+(on average at 81\% of $T$ in the experiments of Section~\ref{sec:e-mpv}). A construction in progress is not interrupted, so a run exceeds $T$ when a single construction takes longer than the search limit (Section~\ref{sec:e-large}). The result is checked box by box before it is reported.
+The method always returns a valid packing of all the boxes with at most $|S^*|$ bins, where $S^*$ is the best solution of the squeaky wheel loop.
+When the LP bound stops the recombination, the incumbent is optimal for the pool, not necessarily for the instance (\ref{app:proofs} gives the proof and the cost of each phase).
+
+\subsection{Rotations, vertical support and load bearing}
+\label{sec:m-ext}
+
+\paragraph{Rotations.}
+With rotations allowed, the generation of blocks includes the six orientations of every box. This
+is the only change: the construction, the squeaky wheel loop, the pool and the recombination do
+not depend on the orientation, because a pattern only counts boxes per type. The lower bound
+used to stop the search is the continuous bound.
+
+\paragraph{Vertical support.}
+With the support requirement of Section~\ref{sec:problem}, only BSG and the recombination change.
+Inside a block, one sub-block is stacked on another only if the lower one has a flat top that
+covers the whole base of the upper one. A block placed above the floor is accepted only if every
+box of its bottom layer has at least 70\% of its base area resting directly on the top
+faces of the boxes below. The check is made when a block is placed, so every load that BSG returns,
+and every harvested load, satisfies it. The recombination uses the partitioning model, so that no
+box is removed from a load. The rest of the method is unchanged.
+Configuration \cfgB{} runs the whole pipeline on the industrial instances, with the squeaky wheel loop and the partitioning recombination but without harvest (Section~\ref{sec:e-ind}).
+
+\paragraph{Load bearing and weight limit.}
+The load bearing constraint of Section~\ref{sec:problem} is also enforced inside BSG: a block is generated only if none of its boxes is overloaded, and it is placed
+only if, once its weight is propagated down through the boxes already in the bin, no box exceeds its capacity. With a weight limit per bin, the blocks heavier
+than the remaining capacity are not considered. Every load that BSG returns therefore satisfies both constraints, and since the partitioning model does not
+remove boxes, the rest of the method is unchanged. \ref{app:lbimpl} describes the computation of the loads.
+
+\subsection{Parameters and configurations}
+\label{sec:m-params}
+
+The method has a single time budget $T$ (Section~\ref{sec:m-overall}). All the other choices are parameters that are tuned once for each type of benchmark and then fixed;
+the update rule of the squeaky wheel loop has none. Table~\ref{tab:params} lists them with the values of the two configurations that we use: \cfgA{} for the benchmark of \citet{Martello2000}, with or without rotations,
+and \cfgB{} for the industrial instances with vertical support. Configuration \cfgB{} keeps the evaluation parameters of \cfgA{}
+and does not harvest.
+
+\begin{table}[!htbp]
+\centering
+\small\setlength{\tabcolsep}{5pt}
+\caption{Parameters of the method: range explored by irace, and the values of configurations \cfgA{} and \cfgB{}. $\kappa$: profit exponent; $\tau$: BSG time per bin; $K$, $\theta$: size and threshold of the harvest ($K=0$: no harvest);
+$\alpha,\beta,\gamma,q$: parameters of the evaluation function of BSG; $f_{\min}$, $N_{\max}$: minimum fill fraction and maximum number of blocks. The parameters of the evaluation function were tuned only for \cfgA{}. The time budget $T$ is the only
+parameter that the user chooses. The minimum support of 70\% is part of the problem (Section~\ref{sec:problem}).}
+\label{tab:params}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Parameter & Symbol & Range & \cfgA{} & \cfgB{}\\
+\midrule
+Profit exponent & $\kappa$ & $[1,3]$ & 1.5547 & 1\\
+Time per bin (s) & $\tau$ & $[0.002,0.05]$ ($[0.05,2]$ for \cfgB{}) & 0.0033 & 2\\
+Harvest size & $K$ & $[0,30]$ & 8 & 0\\
+Harvest threshold & $\theta$ & $[0.8,1]$ & 0.8947 & ---\\
+Evaluation function of BSG & $\alpha$ & $[0,4]$ & 0.2884 & \multirow{4}{*}{$\left.\vphantom{\begin{array}{c}0\\0\\0\\0\end{array}}\right\}$ as \cfgA{}}\\
+ & $\beta$ & $[0.5,4.75]$ & 3.4185 & \\
+ & $\gamma$ & $[0,1]$ & 0.8542 & \\
+ & $q$ & $[0,0.088]$ & 0.0115 & \\
+Minimum fill fraction of a block & $f_{\min}$ & $\{0.98,1\}$ & 1 & 0.98\\
+Maximum number of blocks & $N_{\max}$ & $[500,20000]$ & 997 & 500\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Parameter tuning.}
+We tuned the parameters with irace \citep{LopezIbanez2016}, with the number of bins as cost, on instances that are not reported: for \cfgA{}, 240 generated
+instances with the distribution of the benchmark of \citet{Martello2000}; for \cfgB{}, 64 instances built by resampling the boxes of the industrial instances of
+\citet{Elhedhli2019}, with 70\% support and the partitioning recombination (\ref{app:tuning} gives the protocol). For \cfgB{} the initial configuration given to irace
+ranked first, so \cfgB{} is that configuration.
+The two tunings point in opposite directions. On the instances of \citet{Martello2000} irace chose $\tau=3.3$~ms, near the lower end of the range it explored (2 to 50~ms), so it preferred many quick constructions to a better load of each bin; with many boxes per bin the time per bin went to the upper end of its range (2~s, about 600 times more), so the search inside each bin pays off there.
+
+\paragraph{Implementation.}
+The method is implemented in C++ on top of the
+Metasolver framework, with HiGHS 1.15.1 \citep{Huangfu2018} as the LP and MILP solver; the recombination is
+compiled only when HiGHS is available. The implementation is available in the repository of the project (see ``Data and code availability'').
+% Seccion de experimentos del paper de bin packing 3D (BSG_BPP), version con una configuracion por tipo de benchmark (plan v2).
+% Las tablas tables/v2_*.tex las genera tools/analysis/make_tables_v2.py desde los resultados.
+\providecommand{\cfgA}{\textsc{A}}
+\providecommand{\cfgB}{\textsc{B}}
+
+\section{Computational experiments}
+\label{sec:experiments-bpp}
+
+Section~\ref{sec:e-setup} describes the instances, the configurations and the protocol. Section~\ref{sec:e-mpv} compares the method with the literature on the
+benchmark of \citet{Martello2000}, with fixed orientation and with rotations, and measures the contribution of each component.
+Section~\ref{sec:e-ind} applies the method to industrial instances with vertical support, Section~\ref{sec:e-large} to large instances without support, and Section~\ref{sec:e-lb} to industrial instances with load bearing.
+Additional tables are in \ref{app:tables}.
+
+\subsection{Experimental setup}
+\label{sec:e-setup}
+
+\paragraph{Instances.}
+The benchmark of \citet{Martello2000} has eight classes, four sizes ($n\in\{50,100,150,200\}$) and ten instances per
+class and size. We use the 240 instances of classes 1 and 4--8 and, separately, the 80 instances of classes 2 and 3. In classes 1 to 3 the dominant box type is the same
+box with its dimensions permuted (thin in width, height or depth), so some articles, such as \citet{Faroe2003} and \citet{Crainic2009}, report only classes 1 and 4--8, and others, such as \citet{Lodi2002} and \citet{Goncalves2013},
+report the eight classes; we give both totals. With fixed orientation the three classes are not equivalent for a constructive method,
+since the loader fills the bin from the floor. The bins of this benchmark hold few boxes: 4.1 per bin on average in the best published solutions, from 1.7 in class 4 to 8.6 in class 7. We also use a blind set of 128 instances generated with the distribution of the benchmark
+(eight classes, four sizes, four instances each). A development set of 240 generated instances of classes 1 and 4--8, disjoint from all of these,
+was used to tune the parameters (Section~\ref{sec:m-params}), and 80 generated instances of classes 2 and 3, with the same generator and seeds of the same form, were used only to compare the two update rules below. The industrial instances are the 160 files that Elhedhli, Gzara and Yildiz sent us on request \citep{Elhedhli2019} (four
+classes, $n$ from 50 to 2000, five instances per cell), with the pallet of $1200\times 800\times 2055$~mm of the article; we keep the orientation of the boxes fixed. Their lower
+bounds agree with those that the article reports instance by instance (its Tables A.1--A.4) in 151 of the 160 instances; since the correspondence
+is not certain for the other nine, we compare means per cell, and pair the instances only where the bounds agree. Finally, the 315 instances of \citet{Feng2015} have $n$ from 100 to 5000, a container of $20\times8\times8$~ft, six orientations
+and no support requirement (Section~\ref{sec:e-large}). In these two sets the bins hold many boxes: 132 and 136 per bin on average in our solutions. The 30 industrial instances of \citet{Croci2026} are described in Section~\ref{sec:e-lb}.
+
+\paragraph{Configurations.}
+We use configuration~\cfgA{} for the benchmark of \citet{Martello2000} and \cfgB{} for the industrial instances (Table~\ref{tab:params}; Section~\ref{sec:m-params}).
+The runs of \cfgA{} in Section~\ref{sec:e-mpv} differ only in the value of the time budget $T$. As a control we run the squeaky wheel loop alone (``S''): the same parameters
+as \cfgA{}, without the harvest or the recombination, with a time limit of $0.81\,T$, because the runs of \cfgA{} end on average at 81\% of $T$. S therefore
+runs for about as long as \cfgA{}: 3.1 against 3.3~s for $T=4$~s, and 75 against 80~s for $T=100$~s, on the original instances.
+
+
+\paragraph{Machine and protocol.}
+The experiments ran on an Intel Core i5-14400 under Windows 11, four runs at a time, each with one thread; times are
+wall-clock and include the generation of blocks. Running four instances at a time does not change the times: on the first instance of each size of classes 1 and 4--8 (24 instances, seed~1), run with one process at a time, the mean times of \cfgA{} with $T=14$~s and $T=100$~s and of the control S with $T=100$~s are within 1.1\% of those of the runs with four processes (ratios 1.005, 1.011 and 1.000), and the totals differ by at most one bin. Unless stated otherwise, each configuration is run with three seeds; we report the total
+number of bins over a set (mean and standard deviation over the seeds) and compare configurations by the two-sided Wilcoxon signed-rank test on the means per instance,
+without correction for multiplicity. The tests are therefore exploratory: we interpret only the effects that repeat in several samples, and we read single $p$-values between 0.01 and 0.05 as indications rather than proofs. The parameters of the configurations were chosen on instances that are not reported
+(for \cfgB{}, on instances built by resampling the boxes of the reported industrial instances, so they are not independent of them; the instances of \citet{Feng2015}, on which \cfgB{} runs with the same parameter values, serve as an untuned check). The structure of the method
+was developed while looking at the original instances of classes 1 and 4--8. The blind set served as a validation set: we used it to check the tuned configuration, and no parameter was tuned on it. Classes 2 and 3 took no part in any decision and are the only test set.
+Every solution was checked by an independent program for containment, overlap, completeness and, in the industrial instances, support (and, in Section~\ref{sec:e-lb}, load bearing and weight).
+The options of each configuration are in Table~\ref{tab:e-commands}; the code and the result files are described in the section ``Data and code availability''.
+
+\paragraph{Literature.}
+We compare with the totals published by \citet{Mahvash2018} (column generation), \citet{Goncalves2013} (BRKGA, together
+with GVND and the other methods of their Table~8), \citet{Zhu2012SD} (space defragmentation, SD), \citet{Elhedhli2019} (column generation over layers, LCGA) and \citet{Feng2015} (their hybrid genetic algorithm HGA-L).
+\citet{Feng2015} also report results on the benchmark of \citet{Martello2000}, but on instances that they generated themselves, so we do not compare with them there.
+Only \citet{Elhedhli2019} publish results per instance, for the industrial instances; the other comparisons are by totals and without paired tests.
+The methods ran on different processors, so we scale their times to our machine with a rule of three on the single-thread rating of PassMark \citep{PassMark},
+a public score of the speed of one thread of a processor: a time $t$ measured on a processor of rating $R$ is reported as $t\,R/3741$ seconds,
+where 3741 is the rating of our processor (Table~\ref{tab:e-scaled}; the processors, ratings and reported times are in Table~\ref{tab:e-machines} of \ref{app:tables}).
+The scaling is approximate. The times of GVND and SD are time limits and not means, and \citet{Mahvash2018} report no time with fixed orientation and do not give the model of their processor; their time with rotations is scaled with the ratings of two Intel processors of 2.2~GHz, which gives 107 to 137~s.
+BRKGA evaluates its population in parallel with OpenMP, with an almost linear speed-up with the number of cores (Section~2.4 of \citet{Goncalves2013}), on a four-core processor,
+so its reported time is wall-clock time. We therefore give a range for BRKGA, from the scaled wall-clock time to four times that time,
+which is what one core would need if the speed-up were linear; the article does not say how many threads were used.
+On classes 1 and 4--8, BRKGA also finds its best solution after 6.3~s on average (Table~8 of \citet{Goncalves2013}), which is about 2.0~s of wall-clock time on our machine.
+A preprint of the same article \citep{Goncalves2012pre} reports lower totals, 7253 bins on classes 1 and 4--8 and 9772 on the eight classes, with 300 generations instead of 200
+and a mean time to the best solution of 33.4~s on the same processor (10.8~s scaled, wall-clock); we compare with the published article.
+
+\begin{table}[!htbp]
+\centering
+\small\setlength{\tabcolsep}{3.5pt}
+\caption{Total bins on the benchmark of \citet{Martello2000}, on classes 1 and 4--8 and on the eight classes (Cl.~1--8), with fixed orientation and with rotations; a dash means that no value is reported.
+Time: mean per instance on classes 1 and 4--8, scaled to our machine by the rule of three on the PassMark single-thread rating ($t\,R/3741$); for GVND and SD (space defragmentation) it is the time limit.
+Ours: \cfgA{}, mean over three seeds (with standard deviation on classes 1 and 4--8) and mean time of the runs. $^\ast$BRKGA evaluates its population in parallel: the range goes from its scaled wall-clock time to four times that time (one core, assuming a linear speed-up on the four cores of its processor). $^\ddagger$Mean CPU time that \citet{Mahvash2018} report with rotations (306~s; Intel, 2.2~GHz, model not given), scaled with the ratings of two Intel processors of 2.2~GHz (1302 and 1678; Table~\ref{tab:e-machines}); they report no time with fixed orientation. With rotations, BRKGA is omitted because its averages are below the lower bound of \citet{Mahvash2018} in three cells.}
+\label{tab:e-scaled}
+% Generado por tools/analysis/make_tables_v2.py; no editar a mano.
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{Fixed orientation} & \multicolumn{3}{c}{Rotations}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Method & Cl.~1, 4--8 & Cl.~1--8 & Time (s) & Cl.~1, 4--8 & Cl.~1--8 & Time (s)\\
+\midrule
+\citet{Mahvash2018} & 7252 & 9766 & --- & 6854 & 9013 & 107--137$^\ddagger$\\
+BRKGA/VND \citep{Zudio2018} & 7253 & 9771 & 59.1 & --- & --- & ---\\
+BRKGA \citep{Goncalves2013} & 7258 & 9777 & 13.6--54.5$^\ast$ & --- & --- & ---\\
+SD \citep{Zhu2012SD} & 7269 & 9795 & 9.7 & --- & --- & ---\\
+LCGA \citep{Elhedhli2019} & 7284 & --- & 1.4 & --- & --- & ---\\
+GVND \citep{Parreno2010} & 7286 & 9813 & 13.0 & --- & --- & ---\\
+\midrule
+\cfgA{}, $T=14$ s (ours) & $7254.3\pm 2.1$ & 9774.3 & 11.2 & $6841.3\pm 0.6$ & 9007.0 & 10.7\\
+\cfgA{}, $T=100$ s (ours) & $7249.0\pm 1.0$ & 9767.3 & 79.6 & $6833.0\pm 3.0$ & 8991.7 & 75.2\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Benchmark of Martello et al.}
+\label{sec:e-mpv}
+
+\paragraph{Comparison with the literature.}
+Table~\ref{tab:e-scaled} compares \cfgA{} with the published totals. With fixed orientation and $T=14$~s (11.2~s on average), \cfgA{} obtains 7254.3 bins on classes 1 and 4--8, 3.7 fewer than BRKGA
+(1.3 more than its preprint with 300 generations), which needs between 13.6 and 54.5~s on our machine, and 1.3 more than BRKGA/VND \citep{Zudio2018}, which needs 59.1~s; with $T=100$~s it obtains 7249.0, 3.0 below \citet{Mahvash2018} and 4.0 below BRKGA/VND. On classes 2 and 3 it is 4.3 bins above \citet{Mahvash2018} with $T=100$~s (2518.3 against 2514),
+so on the eight classes it comes within 1.3 bins of them (9767.3 against 9766). The differences with fixed orientation are of a few bins, small compared with what machines and numbers of runs can change, so we read them as ties with the best published methods.
+With rotations, \cfgA{} is 12.7 bins below \citet{Mahvash2018} on classes 1 and 4--8 with $T=14$~s and 21.0 below with $T=100$~s, in 10.7 and 75.2~s per instance against 107 to 137~s;
+on the eight classes it is 6.0 bins below with $T=14$~s and 21.3 bins (0.24\%) below with $T=100$~s (8991.7 against 9013).
+
+The gap on classes 2 and 3 does not come from the update rule. With the configuration given to irace as its starting point (Table~\ref{tab:e-commands}; search limit of 20~s, two seeds),
+a multiplicative update rule with three parameters, tried as an alternative, needs 1.0 bin fewer than the rule of \citet{Lim2012} on classes 2 and 3 (2514.5 against 2515.5; $p=0.16$)
+and ties it on generated instances of the eight classes. Both totals are at the level of \citet{Mahvash2018}, in 22~s per instance, below the 2518.3 of \cfgA{} with $T=100$~s. This difference does not carry over to other instances of the same classes: on 80 development instances of classes 2 and 3 ($T=14$~s, two seeds) the parameters selected by irace save 4.0 bins against those of the starting configuration with the rule of \citet{Lim2012} ($p=0.023$), and the choice of rule changes the total by at most 2.5 bins. So the tuning does not explain the gap in general, and we have not identified its cause on the original instances.
+The results by class and by class and size are in \ref{app:tables} (Tables~\ref{tab:e-lit} and~\ref{tab:e-cells}).
+
+\paragraph{Contribution of the components.}\label{sec:e-ablation}
+\begin{table}[!htbp]
+\centering
+\small\setlength{\tabcolsep}{4pt}
+\caption{Contribution of the components on the 240 original instances (fixed orientation, $T=14$~s, three seeds). Each row adds a component to the previous one. Bins: mean and standard deviation of the total over the seeds; time: mean per instance;
+diff., better/worse and $p$ (Wilcoxon signed-rank test on the means per instance) compare each row with the previous one. The row of the squeaky wheel loop is the control S (Section~\ref{sec:e-setup}), with a time limit of $0.81\,T=11.3$~s, and the last row is \cfgA{}, both with the runs of Table~\ref{tab:e-scaled}; the construction uses the parameters of \cfgA{} except $\kappa$ in the first row.}
+\label{tab:e-ablation}
+% Generado por tools/analysis/make_tables_v2.py; no editar a mano.
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Configuration & Bins & Time (s) & Diff. & Better/worse & $p$\\
+\midrule
+Construction, $\kappa=1$ & $7567.3\pm 2.9$ & 0.09 & & &\\
+Construction, $\kappa=1.55$ ($\kappa$ of A) & $7378.3\pm 3.1$ & 0.10 & $-$189.0 & 147/8 & $9\cdot 10^{-25}$\\
++ squeaky wheel loop (control S, $T=14$ s) & $7259.0\pm 1.7$ & 10.59 & $-$119.3 & 121/0 & $2\cdot 10^{-24}$\\
++ recombination ($T=14$ s) & $7254.7\pm 0.6$ & 10.75 & $-$4.3 & 8/2 & 0.027\\
++ harvest (= A, $T=14$ s) & $7254.3\pm 2.1$ & 11.23 & $-$0.3 & 6/6 & 1.00\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:e-ablation} adds the components one at a time with $T=14$~s. Guiding BSG by $v^{1.55}$ instead of the volume saves 189.0 bins in a single construction (better in 147 instances, worse in 8), and the squeaky wheel loop saves 119.3 more
+without worsening any instance. The recombination saves 4.3 bins ($p=0.027$, an indication under our protocol) and the harvest changes the total by 0.3 bins ($p=1.00$). The harvest enlarges the pool but also takes search time; we keep it because irace selected a non-zero harvest size for \cfgA{}.
+The gain of the recombination with the harvest is clear only with the shortest budget: against the loop alone run for the same time, it saves 6.7 bins with $T=4$~s ($p=0.0035$) and 4.7 with $T=14$~s ($p=0.029$) on classes 1 and 4--8, and at most 3 bins, with $p>0.05$, with larger budgets, on classes 2 and 3 and on the blind set (Table~\ref{tab:e-sets} in \ref{app:tables}).
+It costs little time: in 80 to 87\% of the runs with fixed orientation the recombination ends at once, because the incumbent is at the lower bound or the first LP proves that the pool holds no better solution, so no integer program is solved; the MILP improves the incumbent in at most 2.9\% of the runs (4.6\% with rotations) and never worsens it.
+
+\subsection{Industrial instances with vertical support}
+\label{sec:e-ind}
+
+\paragraph{Comparison with LCGA.}
+
+
+With 70\% support on every box the covering model cannot be used, but the partitioning model can. Configuration \cfgB{} (Table~\ref{tab:params}) has $\kappa=1$, $\tau=2$~s per bin and a budget of $T=30$~s (its tuning is described in Section~\ref{sec:m-params}). For $n\ge 500$ it obtains 722.7 bins over the 16 cells against 768.0 for LCGA (5.9\% fewer; below in 11 cells, equal in 5, above in none),
+in 25.8~s per instance against 268~s for LCGA (608~s as reported, scaled with the rule of Section~\ref{sec:e-setup}; rating in Table~\ref{tab:e-machines}), about ten times faster (Table~\ref{tab:e-ind}). On the 80 smaller instances it obtains 110.0 bins against 115.0 (4.3\% fewer; below in 2 cells, equal in 14), in 3.8~s against 8.8~s (19.9~s as reported), and over the 32 cells our total is 5.7\% below (832.7 against 883.0). On the 151 instances whose lower bound agrees with the one reported for LCGA, the comparison can be paired: \cfgB{} needs 802.7 bins against 851.0, and it is better in 49 instances and worse in 1 ($p=3\cdot 10^{-12}$); for $n\ge 500$, 706.7 against 750.0, better in 44 and worse in 1 ($p=3\cdot 10^{-11}$).
+Two caveats apply. First, LCGA does not impose the support on every box (see below). Second, it allows a tolerance of 5~mm in the heights, whereas we require exact contact. In both respects our setting is the stricter one.
+
+\begin{table}[!htbp]
+\centering
+\small\setlength{\tabcolsep}{4pt}
+\caption{Industrial instances: mean number of bins per instance in each cell (five instances) of class and number of boxes $n$, shown for $n\ge 500$; the sums are totals over the instances, and those for $n<500$ cover the cells of 50 to 200 boxes; ours is configuration \cfgB{} (mean of three seeds) and LCGA is \citet{Elhedhli2019}. The four classes are those of the instance generator of \citet{Elhedhli2019}, which differ in the distribution of the volumes of the boxes.
+The lower value of each pair of cells is in bold. $^\dagger$Mean time per instance, with the time of LCGA scaled to our machine (Section~\ref{sec:e-setup}; 608~s as reported).}
+\label{tab:e-ind}
+% Generado por tools/analysis/make_tables_v2.py; no editar a mano.
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & \multicolumn{4}{c}{Ours (B)} & \multicolumn{4}{c}{LCGA}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Class & $n=500$ & 1000 & 1500 & 2000 & $n=500$ & 1000 & 1500 & 2000\\
+\midrule
+1 & \textbf{4.0} & \textbf{8.0} & \textbf{12.1} & 16.0 & 5 & 8.8 & 12.4 & 16\\
+2 & \textbf{4.0} & \textbf{8.0} & 12.0 & 16.0 & 5 & 9 & 12 & 16\\
+3 & 4.0 & 7.0 & \textbf{10.0} & \textbf{13.0} & 4 & 7 & 10.6 & 14\\
+4 & \textbf{3.4} & \textbf{6.0} & \textbf{9.0} & \textbf{12.0} & 4 & 7 & 10 & 12.8\\
+\midrule
+Sum, $n\ge 500$ (80 instances) & \multicolumn{4}{c}{722.7} & \multicolumn{4}{c}{768.0}\\
+Sum, $n<500$ (80 instances) & \multicolumn{4}{c}{110.0} & \multicolumn{4}{c}{115.0}\\
+Sum, all sizes (160 instances) & \multicolumn{4}{c}{832.7} & \multicolumn{4}{c}{883.0}\\
+\midrule
+Time per instance, $n\ge 500$ (s)$^\dagger$ & \multicolumn{4}{c}{25.8} & \multicolumn{4}{c}{268}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Contribution of the components.}\label{sec:e-ind-comp}
+\begin{table}[!htbp]
+\centering
+\small\setlength{\tabcolsep}{4pt}
+\caption{Contribution of the squeaky wheel loop on the 160 industrial instances (70\% support, three seeds): total bins for $n\ge 500$, for $n<500$ and over all instances (mean and standard deviation over the seeds), and mean time per instance.
+The construction is one run of the sequential BSG with the parameters of \cfgB{} ($\kappa=1$, $\tau=2$~s per bin), plus the recombination of its pool. Diff., better/worse and $p$ (Wilcoxon signed-rank test on the means per instance) compare \cfgB{} with the construction. LCGA: sums of the means per cell of \citet{Elhedhli2019}.}
+\label{tab:e-ind-comp}
+% Generado por tools/analysis/an_v3.py; no editar a mano.
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Configuration & $n\ge 500$ & $n<500$ & All & Time (s) & Diff. & Better/worse & $p$\\
+\midrule
+Construction (parameters of \cfgB{}) & 726.7 & 114.0 & $840.7\pm 0.6$ & 10.3 & & &\\
++ squeaky wheel loop (= \cfgB{}) & 722.7 & 110.0 & $832.7\pm 0.6$ & 14.8 & $-8.0$ & 9/0 & 0.005\\
+\midrule
+LCGA \citep{Elhedhli2019} & 768.0 & 115.0 & 883.0 & & & &\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:e-ind-comp} separates the construction from the squeaky wheel loop. The recombination improved none of the 480 runs of \cfgB{}: in 285 the incumbent already met the lower bound, and in the other 195 the first LP proved that the pool held nothing better.
+The loop saves 8.0 bins over the 160 instances (better in 9 instances, worse in none, $p=0.005$), 4.0 of them for $n\ge 500$, but most of the advantage over LCGA comes from the construction: a single sequential BSG run already needs 5.4\% fewer bins than LCGA for $n\ge 500$ (726.7 against 768.0; below in 11 cells, equal in 5, above in none).
+On the 80 smaller instances the construction alone needs 114.0 bins, against 110.0 for \cfgB{} and 115.0 for LCGA.
+
+\paragraph{The support requirement.}
+Table~\ref{tab:e-support} shows the cost of the support requirement and compares the support of our solutions with that of LCGA. Requiring 70\% support on every box costs 7.0 bins (0.8\%) with respect to no requirement ($p=0.002$), and without any requirement only 73.7\% of the boxes have 70\% support (mean support 78.5\%),
+so the requirement has to be imposed explicitly. Lowering it to 50\% saves 2.7 bins (not significant). Raising it is costly: 85\% adds 77.0 bins (9.2\%) and full support adds 702.7 (84.4\%), for a mean support of 94.5\% and 100\% instead of 90.0\%. With a requirement of 85\% \cfgB{} is below LCGA in none of the 16 cells with $n\ge 500$
+(equal in 9, above in 7), and with full support it is above in all 16.
+The solutions of LCGA have a mean support of 90.8\%, close to the 90.0\% of \cfgB{}, but only 78.2\% of their boxes have 70\% support (83.2\% for $n\ge 500$, and 100\% in no instance), a fraction between those of our solutions without requirement and with 50\%.
+With the requirement imposed on every box, \cfgB{} still uses 50.3 bins (5.7\%) fewer than LCGA.
+
+\begin{table}[!htbp]
+\centering
+\small\setlength{\tabcolsep}{4pt}
+\caption{Cost of the support requirement with configuration \cfgB{} ($T=30$~s, 160 industrial instances, three seeds), and support of the solutions of LCGA. Bins: total over the 160 instances (mean and standard deviation over the seeds); change with respect to the requirement of 70\%, in bins and in percentage.
+Mean support and boxes with at least 70\% support (``Boxes $\ge 70\%$''; support of a box: fraction of its base that rests on other boxes or on the floor) are measured on the solutions of the first seed; time: mean per instance.
+$^\S$Means over the 160 instances of the values that \citet{Elhedhli2019} report for each instance (their Tables A.1--A.4), with a tolerance of 5~mm in the heights; time scaled to our machine.}
+\label{tab:e-support}
+\resizebox{\textwidth}{!}{% Generado por tools/analysis/make_tables_v2.py; no editar a mano.
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Support required & Bins & Change vs.\ 70\% & Mean support (\%) & Boxes $\ge 70\%$ (\%) & Time (s)\\
+\midrule
+No requirement & $825.7\pm 0.6$ & $-$7.0 ($-$0.8\%) & 78.5 & 73.7 & 15.0\\
+50\% & $830.0\pm 0.0$ & $-$2.7 ($-$0.3\%) & 86.8 & 83.1 & 15.2\\
+70\% (configuration B) & $832.7\pm 0.6$ & --- & 90.0 & 100.0 & 14.8\\
+85\% & $909.7\pm 1.5$ & +77.0 (+9.2\%) & 94.5 & 100.0 & 18.9\\
+Full support & $1535.3\pm 0.6$ & +702.7 (+84.4\%) & 100.0 & 100.0 & 28.5\\
+\midrule
+LCGA \citep{Elhedhli2019}, as reported$^\S$ & 883.0 & +50.3 (+6.0\%) & 90.8 & 78.2 & 138.5\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Large instances without support}
+\label{sec:e-large}
+
+On the 315 instances of \citet{Feng2015} (Section~\ref{sec:e-setup}; box sides drawn from $[70,100]$, $[50,80]$ and $[30,60]$~cm, about 140 boxes per container by volume) we ran \cfgB{} once per instance with the same parameter values, with rotations and without the support requirement (and therefore with the covering model).
+\citet{Feng2015} report, for HGA-L, the mean wasted volume over the 15 instances of each size, which we convert into a mean number of containers (wasted volume plus the volume of the boxes, divided by the volume of the container).
+\cfgB{} uses 6049 containers in total against 7862.7 for HGA-L (23\% fewer), 11.3\% above the volume lower bound (5437); it ties with HGA-L for $n=100$ and is below it in the other 20 sizes, by 1 container for $n=500$ and by 11.9 for $n=5000$.
+From $n=1750$ on, the first construction already exceeds the search limit, so the result is that of a single construction and a run takes up to 79~s for $n=5000$. The mean time is 41.6~s per instance, against 463~s for HGA-L scaled with the rule of Section~\ref{sec:e-setup} (Table~\ref{tab:e-machines}).
+HGA-L reports means over five runs per instance, so the comparison cannot be paired.
+
+\subsection{Industrial instances with load bearing}
+\label{sec:e-lb}
+
+\citet{Croci2026} published 30 instances from an industrial partner, with 2020 to 2941 boxes, a pallet of $1200\times 800\times 2000$~mm and a weight limit of 2000~kg; every box has a weight and a load capacity.
+Their problem requires 70\% support (with a tolerance of 10~mm in the heights, whereas we require exact contact), load bearing and the weight limit (Section~\ref{sec:problem}).
+We ran \cfgB{} with the same parameter values, load bearing and the weight limit (Section~\ref{sec:m-ext}), once per instance (one seed), in the two settings of their Table~7: rotations about the vertical axis only, and the six orientations.
+Table~\ref{tab:e-lb} compares the results with those of their Tetris Beam Search (TBS), which they report instance by instance, so the comparison can be paired.
+With rotations about the vertical axis \cfgB{} uses 16.37 pallets per instance against 20.73 for TBS (21.1\% fewer), and with the six orientations 15.50 against 19.10 (18.8\% fewer); it is better in the 30 instances in both settings ($p=1.4\cdot 10^{-6}$ in both).
+An independent program confirms that no box of our solutions receives more than its capacity and that no pallet exceeds 2000~kg (the heaviest weighs 1429~kg). We impose load bearing as their article defines it, with the load that a box receives passed on to the boxes below it. The solutions they publish (beam width 10, 21.63 pallets per instance) satisfy the constraint, with their tolerance, only when each box counts the weight of the boxes that rest directly on it: with the load passed on, 2384 of their 69\,387 boxes receive more than their capacity (up to 17\% more). In this respect too our setting is the stricter one.
+The constraint is binding: without load bearing \cfgB{} needs 14.80 and 14.77 pallets, but 14.1\% and 9.6\% of the boxes then receive more than their capacity, up to 12.7 and 10.1 times their capacity. Load bearing thus costs 1.6 pallets per instance with rotations about the vertical axis and 0.7 with the six orientations.
+\cfgB{} stays 19.2\% and 12.9\% above the volume lower bound (13.73 pallets per instance).
+As in Section~\ref{sec:e-large}, with about 2500 boxes and 16 pallets the first construction already exceeds the search limit, so the result is that of a single construction, and the runs take 33.0 and 31.3~s on average, slightly more than $T$.
+TBS takes 42.5 and 60.4~s (28.8 and 40.9~s scaled to our processor). Figure~\ref{fig:e-lb} shows the pallets of one instance (2232 boxes) with rotations about the vertical axis: \cfgB{} needs 16 and TBS 21 in their Table~7 and in the solution they publish. Eight of the 16 pallets of \cfgB{} have at least 89\% of their volume occupied, against three of the 21 of TBS, and the mean occupancy is 87\% against 66\%.
+
+\begin{table}[!htbp]
+\centering
+\small\setlength{\tabcolsep}{4pt}
+\caption{Industrial instances of \citet{Croci2026} with 70\% support, load bearing and a weight limit of 2000~kg (30 instances): mean lower bound (LB) and mean pallets per instance for TBS (their Table~7) and for \cfgB{} (one run per instance), instances in which \cfgB{} is better and worse, $p$ (Wilcoxon signed-rank test), and mean time per instance. ``No LB'': \cfgB{} without the load bearing constraint, whose solutions violate it.
+$^\dagger$Times of TBS scaled to the processor of the other experiments ($t\,R/3741$ with $R=2533$ for their AMD EPYC 7453; 42.5 and 60.4~s as reported).}
+\label{tab:e-lb}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Rotations & LB & TBS & \cfgB{} & No LB & Better/worse & $p$ & \multicolumn{2}{c}{Time (s)} \\
+\cmidrule(l){8-9}
+ & & & & & & & TBS$^\dagger$ & \cfgB{} \\
+\midrule
+Vertical axis & 13.73 & 20.73 & \textbf{16.37} & 14.80 & 30/0 & $1.4\cdot 10^{-6}$ & 28.8 & 33.0 \\
+Six orientations & 13.73 & 19.10 & \textbf{15.50} & 14.77 & 30/0 & $1.4\cdot 10^{-6}$ & 40.9 & 31.3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{croci_pallets}
+\caption{The pallets of instance 178455 of \citet{Croci2026} (2232 boxes, rotations about the vertical axis), sorted by the fraction of the volume of the pallet ($1200\times 800\times 2000$~mm) occupied by boxes, which is shown below each pallet. Top: \cfgB{} with load bearing and the weight limit. Bottom: the solution that \citet{Croci2026} publish for TBS (beam width 10; 21 pallets, as in their Table~7).}
+\label{fig:e-lb}
+\end{figure}
+% Seccion "Conclusions" del paper de bin packing 3D (BSG_BPP).
+\section{Conclusions}
+\label{sec:conclusions}
+
+We built a method for the three-dimensional bin packing problem on a strong algorithm for the single container loading problem,
+used as a constructive heuristic. On the benchmark of \citet{Martello2000}, with about four boxes per bin, it reaches the level of the best published results;
+on two sets of instances with more than a hundred boxes per bin it improves on the published results.
+
+On the classical benchmark two ingredients explain the result: guiding BSG by profits $v^{\kappa}$ instead of the volume, which saves 2.5\% of the bins in a single construction,
+and learning those profits with a squeaky wheel loop with the parameter-free update rule of \citet{Lim2012}, which saves a
+further 119.3 bins on classes 1 and 4--8 of the benchmark of \citet{Martello2000}. With 14~s per instance the method obtains
+7254.3 bins on those classes, against 7258 for BRKGA \citep{Goncalves2013}, and with 100~s it obtains 7249.0, against 7252 for
+the column generation of \citet{Mahvash2018}, and 9767.3 on the eight classes against 9766: ties, given that the totals come from different machines and numbers of runs; with rotations it obtains 8991.7 bins on the eight classes, against 9013.
+Its weak point is classes 2 and 3 without rotations (2518.3 bins with 100~s against 2514). The loss does not come from the update rule, and on other instances of these classes
+the tuned parameters are better than the starting ones, so we have not identified its cause (Section~\ref{sec:e-mpv}).
+
+The advantage appears when the bins hold many boxes, where the quality of each load matters most. On the industrial instances of \citet{Elhedhli2019}, in which every box must have 70\% of its base
+supported, the method uses 5.9\% fewer bins than their column generation over layers for $n\ge 500$,
+in about a tenth of the time, and on the 151 instances that can be paired it is better in 49 and worse in 1. Vertical support is enforced inside the loader, on every box,
+whereas only 78\% of the boxes of the solutions of that method have 70\% support. For $n\ge 500$ a single run of the sequential BSG already uses 5.4\% fewer bins than that method, so most of the
+gain comes from the loader; the loop adds 0.5\%.
+On the instances of \citet{Feng2015}, with up to 5000 boxes and rotations, the same configuration without the support
+requirement uses 23\% fewer containers than their hybrid genetic algorithm, and stays 11.3\% above the volume lower bound. Load bearing and a weight limit fit in the same way, as checks inside the loader: on the industrial instances of \citet{Croci2026} the method uses 21\% fewer pallets than their beam search with rotations about the vertical axis and 19\% fewer with six orientations, better in all 30 instances.
+
+The bins that the loop builds and discards can be recombined with a set covering model, together with the
+loads that the loader explores and discards. This recombination is a substitute for search time: on classes 1 and 4--8 of the benchmark of \citet{Martello2000} it saves 6.7 bins with 4~s and 4.7 with 14~s over the
+loop alone run for the same time. With longer
+budgets, and on the industrial instances, it brings no gain, and the LP relaxation of the pool explains why: in 80 to 87\% of the runs on that benchmark with fixed orientation the incumbent is at the lower bound or the LP
+proves, without solving an integer program, that the pool holds no better combination, so the pool and not the recombination
+limits the result.
+
+\paragraph{Limitations.}
+The recombination can only choose among the patterns in the pool, so its value depends on the patterns that the loop produces.
+The covering model requires that removing a box keeps a bin feasible; the partitioning model removes that requirement at the price of a
+harder model, and it improved none of the industrial runs. Except for the paired comparison with LCGA, the comparisons with the literature are made on
+totals, from other machines and with an unknown number of runs.
+
+\paragraph{Future work.}
+The generator receives no information from the recombination. A natural extension is to use the dual prices of the pool as
+profits for BSG, as column generation does.
+Other loading constraints that a single container loader can enforce, such as weight limits, load balance or fragility,
+might be handled with the same scheme and the partitioning model.
+% Declaracion de disponibilidad de datos y codigo del paper de bin packing 3D (BSG_BPP).
+\section*{Data and code availability}
+\label{sec:availability}
+
+The implementation is open source and is available at \url{https://github.com/NicoFuentese/Metasolver}, together with the instance generators, the experiment runners, the independent solution checker and the scripts that build every table and figure of this paper.
+The repository also contains the instances of \citet{Martello2000}, the generated instances (the blind set is regenerated from recorded seeds), the converters for the instances of \citet{Feng2015} and for the two sets of industrial instances, the values of the other methods transcribed from the cited articles, and, in \texttt{results/bpp}, the result files of every experiment with the options and the executable used.
+\citet{Feng2015} published their instances at \url{http://scm.snu.ac.kr/research/Data_Large.rar}, an address that is no longer active; we used a copy kept in a public repository by a third party (\url{https://github.com/gtello79/MCLP_BinPackingProblem}, folder \texttt{benchs/Data\_Large}). The copy agrees with the results of \citet{Feng2015}: in 19 of the 21 sizes, their mean wasted volume plus the mean volume of the boxes of the copy gives a whole number of containers over the 15 instances. The industrial instances of \citet{Elhedhli2019} are available from their authors on request; those of \citet{Croci2026}, with the solutions of TBS, are in their public repository (\url{https://github.com/Daddeee/tetris-beam-search-instances}).
+% Declaraciones que pide Elsevier (European Journal of Operational Research).
+\section*{Acknowledgements}
+We thank Samir Elhedhli, Fatma Gzara and Burak Yildiz for sending us their industrial instances.
+
+\section*{Declaration of competing interest}
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+During the preparation of this work the authors used Claude (Anthropic) to implement parts of the code, run and analyse the experiments, and draft and edit the text.
+After using this tool, the authors reviewed and edited the content as needed and take full responsibility for the content of the published article.
+\clearpage
+\appendix
+% Apendice: validez de la variante de L2 (seccion Problem definition).
+\section{Validity of our variant of the bound $L_2$}
+\label{app:lb}
+
+Our implementation of the bound $L_2$ of \citet{Martello2000} admits in the volume term a slightly larger set of boxes, and the bound remains valid.
+Let $c$ be a stacking dimension and $a,b$ the other two dimensions
+of the bin, with sizes $D_a,D_b,D_c$, and let $s_a,s_b,s_c$ denote the sizes of a box in these dimensions
+and $v$ its volume. For integers $1\le \pi_a\le D_a/2$ and $1\le \pi_b\le D_b/2$, let $\mathcal{V}$ be the set of
+boxes with $s_a>D_a-\pi_a$ and $s_b>D_b-\pi_b$, and $\mathcal{W}$ the set of the other boxes with either $s_a>D_a/2$
+and $s_b>D_b/2$, or $s_a\ge \pi_a$ and $s_b\ge \pi_b$ (\citet{Martello2000} require in the second case also
+$s_a\le D_a/2$ and $s_b\le D_b/2$). The projection on the plane $(a,b)$ of a box of $\mathcal{V}$ intersects that of
+any box of $\mathcal{V}\cup \mathcal{W}$, because their sizes add up to more than $D_a$ and to more than $D_b$. Inside
+a bin, each box of $\mathcal{V}$ therefore occupies an interval of the dimension $c$ that is disjoint from those of the other boxes of
+$\mathcal{V}\cup \mathcal{W}$, and in a packing with $\zeta$ bins
+$\sum_{\mathcal{W}}v \le (\zeta D_c-\sum_{\mathcal{V}}s_c)\,D_aD_b$, which gives the bound.
+\clearpage
+% Apendice: detalles del metodo movidos desde la seccion Method.
+\section{Details of the method}
+\label{app:method}
+
+\subsection{Loading one bin with BSG}
+\label{app:bsg}
+
+\paragraph{Blocks and free spaces.}
+A block is a cuboid arrangement of boxes that is placed as a unit. The blocks of one box are the
+box in each allowed orientation, and further blocks are obtained by joining two blocks along the
+$x$, $y$ or $z$ axis \citep{Fanslau2010,Araya2014}. A joined block is kept if its boxes are still available, it fits in the bin, its boxes fill at
+least a fraction $f_{\min}$ of its volume, and it differs from the blocks already generated; the generation stops after $N_{\max}$ blocks
+(both are parameters, Table~\ref{tab:params}). The free volume of the bin is represented by its maximal free spaces \citep{Parreno2008}, each anchored at its corner closest to the
+origin; the next space to be filled is the one whose anchor is closest to the origin, so the load grows from one corner of the bin.
+
+\paragraph{Evaluation of the blocks.}
+The blocks that fit in the selected space are ranked with the VCS function of \citet{Araya2017},
+in which the volume of the block is replaced by its profit:
+\begin{equation}
+\label{eq:vcs}
+\mathrm{VCS}(b) = P(b)\,\bigl(1-\mathrm{loss}(b)\bigr)^{\beta}\,\mathrm{CS}_q(b)^{\alpha}\,|b|^{-\gamma}.
+\end{equation}
+Here $P(b)=\sum_t p_t\,\nu_t(b)$ is the profit of the block, with $\nu_t(b)$ the number of boxes
+of type $t$ in $b$ and $p_t$ the profit of a box of type $t$ (Section~\ref{sec:m-construct});
+$\mathrm{loss}(b)$ is the proportion of the free space that the remaining boxes cannot fill
+after placing $b$, estimated with one-dimensional knapsack problems; $\mathrm{CS}_q(b)$ is the
+proportion of the surface of $b$ in contact with placed blocks or walls, where a gap of at most
+a proportion $q$ of the block dimension still counts as contact; and $|b|$ is the number of boxes
+of $b$. The parameters $\alpha$, $\beta$, $\gamma$ and $q$ are tuned with the other parameters of the method
+(Section~\ref{sec:m-params}).
+
+\paragraph{Greedy and beam search.}
+The greedy algorithm repeatedly places in the selected free space the best ranked
+block, until no free space can hold a block; the value of a complete load is the total profit of its boxes. BSG is
+a beam search whose children are generated with the best ranked blocks for the selected space,
+and each child is evaluated by the value of its greedy completion. The $w$ best children are kept
+at each level, and the best complete load found by any greedy completion is returned. BSG is run
+repeatedly with increasing effort until a time limit is reached \citep{Araya2017}: it starts with
+beam width $w=4$ and at most $C=16$ children per level, and after every run $w$ and $C/w$ are multiplied by
+$\sqrt{2}$. The implementation applies the optimisations of \citet{Guesser2026} and, in addition, computes the volume loss of a candidate block only when a bound
+shows that the block can enter the ranking; none of these changes the result of the search.
+
+\subsection{Proofs and cost}
+\label{app:proofs}
+
+\paragraph{Proof of Proposition~\ref{prop:fix}.}
+Let $x$ be feasible. Using \eqref{eq:rc}, then $\lambda\ge 0$ together with \eqref{eq:cover}, and
+finally strong duality ($z=\sum_t\lambda_t d_t$),
+\[
+\sum_j x_j=\sum_j r_j x_j+\sum_t\lambda_t\sum_j a_{tj}x_j\;\ge\;\sum_j r_j x_j+\sum_t\lambda_t d_t
+\;=\;z+\sum_j r_j x_j .
+\]
+In the partitioning model the inequality is an equality and $\lambda\ge 0$ is not needed. Since
+$r_j\ge 0$, $\sum_j x_j\ge z$, and the left side is an integer, which gives (i). If
+$\sum_j x_j\le U$, the inequality gives $r_jx_j\le U-z$ for every $j$, so $x_j\ge 1$ requires
+$r_j\le U-z$, which gives (ii).\qed
+
+\begin{proposition}
+\label{prop:valid}
+The method of Section~\ref{sec:m-overall} returns a valid packing of all the boxes with at most $|S^*|$ bins, where $S^*$ is the
+best solution found by Algorithm~\ref{alg:swo}.
+\end{proposition}
+\begin{proof}
+Every load returned by \textsc{LoadBin} is a valid packing of a subset of the unplaced boxes, and a construction ends only when no box is left, so every construction, and $S^*$ in particular, is valid and contains all the boxes.
+Algorithm~\ref{alg:recombine} replaces the incumbent only by the output of the repair step, made of copies of loads of the pool with some boxes
+removed; removing boxes keeps a load valid (the covering model is used only without vertical support), and with the partitioning model none is removed.
+Constraints \eqref{eq:cover} guarantee that every box is still in some load after the repair.
+The incumbent is replaced only by a solution with fewer bins, so the number of bins never exceeds $|S^*|$.
+\end{proof}
+
+\paragraph{Cost.}
+The quality of the result depends on how well the construction and the harvest cover the patterns that a good solution needs.
+A construction takes about $|S|\,(\tau+\delta)$ seconds, where $\delta$ is the fixed overhead per call, and the squeaky wheel loop repeats it until the time
+limit; the recombination adds the time of one LP and, when the pool bound does not stop it, of a MILP, both within $T_{\mathrm{milp}}$ (HiGHS on a single thread).
+
+\subsection{Computation of the loads}
+\label{app:lbimpl}
+
+When two blocks are stacked during the generation, the loads
+inside the new block are computed and the block is discarded if one of its boxes receives more than its capacity; the internal loads of each block
+are stored. When a block is evaluated in a free space, the weight of each box of its bottom layer, plus the load that the box carries inside the block,
+is distributed among the boxes below it and propagated down through the boxes already placed, from top to bottom, and the block is rejected if a box
+exceeds its capacity. A block that fills the gap under an overhanging box becomes one of its supports and takes part of its load, and the loads below are
+updated accordingly. To keep the cost low, the check is made only for the blocks that enter the ranking of the space.
+
+\subsection{Parameter tuning}
+\label{app:tuning}
+
+For \cfgA{} the training set is a development set of 240 generated instances with the distribution of the benchmark
+of \citet{Martello2000}, disjoint from all the instances reported in Section~\ref{sec:experiments-bpp}; each run has a time budget $T=10$~s, irace used 5000 runs, and the initial configuration given to irace was
+$\kappa=2$, $\tau=0.005$~s, $K=10$, $\theta=0.95$, the parameters of BSG tuned for the container loading problem, $f_{\min}=0.98$ and $N_{\max}=500$.
+For \cfgB{} the training set has 64 instances, two per class and size ($n$ from 50 to 2000), built by drawing with replacement the boxes of the instances of the same class of the benchmark of \citet{Elhedhli2019}; they have the distribution of the
+instances of Section~\ref{sec:e-ind} but are not independent of them. Each run has $T=30$~s, imposes 70\% support and uses the partitioning recombination, with the parameters of the evaluation function fixed to those of \cfgA{};
+irace used 952 runs. The initial configuration ($\kappa=1$, $\tau=2$~s, no harvest, $f_{\min}=0.98$, $N_{\max}=500$) ranked first in the final comparison; the four elite configurations agree on only one value, a time per bin of about 2~s.
+\clearpage
+% Tablas complementarias de los experimentos.
+\section{Additional tables}
+\label{app:tables}
+\setcounter{table}{0}
+
+This appendix collects the tables that support Section~\ref{sec:experiments-bpp}: the totals by class against the literature (Table~\ref{tab:e-lit}), the bins saved by the recombination in each set (Table~\ref{tab:e-sets}), the processors of the methods of the literature (Table~\ref{tab:e-machines}), the options of each configuration (Table~\ref{tab:e-commands}) and the results by class and size (Table~\ref{tab:e-cells}).
+
+\begin{table}[!htbp]
+\centering
+\small\setlength{\tabcolsep}{4pt}
+\caption{Total bins per class (sum of the four sizes, ten instances each), with fixed orientation (upper panel) and with rotations (lower panel). Published values: GVND \citep{Parreno2010}, BRKGA \citep{Goncalves2013}, SD \citep{Zhu2012SD} and \citet{Mahvash2018} (Mahvash CG in the lower panel); \cfgA{}: mean over three seeds.
+``Equal time'': $T$ is the scaled wall-clock time that BRKGA needs for its 200 generations in each class and size. The best value of each row and panel is in bold. $^\dagger$Time per instance: for the published methods, the time on classes 1 and 4--8 scaled to our machine (Table~\ref{tab:e-machines}; \citet{Mahvash2018} report none with fixed orientation); for \cfgA{}, the mean of the runs on the eight classes.
+$^\ast$From the scaled wall-clock time of BRKGA to four times that time (one core, linear speed-up). $^\ddagger$Mean time per instance on the eight classes; for \citet{Mahvash2018}, their CPU time scaled as in Table~\ref{tab:e-machines}.}
+\label{tab:e-lit}
+\resizebox{\textwidth}{!}{% Generado por tools/analysis/make_tables_v2.py; no editar a mano.
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & \multicolumn{4}{c}{Published} & \multicolumn{3}{c}{A (ours)}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-8}
+Class & GVND & SD & BRKGA & Mahvash & equal time & $T=40$ s & $T=100$ s\\
+\midrule
+\multicolumn{8}{@{}l}{\textit{Fixed orientation}}\\
+1 & 1273 & 1274 & 1272 & 1270 & 1269.3 & \textbf{1269.0} & \textbf{1269.0}\\
+2 & 1258 & 1257 & 1254 & \textbf{1250} & 1255.7 & 1253.3 & 1253.0\\
+3 & 1269 & 1269 & 1265 & \textbf{1264} & 1266.3 & 1265.7 & 1265.3\\
+4 & \textbf{2940} & \textbf{2940} & \textbf{2940} & \textbf{2940} & 2941.0 & \textbf{2940.0} & \textbf{2940.0}\\
+5 & 705 & 703 & 704 & 702 & 702.7 & 702.3 & \textbf{701.7}\\
+6 & 954 & 955 & \textbf{949} & 951 & 951.7 & 950.3 & 949.3\\
+7 & 594 & 584 & 583 & 583 & 582.7 & 583.0 & \textbf{582.0}\\
+8 & 820 & 813 & 810 & \textbf{806} & 807.3 & 807.0 & 807.0\\
+\addlinespace[2pt]
+Classes 1, 4--8 & 7286 & 7269 & 7258 & 7252 & 7254.7 & 7251.7 & \textbf{7249.0}\\
+Classes 2, 3 & 2527 & 2526 & 2519 & \textbf{2514} & 2522.0 & 2519.0 & 2518.3\\
+Eight classes & 9813 & 9795 & 9777 & \textbf{9766} & 9776.7 & 9770.7 & 9767.3\\
+Time per instance (s)$^\dagger$ & 13.0 & 9.7 & 13.6--54.5$^\ast$ & --- & 11.3 & 31.7 & 78.9\\
+\midrule
+\multicolumn{8}{@{}l}{\textit{Rotations (six orientations)}}\\
+ & & & & Mahvash CG & $T=4$ s & $T=14$ s & $T=100$ s\\
+1 &  &  &  & 1087 & 1092.0 & 1090.0 & \textbf{1086.7}\\
+2 &  &  &  & \textbf{1075} & 1082.0 & 1080.0 & 1077.7\\
+3 &  &  &  & 1084 & 1087.0 & 1085.7 & \textbf{1081.0}\\
+4 &  &  &  & \textbf{2920} & \textbf{2920.0} & \textbf{2920.0} & \textbf{2920.0}\\
+5 &  &  &  & \textbf{651} & 652.0 & 651.7 & \textbf{651.0}\\
+6 &  &  &  & 898 & 898.0 & 898.0 & \textbf{897.3}\\
+7 &  &  &  & 540 & 528.3 & 528.0 & \textbf{526.7}\\
+8 &  &  &  & 758 & 754.3 & 753.7 & \textbf{751.3}\\
+\addlinespace[2pt]
+Classes 1, 4--8 &  &  &  & 6854 & 6844.7 & 6841.3 & \textbf{6833.0}\\
+Classes 2, 3 &  &  &  & 2159 & 2169.0 & 2165.7 & \textbf{2158.7}\\
+Eight classes &  &  &  & 9013 & 9013.7 & 9007.0 & \textbf{8991.7}\\
+Time per instance (s)$^\ddagger$ & & & & 108--139 & 3.2 & 11.1 & 77.8\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\small\setlength{\tabcolsep}{4pt}
+\caption{Bins saved by the recombination: difference between the total of \cfgA{} and that of the squeaky wheel loop alone with the same time (A$-$S), for each set of instances and budget $T$; a negative value means that the recombination helps.
+$p$: Wilcoxon signed-rank test on the means per instance (three seeds); in bold, $p<0.05$. The sets are described in Section~\ref{sec:e-setup}.}
+\label{tab:e-sets}
+% Generado por tools/analysis/make_tables_v2.py; no editar a mano.
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{$T=4$ s} & \multicolumn{2}{c}{$T=14$ s} & \multicolumn{2}{c}{$T=100$ s}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Set & Instances & A$-$S & $p$ & A$-$S & $p$ & A$-$S & $p$\\
+\midrule
+\multicolumn{8}{@{}l}{\textit{Fixed orientation}}\\
+Benchmark, classes 1 and 4--8 & 240 & \textbf{$-$6.7} & \textbf{0.0035} & \textbf{$-$4.7} & \textbf{0.029} & $-$1.3 & 0.53\\
+Benchmark, classes 2 and 3 & 80 & +0.7 & 0.75 & $-$2.0 & 0.062 & $-$1.7 & 0.38\\
+Benchmark, eight classes & 320 & \textbf{$-$6.0} & \textbf{0.0098} & \textbf{$-$6.7} & \textbf{0.0052} & $-$3.0 & 0.21\\
+Blind set & 128 & $-$0.3 & 0.95 & 0.0 & 1.00 & $-$0.3 & 1.00\\
+\addlinespace[3pt]
+\multicolumn{8}{@{}l}{\textit{With rotations}}\\
+Benchmark, classes 1 and 4--8 & 240 & \textbf{$-$4.3} & \textbf{0.03} & $-$1.0 & 0.56 & $-$1.7 & 0.40\\
+Benchmark, classes 2 and 3 & 80 & $-$2.0 & 0.23 & $-$1.0 & 0.43 & $-$2.0 & 0.17\\
+Benchmark, eight classes & 320 & \textbf{$-$6.3} & \textbf{0.021} & $-$2.0 & 0.36 & $-$3.7 & 0.10\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\small\setlength{\tabcolsep}{4pt}
+\caption{Processors of the methods of the literature, PassMark single-thread rating $R$, times reported with fixed orientation (classes 1 and 4--8; for HGA-L, on the instances of Section~\ref{sec:e-large}) and times scaled to our machine ($t\,R/3741$). $^\ast$BRKGA evaluates its population in parallel (OpenMP, four cores): its reported time is wall-clock, and the range goes from the scaled time to four times that time (one core, linear speed-up). $^\ddagger$Range obtained from the mean CPU time that \citet{Mahvash2018} report with rotations on classes 1 and 4--8 (306~s; Intel, 2.2~GHz, model not given), scaled with the ratings of two Intel processors of 2.2~GHz, the Core i7-2670QM (1302) and the Xeon E5-2650 v4 (1678); it is an indication, since their time with fixed orientation is not reported.}
+\label{tab:e-machines}
+\resizebox{\textwidth}{!}{% Generado por tools/analysis/make_tables_v2.py; no editar a mano.
+\begin{tabular}{@{}llrll@{}}
+\toprule
+Method & Processor & PassMark & Reported time per instance & Scaled to our machine\\
+\midrule
+Ours & Intel Core i5-14400 & 3741 & --- & ---\\
+BRKGA \citep{Goncalves2013} & Intel Core i7-2630QM, 2.0 GHz & 1215 & 42.0 s, mean of 200 generations, wall-clock$^\ast$ & 13.6--54.5 s$^\ast$\\
+BRKGA/VND \citep{Zudio2018} & Intel Core i5-2450M, 2.5 GHz & 1286 & 172 s, mean of 200 generations & 59.1 s\\
+GVND \citep{Parreno2010} & Pentium M, 1.5 GHz & 323 & 150 s, time limit & 13.0 s\\
+Space defragmentation \citep{Zhu2012SD} & Intel Core i7-920, 2.66 GHz & 1214 & 30 s, CPU time limit & 9.7 s\\
+LCGA \citep{Elhedhli2019} & Intel Core i7-5500U, 2.4 GHz & 1649 & 3.17 s, mean & 1.4 s\\
+Mahvash et al. \citep{Mahvash2018} & Intel, 2.2 GHz (model not given) & 1302--1678 & not reported; 306 s, mean with rotations$^\ddagger$ & 107--137 s$^\ddagger$\\
+HGA-L \citep{Feng2015} & Intel Pentium 4, 3.4 GHz & 654 & 2647 s, mean, instances of Section~\ref{sec:e-large} & 463 s\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Options of \texttt{BSG\_BPP} for each configuration. \texttt{VCS} stands for \texttt{--alpha 0.2884 --beta 3.4185 --gamma 0.8542 -p 0.0115}. The control (squeaky wheel loop alone) uses the options of \cfgA{} without \texttt{--harvest}, with \texttt{-T} equal to $0.81\,T$ in place of \texttt{--budget}. Runs with rotations add \texttt{--rot}.}
+\label{tab:e-commands}
+\begin{tabular}{@{}lp{10.5cm}@{}}
+\toprule
+Configuration & Options\\
+\midrule
+\cfgA{} & \texttt{--budget $T$ --swo\_lim --kappa 1.5547 -t 0.0033 VCS --min\_fr 1.0 --max\_bl 997 --harvest 8 --harvest\_thr 0.8947}\\
+\cfgB{} & \texttt{--budget 30 --swo\_lim --support area --partition --kappa 1 -t 2 VCS --min\_fr 0.98 --max\_bl 500}\\
+Single construction & \cfgB{} with \texttt{--budget 30 --no\_swo --no\_improve}\\
+Rule comparison & \texttt{-T 20 -t 0.005 --harvest 10 --harvest\_thr 0.95 --milp 60} (Section~\ref{sec:e-mpv}), with the multiplicative rule or with \texttt{--swo\_lim}\\
+Large instances & \cfgB{} with \texttt{--rot}, without \texttt{--support area --partition}\\
+Load bearing & \cfgB{} with \texttt{--load\_bearing --max\_weight 2000} and \texttt{--rot\_z} or \texttt{--rot}\\
+Support criteria & \cfgB{} with \texttt{--support none}, \texttt{--min\_overlap 0.5}, \texttt{--min\_overlap 0.85} or \texttt{--support full}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Results by class and size.}
+Table~\ref{tab:e-cells} gives, for each class and size, the sum of the ten instances, with fixed orientation. Column A is the mean of three seeds of configuration \cfgA{} with $T$ equal to the scaled mean time that BRKGA needs for its 200 generations in that class and size
+(columns $T$ and Time: budget and mean time per instance, in seconds), rounded to one decimal; the totals of the main text are computed with unrounded values. The other columns are published values:
+\citet{Mahvash2018} (Table~2 of their article, column generation with a MILP; averages times ten), and, from Table~8 of \citet{Goncalves2013} (averages times ten),
+BRKGA, the tabu search TS3 \citep{Lodi2002} and GVND \citep{Parreno2010}. The best published value of each cell among Mahvash, BRKGA and GVND is in bold.
+
+
+\begin{table}[htbp]
+\centering
+\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Total bins per class and size, 320 original instances, fixed orientation.}
+\label{tab:e-cells}
+% Generado por tools/analysis/make_tables_v2.py; no editar a mano.
+\begin{tabular}{@{}rrrrrrrrr@{}}
+\toprule
+Class & $n$ & $T$ (s) & Time (s) & A & Mahvash & BRKGA & TS3 & GVND\\
+\midrule
+1 & 50 & 1.14 & 0.74 & 134.0 & \textbf{134.0} & \textbf{134.0} & 134.0 & \textbf{134.0}\\
+1 & 100 & 5.23 & 4.07 & 265.0 & \textbf{266.0} & \textbf{266.0} & 266.0 & \textbf{266.0}\\
+1 & 150 & 13.41 & 11.51 & 363.3 & \textbf{363.0} & 364.0 & 367.0 & 364.0\\
+1 & 200 & 26.53 & 24.15 & 507.0 & \textbf{507.0} & 508.0 & 512.0 & 509.0\\
+\addlinespace[2pt]
+2 & 50 & 1.01 & 0.79 & 138.0 & \textbf{138.0} & \textbf{138.0} & 138.0 & \textbf{138.0}\\
+2 & 100 & 5.00 & 4.24 & 256.0 & \textbf{255.0} & 256.0 & 257.0 & 257.0\\
+2 & 150 & 12.89 & 9.95 & 367.7 & \textbf{364.0} & 366.0 & 372.0 & 369.0\\
+2 & 200 & 25.37 & 22.84 & 494.0 & \textbf{493.0} & 494.0 & 501.0 & 494.0\\
+\addlinespace[2pt]
+3 & 50 & 1.04 & 0.64 & 133.0 & \textbf{133.0} & \textbf{133.0} & 133.0 & \textbf{133.0}\\
+3 & 100 & 5.10 & 3.49 & 259.0 & \textbf{259.0} & \textbf{259.0} & 260.0 & 260.0\\
+3 & 150 & 12.89 & 11.61 & 376.0 & \textbf{374.0} & 375.0 & 377.0 & 376.0\\
+3 & 200 & 25.50 & 22.87 & 498.3 & \textbf{498.0} & \textbf{498.0} & 505.0 & 500.0\\
+\addlinespace[2pt]
+4 & 50 & 1.01 & 0.52 & 295.0 & \textbf{294.0} & \textbf{294.0} & 294.0 & \textbf{294.0}\\
+4 & 100 & 5.55 & 4.07 & 590.0 & \textbf{590.0} & \textbf{590.0} & 590.0 & \textbf{590.0}\\
+4 & 150 & 15.72 & 11.43 & 868.0 & \textbf{868.0} & \textbf{868.0} & 868.0 & \textbf{868.0}\\
+4 & 200 & 32.97 & 23.99 & 1188.0 & \textbf{1188.0} & \textbf{1188.0} & 1188.0 & \textbf{1188.0}\\
+\addlinespace[2pt]
+5 & 50 & 2.31 & 1.50 & 83.0 & \textbf{83.0} & \textbf{83.0} & 84.0 & \textbf{83.0}\\
+5 & 100 & 9.42 & 7.95 & 150.3 & \textbf{150.0} & \textbf{150.0} & 150.0 & \textbf{150.0}\\
+5 & 150 & 22.38 & 19.89 & 199.0 & \textbf{199.0} & 200.0 & 204.0 & 201.0\\
+5 & 200 & 42.42 & 40.58 & 270.3 & \textbf{270.0} & 271.0 & 276.0 & 271.0\\
+\addlinespace[2pt]
+6 & 50 & 0.88 & 0.66 & 98.0 & 98.0 & \textbf{97.0} & 99.0 & 98.0\\
+6 & 100 & 3.67 & 3.15 & 189.0 & \textbf{189.0} & \textbf{189.0} & 191.0 & 190.0\\
+6 & 150 & 8.57 & 7.72 & 292.0 & 292.0 & \textbf{290.0} & 294.0 & 292.0\\
+6 & 200 & 15.65 & 14.22 & 372.7 & \textbf{372.0} & 373.0 & 377.0 & 374.0\\
+\addlinespace[2pt]
+7 & 50 & 1.92 & 1.56 & 74.0 & \textbf{74.0} & \textbf{74.0} & 75.0 & \textbf{74.0}\\
+7 & 100 & 7.76 & 6.22 & 123.0 & 123.0 & \textbf{122.0} & 125.0 & 125.0\\
+7 & 150 & 18.54 & 16.64 & 152.0 & 154.0 & \textbf{153.0} & 161.0 & 160.0\\
+7 & 200 & 32.93 & 32.68 & 233.7 & \textbf{232.0} & 234.0 & 239.0 & 235.0\\
+\addlinespace[2pt]
+8 & 50 & 1.82 & 1.48 & 92.0 & \textbf{92.0} & \textbf{92.0} & 93.0 & \textbf{92.0}\\
+8 & 100 & 7.66 & 5.71 & 189.0 & \textbf{189.0} & \textbf{189.0} & 189.0 & \textbf{189.0}\\
+8 & 150 & 16.86 & 14.04 & 235.7 & \textbf{235.0} & 236.0 & 241.0 & 241.0\\
+8 & 200 & 32.84 & 31.59 & 290.7 & \textbf{290.0} & 293.0 & 303.0 & 298.0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+\FloatBarrier
+\bibliographystyle{elsarticle-harv}
+\bibliography{references}
+\end{document}

@@ -1,0 +1,5 @@
+Bins are loaded one at a time by a beam search for single container loading
+A squeaky wheel loop learns box profits from one construction to the next
+A set covering model recombines the bins built during the search
+Ties the best published results on the benchmark of Martello et al.
+Fewer bins than published methods on three sets of practical instances
