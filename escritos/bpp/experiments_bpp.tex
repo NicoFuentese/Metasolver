@@ -184,7 +184,7 @@ An independent program confirms that no box of our solutions receives more than 
 The constraint is binding: without load bearing \cfgB{} needs 14.83 and 14.80 pallets, but 14.3\% and 9.7\% of the boxes then receive more than their capacity, up to ten times more. Load bearing thus costs 1.6 pallets per instance with rotations about the vertical axis and 0.8 with the six orientations.
 \cfgB{} stays 19.7\% and 13.8\% above the volume lower bound (13.73 pallets per instance).
 As in Section~\ref{sec:e-large}, with about 2500 boxes and 16 pallets the first construction already exceeds the search limit, so the result is that of a single construction, and the runs take 34.4 and 32.5~s on average, slightly more than $T$.
-TBS takes 42.5 and 60.4~s (28.8 and 40.9~s scaled to our processor).
+TBS takes 42.5 and 60.4~s (28.8 and 40.9~s scaled to our processor). Figure~\ref{fig:e-lb} shows the pallets of one instance (2232 boxes) with rotations about the vertical axis: \cfgB{} needs 16 and TBS 21 in their Table~7 and in the solution they publish. Eleven of the 16 pallets of \cfgB{} have at least 89\% of their volume occupied, against three of the 21 of TBS, and the mean occupancy is 87\% against 66\%.
 % TODO: los tiempos de B son del servidor en la nube; reemplazar por las corridas en el i5-14400.
 These runs were made on a cloud server with an Intel Xeon at 2.1~GHz.
 
@@ -205,4 +205,11 @@ Six orientations & 13.73 & 19.10 & \textbf{15.63} & 14.80 & 30/0 & $1.4\cdot 10^
 \bottomrule
 \end{tabular}
 \end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/croci_pallets}
+\caption{The pallets of instance 178455 of \citet{Croci2026} (2232 boxes, rotations about the vertical axis), sorted by the fraction of the volume of the pallet ($1200\times 800\times 2000$~mm) occupied by boxes, which is shown below each pallet. Top: \cfgB{} with load bearing and the weight limit. Bottom: the solution that \citet{Croci2026} publish for TBS (beam width 10; 21 pallets, as in their Table~7).}
+\label{fig:e-lb}
+\end{figure}
 
